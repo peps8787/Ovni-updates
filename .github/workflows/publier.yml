@@ -1,0 +1,37 @@
+name: Publier les correctifs Godot
+on:
+  push:
+    branches: [main]
+    paths: ['correctifs/*.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: publication
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier et publier chaque nouveau ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for f in correctifs/*.zip; do
+            python3 - "$f" <<'PY'
+          import json,os,sys,zipfile
+          path=sys.argv[1]
+          assert os.path.getsize(path)<=33554432
+          with zipfile.ZipFile(path) as z:
+              assert sum(i.file_size for i in z.infolist())<=67108864
+              assert not z.testzip() and "project.godot" not in z.namelist()
+              m=json.loads(z.read("manifest.json"))
+              assert m["id"] and m["entries"]
+          PY
+            tag="maj-$(sha256sum < "$f" | cut -c1-16)"
+            if ! gh release view "$tag" >/dev/null 2>&1; then
+              gh release create "$tag" "$f" --target "$GITHUB_SHA" --title "$(basename "$f" .zip)" --notes "Correctif pour Temple Assaut 4.4.1"
+            fi
+          done
