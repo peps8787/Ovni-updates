@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+[Diagnostiquer un correctif en attente • Rapport 52, 52b et 52d](docs/Mise-facile-52.md)
+
 Ajoute chaque nouveau correctif dans correctifs/ sur main avec un nom de fichier simple et un identifiant inédit. Le ZIP public doit contenir manifest.json à la racine avec id et entries. Limite de 32 Mio compressés et 64 Mio décompressés. Les archives publiées restent disponibles. Ne dépose ici aucun projet complet, secret ou fichier privé.
 
 GitHub Actions publie chaque nouvelle archive comme Release. Le gestionnaire Godot vérifie les Releases dès l’activation puis toutes les dix minutes tant qu’il reste ouvert. Le paquet 02 ajoute la garnison de test. Utilise Désactiver et retirer pour le supprimer.
