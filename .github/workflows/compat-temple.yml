@@ -1,0 +1,31 @@
+name: Compatibilité Temple 29 et 30b
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/compat-temple.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier puis ajouter les deux archives avant les versions incompatibles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd compatibilite
+          echo '188006c2a940795ba4e75207998939ab3445de8c247e713cd7129203831f8031  29-Compat-Temple.zip' | sha256sum -c
+          echo 'd897ae0ef50adc1d24714ec1fcbcac3826daa2507991344fd2c3aff3de23f929  30b-Compat-Temple.zip' | sha256sum -c
+          ajouter() {
+            if ! gh release view "$1" --json assets --jq '.assets[].name' | grep -Fxq "$2"; then
+              gh release upload "$1" "$2"
+            fi
+            gh release view "$1" --json assets --jq '.assets[].name' | grep -Fx "$2"
+          }
+          ajouter maj-d25f6725d6b36523 30b-Compat-Temple.zip
+          ajouter maj-14da79bc867a1299 29-Compat-Temple.zip
