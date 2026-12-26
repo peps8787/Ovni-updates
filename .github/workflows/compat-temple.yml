@@ -1,4 +1,4 @@
-name: Compatibilité Temple 29 et 30b
+name: Compatibilité Temple 29, 30b, 45 et 49
 on:
   push:
     branches: [main]
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Vérifier puis ajouter les deux archives avant les versions incompatibles
+      - name: Vérifier puis ajouter les archives avant les versions incompatibles
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -29,3 +29,7 @@ jobs:
           }
           ajouter maj-d25f6725d6b36523 30b-Compat-Temple.zip
           ajouter maj-14da79bc867a1299 29-Compat-Temple.zip
+          echo '540343a2b0489d9332f98a01f4208367b6e04613bc605d3614c8ed2e43bf7c7f  48b-Compat-FPS.zip' | sha256sum -c
+          ajouter maj-b50385aa698a0b5b 48b-Compat-FPS.zip
+          echo '3d33702b626471d31bc456cbf9036c31c11176cdbd6b6048ffa16bd058df14c8  44b-Compat-Temple.zip' | sha256sum -c
+          ajouter maj-8d2cfde6917e5531 44b-Compat-Temple.zip
