@@ -2,7 +2,7 @@
 
 ## Rencontrer Alina
 
-1. Dans Temple / Assaut, active **Mise facile au lancement**. La 70 vient après la 69. Attends la fin de l’installation et relance le projet dans Godot.
+1. Dans Temple / Assaut, active **Mise facile au lancement**. La 70 puis son complément 70b viennent après la 69. Attends la fin de l’installation et relance le projet dans Godot.
 2. Lance **la bataille du Temple**. Dans **Menu IA**, active **Guardian**, puis démarre **CHRONOS** si ces boutons affichent OFF.
 3. Choisis **Discuter avec Alina**. Par défaut, Chronos explore avec le corps d’Alina déjà présent sur le parvis. Tu gardes ton personnage. Tu peux demander « Que vois-tu ? », « Suis-moi », « Attends », « Salue » ou « Explore ». **Reprendre** ferme le dialogue et reprend le combat si le dialogue l’avait mis en pause.
 
@@ -28,6 +28,13 @@ bash "$HOME/chronos70.sh"
 Si « Modèle local indisponible » apparaît, vérifie que Termux est toujours actif. [Ce lien de contrôle](http://127.0.0.1:18770/health) doit indiquer `ok` sur ce téléphone. Si la réponse est trop longue, demande une fonction à la fois ou ajoute « réponse courte ». Le premier chargement peut prendre du temps. Le mode sans modèle fonctionne même si le serveur est arrêté.
 
 ## Créer et réviser
+
+Dès que **CHRONOS / 70b** apparaît, deux demandes fonctionnent même sans modèle. Écris **Code caméra** ou **Code personnage**, puis appuie sur **Copier**. Ces exemples ont été testés dans Godot 4.7.2 sur ordinateur.
+
+- Le script de caméra s’attache à une Camera3D. Appelle `lancer(Vector3(0, 3, 5))` pour faire un aller-retour ou `annuler()` pour revenir immédiatement. La durée par trajet est de deux secondes par défaut.
+- Le script de personnage s’attache à un CharacterBody3D doté d’une capsule, par exemple l’éclaireur créé dans l’atelier. Prévois un sol avec collision. Sans cible, il patrouille sur l’axe X. Pour le faire suivre un personnage, indique ce dernier dans le champ Cible de l’inspecteur. L’exemple n’inclut pas de navigation autour des murs.
+
+**Pour aller plus loin**
 
 - En **Code avancé**, demande par exemple « Écris un contrôleur Godot 4 pour une caméra qui suit un personnage, évite les murs puis revient à sa position de départ. Ajoute trois tests. » Avec **Joindre code**, tu peux ajouter un extrait copié de 12 000 caractères maximum au message suivant. **Retirer code** annule la pièce jointe avant l’envoi.
 - Le modèle rédige puis relit sa proposition. **Copier** récupère la dernière réponse. **Exporter** enregistre le dernier brouillon dans un fichier texte. Vérifie le code et teste-le sur une copie de ton projet. Aucun script généré ne se lance dans la bataille.
