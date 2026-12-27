@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+[Alina 109b • Enregistrer, appliquer et mesurer une correction après le combat](docs/Alina109b.md)
+
 [Débloquer la 107d et la 109 sur le lanceur Play](docs/Compatibilite-107d-109.md)
 
 [Diagnostiquer un correctif en attente • Rapport 52, 52b et 52d](docs/Mise-facile-52.md)
