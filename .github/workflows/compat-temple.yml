@@ -1,4 +1,4 @@
-name: Compatibilité Temple 29, 30b, 45 et 49
+name: Compatibilité Temple 29, 30b, 45, 49, 107d et 109
 on:
   push:
     branches: [main]
@@ -33,3 +33,8 @@ jobs:
           ajouter maj-b50385aa698a0b5b 48b-Compat-FPS.zip
           echo '3d33702b626471d31bc456cbf9036c31c11176cdbd6b6048ffa16bd058df14c8  44b-Compat-Temple.zip' | sha256sum -c
           ajouter maj-8d2cfde6917e5531 44b-Compat-Temple.zip
+          # Les variantes doivent précéder le paquet dépendant dans la file de Mise facile.
+          echo 'fdae46a035748094fbf46c1afbac66890454f195e9ba4c932c8a12ca612865a6  109-Compat-Play.zip' | sha256sum -c
+          echo '30b9c390166e90722ea750131fb8dae543eda3341c2eb43440b0a6c4868475a0  107d-Compat-FPS.zip' | sha256sum -c
+          ajouter maj-9a8420a173f9cd06 109-Compat-Play.zip
+          ajouter maj-0ee39be2281540b7 107d-Compat-FPS.zip
