@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+[109 corrigée • Réparer Autonomie107.gd et réarmer Guardian](docs/Guardian109.md)
+
 [Alina 109c • Recherche et rédaction par le modèle local](docs/Alina109c.md)
 
 [Alina 109b • Enregistrer, appliquer et mesurer une correction après le combat](docs/Alina109b.md)
