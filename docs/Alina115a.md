@@ -1,0 +1,1 @@
+Laboratoire 115 → Exporter mon travail → Importer sur le téléphone. Après Mise facile, fermer et rouvrir le projet sans enregistrer les anciens scripts. Le fichier privé Alina_*.json contient la mémoire et les incidents disponibles. Ne pas le publier. Ce module ne restaure aucune donnée. Version de départ 115-temple-c569d684becd.
