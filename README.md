@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+[Alina 109j • Choisir le combat à corriger](docs/Alina109j.md)
+
 [Alina 109i • Enregistrer les brouillons dans Termux pendant la suspension du jeu](docs/Alina109i.md)
 
 [Alina 109h • Analyse dans Termux et en fenêtre flottante](docs/Alina109h.md)
