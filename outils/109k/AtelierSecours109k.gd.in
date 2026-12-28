@@ -1,0 +1,136 @@
+extends Node
+# Le secours ne touche ni au verrou, ni aux clés, ni au démarrage de CHRONOS.
+const VERSIONS = @VERSIONS@
+const REP := "res://ovni/"
+const NOM := "Atelier109.gd"
+const MENU := "Diagnostic47.gd"
+const MODULES := "res://.temple_modules/"
+var diagnostic
+var info: Label
+var bouton: Button
+var attendu := {}
+var termine := false
+
+func _ready() -> void:
+	if OS.has_feature("editor"): brancher.call_deferred()
+
+func brancher() -> void:
+	diagnostic=get_node_or_null("/root/DiagnosticTemple47")
+	if not is_instance_valid(diagnostic) or not is_instance_valid(diagnostic.get("position62")):return
+	if not diagnostic.has_method("verifier68"):return
+	var groupe=diagnostic.position62.get_parent()
+	info=Label.new()
+	info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	info.add_theme_font_size_override("font_size",19)
+	info.modulate=Color("ffcf89")
+	bouton=Button.new()
+	bouton.custom_minimum_size.y=58
+	bouton.add_theme_font_size_override("font_size",21)
+	for element in [bouton,info]:
+		element.hide()
+		groupe.add_child(element)
+		groupe.move_child(element,diagnostic.position62.get_index()+1)
+	bouton.pressed.connect(restaurer)
+	diagnostic.panneau.visibility_changed.connect(actualiser)
+	for element in [diagnostic.retablir68,diagnostic.securite,diagnostic.commande62]:
+		element.pressed.connect(actualiser,CONNECT_DEFERRED)
+	actualiser()
+
+func empreinte(path:String)->String:
+	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+
+func confirme(version:Dictionary)->bool:
+	var chemin:String=MODULES+version.id+"/journal.json"
+	var dossier:=DirAccess.open(MODULES)
+	var rep:=DirAccess.open(MODULES+version.id)
+	if not dossier or dossier.is_link(version.id) or not rep or rep.is_link("journal.json"):return false
+	var f:=FileAccess.open(chemin,FileAccess.READ)
+	if not f or f.get_length()>1048576:return false
+	var json:=JSON.new()
+	if json.parse(f.get_as_text())!=OK:return false
+	var j=json.data
+	if not j is Dictionary or j.get("id")!=version.id or not j.get("files") is Array:return false
+	var trouve:={}
+	for e in j.files:
+		if not e is Dictionary or not e.get("path") is String or trouve.has(e.path):return false
+		trouve[e.path]=e.get("after_sha")
+	return trouve.get("ovni/"+NOM)==version.sha and trouve.get("ovni/"+MENU)==version.diag
+
+func controle()->Dictionary:
+	var racine:=DirAccess.open("res://")
+	if not racine or racine.is_link("ovni") or racine.is_link(".temple_modules"):return {}
+	var rep:=DirAccess.open(REP)
+	var modules:=DirAccess.open(MODULES)
+	if not rep or not modules or rep.is_link(MENU):return {}
+	var disque:=empreinte(REP+MENU)
+	var charge:String=diagnostic.get_script().source_code.sha256_text()
+	# Ne pas interpréter un changement de version comme une perte du script.
+	if charge!=disque:
+		for v in VERSIONS:
+			if disque==v.diag and empreinte(REP+NOM)==v.sha:
+				return {"relancer":v.version,"message":"Les fichiers "+v.version+" sont installés. Ferme et rouvre Godot sans enregistrer les anciens scripts avant de réarmer Guardian."}
+		return {}
+	# Le journal le plus récent prime. Ne jamais revenir à une version précédente.
+	for v in VERSIONS:
+		if modules.is_link(v.id):return {}
+		if not modules.dir_exists(v.id):continue
+		if disque!=v.diag:return {}
+		if diagnostic.SCRIPTS70.get(REP+NOM)!=v.sha:return {}
+		var avant:=empreinte(REP+NOM)
+		if avant==v.sha:
+			if diagnostic.verrou and diagnostic.raison!=diagnostic.OFF and diagnostic.integre():
+				return {"message":"Atelier "+v.version+" conforme. Touche « Vérifier et réarmer Guardian », puis « Démarrer »."}
+			return {}
+		if diagnostic.actif:return {"message":"Touche STOP puis rouvre le Menu IA avant de restaurer "+NOM+"."}
+		if not confirme(v):return {"message":"Journal "+v.version+" non vérifié. Aucun remplacement."}
+		if rep.is_link(NOM) or rep.dir_exists(NOM) or rep.file_exists(NOM)!=(avant!="") or rep.is_link(v.source) or empreinte(REP+v.source)!=v.sha:
+			return {"message":"Fichier inaccessible ou secours non conforme. Aucun remplacement."}
+		var msg:="Fichier manquant." if avant=="" else "Fichier différent. Une copie sera conservée dans .temple_modules."
+		return {"version":v.version,"avant":avant,"apres":v.sha,"source":v.source,"message":msg}
+	return {}
+
+func actualiser()->void:
+	bouton.hide()
+	info.hide()
+	attendu={}
+	if not diagnostic.panneau.visible:return
+	if termine:
+		afficher("Atelier restauré. Ferme et rouvre Godot sans enregistrer l’ancien script. Relance Mise facile si une mise à jour attend.")
+		return
+	attendu=controle()
+	if attendu.is_empty():return
+	afficher(attendu.message)
+	if attendu.has("relancer") and diagnostic.verrou and diagnostic.position62.text.contains(NOM):
+		diagnostic.position62.text="Guardian • "+NOM+" correspond au menu "+attendu.relancer+" sur le disque."
+		diagnostic.etat.text="Le menu en mémoire est différent. Ferme et rouvre Godot."
+	if attendu.has("avant"):
+		bouton.text="Restaurer "+NOM+" • "+attendu.version
+		bouton.show()
+
+func afficher(message:String)->void:
+	info.text="Secours 109k • "+message
+	info.show()
+
+func restaurer()->void:
+	if termine or not bouton.is_visible_in_tree() or not attendu.has("avant"):return
+	if controle()!=attendu:
+		actualiser()
+		return
+	bouton.hide()
+	termine=copier()
+	if termine:actualiser()
+	else:afficher("Restauration impossible. Vérifie le stockage et les droits du projet avant de réessayer.")
+
+func copier()->bool:
+	if termine or not attendu.has("avant") or controle()!=attendu:return false
+	var dossier:=MODULES+"secours109k-"+Crypto.new().generate_random_bytes(12).hex_encode()
+	if DirAccess.dir_exists_absolute(dossier) or DirAccess.make_dir_absolute(dossier)!=OK:return false
+	var cible:=REP+NOM
+	if attendu.avant!="":
+		var copie:=dossier+"/"+NOM+".bak"
+		if DirAccess.copy_absolute(cible,copie)!=OK or empreinte(copie)!=attendu.avant:return false
+	var tmp:=dossier+"/restauration.tmp"
+	if DirAccess.copy_absolute(REP+attendu.source,tmp)!=OK or empreinte(tmp)!=attendu.apres:return false
+	if controle()!=attendu:return false
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(cible))!=OK:return false
+	return empreinte(cible)==attendu.apres

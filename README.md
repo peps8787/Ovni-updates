@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+[Secours 109k • Réparer Atelier109.gd et vérifier Guardian](docs/Secours109k.md)
+
 [Alina 109j • Choisir le combat à corriger](docs/Alina109j.md)
 
 [Alina 109i • Enregistrer les brouillons dans Termux pendant la suspension du jeu](docs/Alina109i.md)
