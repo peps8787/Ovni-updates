@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[Temple 114 · Tank et embuscade](docs/Temple114.md)** · Après la 113, lance **Mise facile** et rouvre le projet sans enregistrer les anciens scripts. En bataille, ouvre **Menu IA → Nouveautés** pour placer le groupe et comparer les réactions d’Alina.
+
 **[Alina 109u · Leçons et montages du droïde](docs/Alina109u.md)** · Après la 109t, lance **Mise facile**, ferme et rouvre le projet sans enregistrer les anciens scripts. Garde Termux actif et ouvre **Menu IA → Alina → Mes propositions · Droïde** entre deux combats.
 
 **[Alina 109t · Droïde B2 et optimisation du rendu](docs/Alina109t.md)** · Après Mise facile, rouvre le projet et lance Termux. Ouvre **Menu IA → Alina → Mes propositions · Droïde** pour obtenir les deux premières fiches.
