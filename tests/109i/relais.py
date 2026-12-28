@@ -1,4 +1,4 @@
-"""Linux, ports 18770 et 18771 libres. Donner le dossier ovni de la 109h ou 109i."""
+"""Linux, ports 18770 et 18771 libres. Donner le dossier ovni de la 109h ou 109i, ou de la 109j avec --retour109j."""
 import hashlib
 import json
 import os
@@ -16,6 +16,7 @@ from zipfile import ZipFile
 
 here = Path(__file__).resolve().parent
 repo = here.parents[1]
+retour = "--retour109j" in sys.argv[2:]
 godot = shutil.which(os.environ.get("GODOT", "godot"))
 
 
@@ -41,7 +42,8 @@ class Model(BaseHTTPRequestHandler):
 
 
 def prepare(folder):
-    with ZipFile(repo / "correctifs/109i-Alina.zip") as archive:
+    package = "Retour-109j.zip" if retour else "109i-Alina.zip"
+    with ZipFile(repo / "correctifs" / package) as archive:
         assert archive.testzip() is None
         for entry in json.loads(archive.read("manifest.json"))["entries"]:
             name = entry["path"]
@@ -80,7 +82,10 @@ def game(home, mode, scenario):
 def check(home):
     proc = relay(home)
     try:
-        for mode in ("freeze", "restart", "thermal", "stop", "wrong", "direct"):
+        modes = ["freeze", "restart", "thermal", "stop", "wrong", "direct"]
+        if retour:
+            modes.insert(0, "selection")
+        for mode in modes:
             print(mode, flush=True)
             client = game(home, mode, mode)
             try:
@@ -128,6 +133,6 @@ with tempfile.TemporaryDirectory() as tmp, HTTPServer(("127.0.0.1", 18770), Mode
     threading.Thread(target=model.serve_forever, daemon=True).start()
     try:
         check(folder)
-        print("PASS 109i")
+        print("PASS retour 109j" if retour else "PASS 109i")
     finally:
         model.shutdown()

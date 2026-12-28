@@ -3,6 +3,10 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**Retour à Alina 109j** • Lance **Mise facile** une fois, ferme Godot et rouvre le projet sans enregistrer les anciens scripts. Pour consulter les fiches, ouvre **Alina → Mes corrections**. Pour relancer le serveur déjà installé, tape `bash ~/alina109i.sh` dans Termux. [Première association du relais](docs/Alina109i.md).
+
+Les paquets 109L, 109m et 109N sont archivés et exclus de Mise facile. Le retour conserve le lanceur installé, le secours Guardian 109k, les combats et les brouillons. Pour retirer une ligne déjà acceptée, ouvre sa fiche puis touche **Rétablir la ligne d’origine**.
+
 [Secours 109k • Réparer Atelier109.gd et vérifier Guardian](docs/Secours109k.md)
 
 [Alina 109j • Choisir le combat à corriger](docs/Alina109j.md)

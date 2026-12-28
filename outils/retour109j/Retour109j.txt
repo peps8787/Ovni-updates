@@ -1,0 +1,19 @@
+Alina 109j • Consultation des fiches de combat
+
+Ferme et rouvre le projet Godot sans enregistrer les anciens scripts.
+Dans Menu IA, vérifie que CHRONOS affiche 109j. Si Guardian le demande,
+touche « Vérifier et réarmer Guardian », puis « Démarrer ».
+
+Pour lire les fiches enregistrées, ouvre Alina → Mes corrections.
+Pour lancer le relais déjà installé, tape dans Termux
+bash ~/alina109i.sh
+
+Pour une première association, ouvre Alina → Relais Termux → Copier la commande.
+Colle-la dans Termux et saisis le code privé à 12 chiffres dans le jeu.
+Si le relais est déjà associé, garde ton code.
+
+Choisis un combat avec incident, puis « Analyser le combat ».
+La 109j peut aussi proposer un brouillon à la fin d’un combat.
+Une nouvelle proposition ne s’applique qu’après ta validation.
+Une ligne déjà acceptée reste active. Pour l’annuler, ouvre sa fiche
+et touche « Rétablir la ligne d’origine ».
