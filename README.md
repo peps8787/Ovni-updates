@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[Alina 109u · Leçons et montages du droïde](docs/Alina109u.md)** · Après la 109t, lance **Mise facile**, ferme et rouvre le projet sans enregistrer les anciens scripts. Garde Termux actif et ouvre **Menu IA → Alina → Mes propositions · Droïde** entre deux combats.
+
 **[Alina 109t · Droïde B2 et optimisation du rendu](docs/Alina109t.md)** · Après Mise facile, rouvre le projet et lance Termux. Ouvre **Menu IA → Alina → Mes propositions · Droïde** pour obtenir les deux premières fiches.
 
 **[Alina 109s · Journal des incidents](docs/Alina109s.md)** · Lance **Mise facile**, puis ferme et rouvre le projet sans enregistrer les anciens scripts. Ouvre **Menu IA → Alina → Fiche générale → Voir les incidents → Copier les incidents** pour récupérer toutes les batailles.
