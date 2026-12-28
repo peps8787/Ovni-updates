@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+[Alina 109h • Analyse dans Termux et en fenêtre flottante](docs/Alina109h.md)
+
 [Secours 109g • Restaurer Recherche109c.gd dans le Menu IA](docs/Secours109g.md)
 
 [Alina 109f • Brouillons, pistolet et fin du hangar](docs/Alina109f.md)
