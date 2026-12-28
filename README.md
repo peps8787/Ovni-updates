@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+[Secours 109g • Restaurer Recherche109c.gd dans le Menu IA](docs/Secours109g.md)
+
 [Alina 109f • Brouillons, pistolet et fin du hangar](docs/Alina109f.md)
 
 [109 corrigée • Réparer Autonomie107.gd et réarmer Guardian](docs/Guardian109.md)
