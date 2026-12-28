@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[Alina 109s · Journal des incidents](docs/Alina109s.md)** · Lance **Mise facile**, puis ferme et rouvre le projet sans enregistrer les anciens scripts. Ouvre **Menu IA → Alina → Fiche générale → Voir les incidents → Copier les incidents** pour récupérer toutes les batailles.
+
 **[Alina 109r · Programmation et optimisation](docs/Alina109r.md)** • Lance **Mise facile**, puis ferme et rouvre Godot sans enregistrer les anciens scripts. Ouvre **Menu IA → Alina → Programmation** pour étudier les cinq soldats et retrouver les idées proposées. Un brouillon reste inactif. Les corrections validées s’appliquent au combat suivant.
 
 [Alina 109q · Analyse rapide, récupération et installation du relais Termux](docs/Alina109q.md) • Si ton relais 109q fonctionne déjà, conserve-le et garde ton association.
