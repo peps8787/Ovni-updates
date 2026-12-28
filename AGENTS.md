@@ -9,3 +9,7 @@ Lire docs/Reprise109k.md. Après Mise facile, CHRONOS affichait encore 109j avec
 Tester chaque transition avec l’ancien menu chargé, puis au démarrage suivant. Vérifier la paire Diagnostic47.gd / Atelier109.gd, SCRIPTS70, les secours, le journal et l’accès à ALINA. Un second passage « Jeu à jour » ne suffit pas. Éviter d’ouvrir l’ancien menu après remplacement des scripts. Ne jamais désactiver Guardian pour masquer un conflit.
 
 Si ce message apparaît, fermer puis rouvrir le projet sans enregistrer les anciens scripts. Si le problème persiste, contrôler chemin, empreintes et journal. Ne pas refaire l’association Termux ni répéter Mise facile en boucle. Préciser les limites des tests Android.
+
+## 109m et lanceur Play
+
+La capture « Version incompatible pour ovni/Depart.gd » avec Play et Menu principal correspond au SHA-256 00de7054c25693b12271ad989edb1b1aa519542e44e51589146be885f4325bc2. Le lanceur standard commence par 70aa87e9. Tester les deux avant chaque changement de Depart.gd. Pour reconstruire le premier, appliquer les trois entrées Depart.gd de 06-Play.zip au script de 109-Chronos.zip et vérifier son empreinte exacte. Le correctif 109m-Compat-Play partage l’identifiant de 109m-Relance afin de débloquer la file. Tester le refus du premier, la réussite du second, puis « Jeu à jour », la relance et les boutons Play et Menu principal. Le numéro 109m concerne le lanceur. Le laboratoire reste en 109L.
