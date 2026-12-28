@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+[Alina 109i • Enregistrer les brouillons dans Termux pendant la suspension du jeu](docs/Alina109i.md)
+
 [Alina 109h • Analyse dans Termux et en fenêtre flottante](docs/Alina109h.md)
 
 [Secours 109g • Restaurer Recherche109c.gd dans le Menu IA](docs/Secours109g.md)
