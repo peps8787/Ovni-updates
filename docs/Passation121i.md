@@ -4,7 +4,7 @@
 
 **But du joueur.** Permettre à Alina d’étudier le jeu de l’intérieur, hors ligne, sous contrôle humain. Repérer des collisions suspectes, des soldats bloqués et des soldats qui se relèvent « comme des pièces d’échecs ». Inclure les observations et les indices dans l’export personnel. Une alerte reste une hypothèse. Alina ne doit ni modifier la partie ni déclencher une réparation à partir de ces observations.
 
-**Deux demandes supplémentaires pour la 121i.** Ajouter une [liaison Termux activable en bataille](#7-réflexion-termux-en-bataille) et un [bouton Questions dans le dialogue](#8-questions-et-leçons-ciblées). Ces fonctions restent à développer. Les choix techniques proposés ci-dessous préservent le contrôle du joueur.
+**Trois demandes supplémentaires pour la 121i.** Ajouter une [liaison Termux activable en bataille](#7-réflexion-termux-en-bataille) et un [bouton Questions dans le dialogue](#8-questions-et-leçons-ciblées). Relier aussi [les décisions à leurs conséquences](#9-décisions-et-conséquences) et mesurer les changements de choix dans les deux exports. Ces fonctions restent à développer. Les choix techniques proposés ci-dessous préservent le contrôle du joueur.
 
 **Première tâche à la reprise.** Reproduire sur une copie de la 121h un arrêt volontaire, un vrai blocage et un relevé de soldat. Vérifier quels signaux distinguent ces cas avant de choisir des seuils. Garder les mesures de référence pour la comparaison avec la 121i.
 
@@ -130,3 +130,27 @@ Inclure dans les deux exports personnels les éléments suivants, sous une rubri
 - [ ] Provoquer une question de code, la différer, y répondre, relancer et retrouver la leçon dans un cas proche. Vérifier la déduplication, le retrait, la confidentialité et l’absence d’exécution. Contrôler que les questions restent accessibles quand la liaison tactique est coupée.
 
 La modélisation de scènes et les corrections automatiques ne font pas partie de cette expérience.
+
+## 9. Décisions et conséquences
+
+**Demande du joueur pour la 121i.** Apprendre à rattacher une réussite ou une perte à la décision qui a pu y contribuer, même si le résultat arrive plus tard. Pouvoir suivre dans l’export ce qui change ensuite dans les évaluations et les choix d’Alina. Cette expérience doit fonctionner aussi avec Réflexion Termux OFF.
+
+### Suivre un épisode de bout en bout
+
+1. **Avant la décision**, identifier la session, le combat, le moment, les unités et l’objectif. Conserver les entrées pertinentes du pilote, les options permises, leurs risques et scores, le choix proposé, l’ordre effectivement exécuté et son origine. Distinguer initiative d’Alina, ordre du joueur et avis de Termux.
+2. **Après l’action**, relever les événements immédiats et différés avec leur délai. Séparer PV perdus ou préservés, soldats touchés ou perdus, progression vers l’objectif et issue de la bataille. Une victoire n’implique pas que chaque ordre était bon. Une absence de données n’est pas une réussite.
+3. **Attribuer avec prudence.** Relier chaque événement aux décisions candidates par identifiants, destinataires et chronologie. Définir et tester une durée de suivi selon le type d’action. Vérifier si l’ordre a été suivi, remplacé ou interrompu. Documenter les explications concurrentes, notamment collision, intervention du joueur, autre ordre ou nouvelle menace. Classer le lien comme étayé, ambigu ou non attribuable et conserver les indices. Ne jamais pénaliser automatiquement le dernier ordre donné.
+4. **Apprendre sous contrôle.** Partir de la file différée de `NeuronesAlina.gd`, des résultats de `Autonomie107.gd` et du suivi collectif de `EcoleRex121b.gd`. Tester d’abord sur copie. Seuls les résultats suffisamment étayés peuvent alimenter une mise à jour bornée de l’apprentissage local. Empêcher le double comptage avec le suivi existant, la relecture historique et la reprise après interruption. Les suspicions physiques, les avis de Termux et les cas ambigus restent consultatifs. Aucune modification autonome des scripts, de la scène, des permissions ou de Guardian.
+5. **Comparer à situation identique.** Sur copie, réévaluer les mêmes options avec les mêmes entrées avant et après l’apprentissage, sans exécuter une seconde action ni réentraîner le modèle. Mesurer les écarts de risque, de classement et de choix. Puis relever la prochaine situation comparable réellement rencontrée, y compris dans une autre bataille. Signaler si elle ne se présente jamais.
+
+### Traces à retrouver dans les exports local et téléphone
+
+Proposition de rubrique versionnée `cerveau121c.consequences121i`, reliée à `direct121e` et au bilan de la section 7. Conserver les données de l’épisode, le lien proposé et ses limites, l’évolution des scores par option, les empreintes des poids avant et après, la mise à jour appliquée ou le motif d’abstention, puis l’identifiant du prochain choix comparable. Distinguer **risque révisé**, **choix modifié** et **meilleur résultat observé**. Une explication rédigée après coup ou une empreinte différente ne suffit pas à démontrer une amélioration.
+
+**Exemple fictif.** Alina ordonne une avance. Trente secondes plus tard, trois soldats sont perdus. Si le joueur a changé leur destination entre-temps, garder les pertes dans le journal et signaler l’attribution incertaine. Dans un autre essai où le lien est étayé, vérifier si le risque estimé de l’avance évolue et si cette variation suffit à faire préférer la couverture.
+
+### Vérifications à transmettre avec les résultats
+
+- [ ] Tester succès, perte immédiate, conséquence retardée, ordre annulé, obstacle, décisions concurrentes et fin de partie sans observation complète. Vérifier l’absence de double apprentissage après relance.
+- [ ] Comparer sur profils identiques une version témoin sans ce nouvel apprentissage et une version avec lui. Garder Termux dans le même état, puis refaire l’expérience dans l’autre état. Comparer plusieurs scénarios, dont une mission inédite.
+- [ ] Retrouver la même chaîne d’événements dans les deux JSON et le bilan de bataille. Tester aussi les cas où le score change sans modifier le choix et où aucune évolution n’est mesurable.
