@@ -74,8 +74,20 @@ def labo(s):
     s = swap(s, "Alina 121i •", "Alina 121j •")
     s = swap(s, 'detail(fiche_code,"Suggestion  •  "+p.METHODES',
              '''if k=="b2":
-		detail(fiche_code,"Mission 0 • suivi. Mission 1 • tir. La leçon teste la logique du suivi. Ouvre « Mes propositions · Droïde » pour vérifier les deux missions.",18,"77e9c2")
+		detail(fiche_code,"Le suivi et le tir se testent séparément. La leçon porte sur le suivi. La piste permet de comparer les deux règles.",18,"77e9c2")
+		if not edition121i:bouton(actions,"Piste B2",ouvrir_t,"09685e")
 	detail(fiche_code,"Suggestion  •  "+p.METHODES''')
+    # Garder les identifiants historiques pour éviter les doubles comptes.
+    s = swap(s, 'if f.mission==3 or not m.has("reussi"):continue', 'if f.mission>=2 or not m.has("reussi"):continue')
+    s = swap(s, 'detail(fiche_code,"%s  ·  %d%s  %s"%[x.source,x.nombre,', '''var libelle:String=x.source
+		if k=="b2" and libelle.begins_with("B2 #"):
+			var numero:=libelle.get_slice(" ",1).trim_prefix("#")
+			var mission:=libelle.get_slice("mission ",1)
+			if numero.is_valid_int() and mission in ["0","1","2"]:
+				libelle="Fiche n°%d • "%(numero.to_int()+1)+["suivi","tir","initiative"][mission.to_int()]
+				detail(fiche_code,libelle+"  ·  "+x.detail,18,"c4d7e5")
+				continue
+		detail(fiche_code,"%s  ·  %d%s  %s"%[libelle,x.nombre,''')
     return s.encode()
 
 

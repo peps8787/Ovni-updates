@@ -36,6 +36,7 @@ func admissible121j(p:Dictionary,i:int)->bool:
 
 func reparable121j(f:Dictionary,p:Dictionary)->bool:
 	if not R.correspond(p) or f.get("erreur","")!="" or f.mesure.get("reussi",true):return false
+	if not piste.squelette or piste.squelette.find_bone("CC_Base_"+p.os_B2)<0:return false
 	if f.mission==0:
 		return f.mesure.trajet==0 and p.si=="distance_alina" and p.comparaison in ["<","<="] and p.seuil==1 and p.vers=="alina" and p.action=="avancer"
 	return f.mission==1 and f.mesure.tirs==0 and p.si=="distance_cible" and p.vers=="cible" and p.action in ["attendre","observer","tirer"] and p.comparaison in ["<","<="] and p.seuil<=5
@@ -69,7 +70,8 @@ func corriger121j(id:int,p:Dictionary)->Dictionary:
 		"etat":"testée","mesure":{},"sources":[src],"etude":e,"erreur":"","controle":""}
 
 func reprendre121j():
-	if donnees.auto and not examiner121j(true):suivant()
+	if not donnees.auto or not is_inside_tree() or erreur:return
+	if donnees.fiches.is_empty() or not examiner121j(true):suivant()
 
 func examiner121j(auto_ouverture:=false)->bool:
 	if lot121j or not disponible121j():return false
@@ -127,6 +129,10 @@ func examiner121j(auto_ouverture:=false)->bool:
 			if c.fiche.mission==i:regles.append(R.lire(c.fiche.brut))
 	if regles.size()>1:
 		groupe121j=rejouer121j(regles,3)
+		if not groupe121j:
+			oublier121j()
+			etat.text="Essai groupé interrompu. Aucune règle modifiée."
+			return true
 		for i in 2:
 			var presente:bool=donnees.actives[i]>=0
 			for c in lot121j:presente=presente or c.fiche.mission==i
@@ -134,6 +140,8 @@ func examiner121j(auto_ouverture:=false)->bool:
 				oublier121j()
 				etat.text="Essai groupé incompatible. Aucune règle modifiée."
 				return true
+		# La mission 3 de la piste ne calcule que deux verdicts séparés.
+		groupe121j.reussi=true
 	if not disponible121j():
 		oublier121j()
 		return true
@@ -160,6 +168,11 @@ func afficher121j():
 		if f.mission==0:texte.text+="Suivi %d/240 • arrêt %d/30 • reprise %d/60 • %.2f m\n"%[m.suivi,m.arret,m.reprise,m.trajet]
 		else:texte.text+="Cible fixe à 5 m • %d tirs • %d touches\n"%[m.tirs,m.touches]
 	if groupe121j:texte.text+="\nEnsemble • "+description(groupe121j)
+	var nombre:=0
+	for c in lot121j:
+		for job in donnees.file:
+			if job.size()==3 and job[0]==c.fiche.mission and int(job[1]) in c.parents:nombre+=1
+	texte.text+="\nAprès validation • %d révision(s) classée(s) dans le journal."%nombre
 	texte.text+="\n\nLes originaux restent disponibles. Retire chaque règle depuis sa fiche."
 	texte.scroll_vertical=0
 	resume.text="Piste uniquement • aucune modification du combat. Les révisions automatiques résolues seront archivées."
@@ -169,9 +182,8 @@ func afficher121j():
 
 func fermer121j():
 	oublier121j()
-	etat.text="Aucune modification de la piste."
+	etat.text="Fiches et file conservées. Réessayer reprend la file Termux."
 	actualiser()
-	if donnees.auto:suivant()
 
 func valider121j():
 	if not lot121j or not disponible121j():return
