@@ -1,0 +1,11 @@
+func mesurer121i(dt:float):
+	if not is_instance_valid(atelier109) or not atelier109.observation121i:return
+	var o=atelier109.observation121i
+	if not o.actif or o.session=="":return
+	if not ouvert60() or prive79 or get_tree().paused or not cible or not presence70() or get_tree().get_meta("operation","")!="ztt":
+		o.couper("Pause")
+		return
+	var monde=cible.get_ref()
+	var op=monde.get("manual") if is_instance_valid(monde) else null
+	var intervention:bool=atelier109.permis_w[0] or atelier109.permis_w[1]
+	o.suivre(monde,op,dt,atelier109.surchauffe,intervention)

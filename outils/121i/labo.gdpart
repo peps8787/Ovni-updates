@@ -1,0 +1,35 @@
+var observation121i
+
+func bilan121i()->Dictionary:
+	var bilan:Dictionary=neurones120.exporter121c() if neurones120 else {}
+	if observation121i:bilan.observation121i=observation121i.exporter()
+	return bilan
+
+func commande121i():
+	if ferme or not visible or not verifier.call() or not observation121i:return
+	observation121i.basculer()
+	afficher(22)
+
+func page121i():
+	var o=observation121i
+	if not o:
+		texte.text="Observation indisponible."
+		return
+	var c:Dictionary=o.compte
+	var lignes:=PackedStringArray()
+	lignes.append("Observation locale   •   "+(o.etat if o.actif else "OFF"))
+	lignes.append("Hypothèses à vérifier. Aucune réparation ni modification du pilote.")
+	if o.alerte!="":lignes.append(o.alerte)
+	lignes.append("%d mesures   •   %d pas refusés   •   %d relevés suivis   •   %d incomplets"%[c.echantillons,c.refus,c.releves_mesures,c.incomplets])
+	lignes.append("%d interruptions   •   %d intervalles perdus   •   %d anciennes fiches retirées"%[c.pauses,c.pertes_intervalle,c.fiches_evincees])
+	lignes.append("Seuils provisoires. Détails et positions dans les deux exports.")
+	if o.fiches.is_empty():lignes.append("\nAucune fiche pour le moment.")
+	for i in range(o.fiches.size()-1,-1,-1):
+		var r:Dictionary=o.fiches[i]
+		lignes.append("\nCombat %d   •   %s   •   soldat %d   •   %s"%[r.combat,r.zone,r.unite,r.type])
+		lignes.append("%.2f à %.2f s   •   %d mesures   •   %s"%[r.debut_s,r.fin_s,r.mesures,r.explication])
+		if r.get("intervention_possible",false):lignes.append("Une intervention manuelle a pu influencer ce cas.")
+	texte.text="\n".join(lignes)
+	if not o.lecture_seule:bouton(actions,"Suspendre l’observation" if o.actif else "Reprendre l’observation",commande121i,"09685e")
+	bouton(actions,"Actualiser",afficher.bind(22))
+	bouton(actions,MENU[14],afficher.bind(14))

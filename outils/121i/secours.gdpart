@@ -1,0 +1,13 @@
+func observation121i(v:Dictionary)->Dictionary:
+	var avant:=empreinte(RACINE+OBS121I)
+	var r:=DirAccess.open("res://")
+	var rep:=DirAccess.open(RACINE)
+	var source:String=SOURCES[OBS_SHA121I]
+	var refus:={"message":"Observation • version, copie ou journal non confirmé. Aucun remplacement."}
+	if not r or r.is_link("ovni") or r.is_link(".temple_modules") or not rep:return refus
+	if not diagnostic.verrou or diagnostic.actif:return {"message":"Arrête CHRONOS et vérifie Guardian avant de réparer."}
+	if rep.is_link(DIAG) or rep.is_link(OBS121I) or rep.dir_exists(OBS121I) or rep.file_exists(OBS121I)!=(avant!=""):return refus
+	if rep.is_link(source) or empreinte(RACINE+source)!=OBS_SHA121I:return refus
+	if diagnostic.SCRIPTS70.get(RACINE+OBS121I)!=OBS_SHA121I or not preuve121g(v.id,DIAG,v.diag):return refus
+	if not preuve121g(v.id,source,OBS_SHA121I) or not preuve121g(v.id,OBS121I,OBS_SHA121I):return refus
+	return {"nom":OBS121I,"avant":avant,"apres":OBS_SHA121I,"version":v.version,"message":"Observation 121i • script absent ou différent. Une sauvegarde sera conservée avant restauration."}

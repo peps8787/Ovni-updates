@@ -1,0 +1,405 @@
+extends RefCounted
+# Diagnostic local. Les objets du monde ne sont jamais modifiés ni sérialisés.
+const FICHIER="user://observations-121i-"
+const VERSION="121i.1"
+const MAX_FICHES=48
+const LOT=16
+const MAX_POSES=6
+const MAX_SUIVIS=256
+const DELAI_PAS=1.5
+const DELAI_CONTACT=.8
+const MAX_INTERVALLE=.35
+const SEUIL_SAUT=.60
+const SEUIL_EMBOITEMENT=.24
+const CENTRES={1:Vector3(0,1.925,.013),12:Vector3(0,1.043,0),0:Vector3(0,1.411,0),
+	3:Vector3(-.112,.285,.014),5:Vector3(.112,.285,.014)}
+const NOMS={1:"tete",12:"bassin",0:"torse",3:"jambe_g",5:"jambe_d"}
+
+var actif:=true
+var etat:="Hors combat"
+var alerte:=""
+var fiches:=[]
+var generation:=0
+var lecture_seule:=false
+var compte:={"batailles":0,"echantillons":0,"refus":0,"paires":0,"poses":0,
+	"releves_mesures":0,"incomplets":0,"hors_couverture":0,"pauses":0,
+	"pertes_intervalle":0,"fiches_evincees":0,"cpu_us":0,"pic_us":0}
+var session:=""
+var combat:=0
+var scene:=""
+var temps:=0.
+var manuel:=false
+var seconde_sonde:=0.
+var chaud:=false
+var scene_id:=0
+var curseur:=0
+var delai:=0.
+var releves:={}
+var pas:={}
+var contacts:={}
+var grille:={}
+var source:WeakRef
+var actif_en_jeu:=false
+var sequence:=0
+var dernier_monde:=0
+var sale:=false
+
+func _init():
+	var trouve:=false
+	var erreurs:=0
+	for i in 2:
+		var chemin:=FICHIER+str(i)+".json"
+		if not FileAccess.file_exists(chemin):continue
+		trouve=true
+		var d:=lire(chemin)
+		if d.is_empty():
+			erreurs+=1
+			continue
+		if d.generation<=generation:continue
+		generation=int(d.generation)
+		actif=d.actif
+		fiches=d.fiches
+		for k in compte:compte[k]=int(d.compte[k])
+	if trouve and generation==0:
+		lecture_seule=true
+		actif=false
+		alerte="Journal illisible, fichiers conservés. Observation suspendue."
+	elif erreurs:alerte="Journal partiel, dernière copie lisible chargée."
+
+func lire(chemin:String)->Dictionary:
+	var f:=FileAccess.open(chemin,FileAccess.READ)
+	if not f or f.get_length()>262144:return {}
+	var brut:=f.get_as_text()
+	var empreinte:=brut.left(64)
+	var texte:=brut.substr(65)
+	f.close()
+	if brut.substr(64,1)!="\n" or texte.sha256_text()!=empreinte:return {}
+	var d=JSON.parse_string(texte)
+	if not d is Dictionary or d.get("version")!=VERSION or not d.get("actif") is bool:return {}
+	if not d.get("generation") is float or d.generation<1 or d.generation>1e12:return {}
+	if not d.get("fiches") is Array or d.fiches.size()>MAX_FICHES or not d.get("compte") is Dictionary:return {}
+	for k in compte:
+		if not d.compte.get(k) is float or d.compte[k]<0 or not is_finite(d.compte[k]):return {}
+	for r in d.fiches:
+		if not r is Dictionary or not r.has_all(["id","type","combat","unite","zone","debut_s","fin_s","mesures","explication"]):return {}
+		if r.type not in ["blocage","collision","relevé"] or not r.debut_s is float or not r.fin_s is float:return {}
+	return d
+
+# Deux générations indépendantes. Ne jamais écraser le dernier exemplaire relu.
+func sauver()->bool:
+	if lecture_seule:return false
+	if not sale:return true
+	var cible:=FICHIER+str((generation+1)%2)+".json"
+	var tmp:=cible+".tmp"
+	var texte:=JSON.stringify({"version":VERSION,"actif":actif,"generation":generation+1,"compte":compte,"fiches":fiches})
+	alerte="Journal incomplet, enregistrement impossible."
+	var f:=FileAccess.open(tmp,FileAccess.WRITE)
+	if not f:return false
+	f.store_string(texte.sha256_text()+"\n"+texte)
+	f.close()
+	if lire(tmp).get("generation")!=generation+1:return false
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(cible))!=OK:return false
+	generation+=1
+	sale=false
+	alerte=""
+	return true
+
+func exporter()->Dictionary:
+	return {"version":VERSION,"actif":actif,"etat":etat,"alerte":alerte,"en_memoire":sale,
+		"consultatif":true,"reference":"Seuils provisoires du banc, données de terrain insuffisantes",
+		"limite_fiches":MAX_FICHES,"compte":compte.duplicate(),"fiches":fiches.duplicate(true)}
+
+func commencer(id:String,numero:int):
+	finir()
+	session=id
+	combat=numero
+	sequence=0
+	temps=0.
+	compte.batailles+=1
+	sale=true
+
+func finir():
+	couper("Hors combat")
+	sauver()
+	session=""
+	scene_id=0
+	dernier_monde=0
+
+func basculer():
+	if lecture_seule:return
+	actif=not actif
+	couper("En attente" if actif else "Suspendue")
+	sale=true
+	sauver()
+
+func couper(motif:String):
+	etat=motif
+	if not actif_en_jeu:return
+	var a=source.get_ref() if source else null
+	if is_instance_valid(a) and a.is_connected("pas_refuse121i",refus):a.disconnect("pas_refuse121i",refus)
+	source=null
+	if motif!="Hors combat":compte.pauses+=1
+	compte.incomplets+=releves.size()
+	pas.clear()
+	contacts.clear()
+	grille.clear()
+	releves.clear()
+	curseur=0
+	delai=0.
+	seconde_sonde=0.
+	actif_en_jeu=false
+	sale=true
+
+func suivre(jeu,op,dt:float,sonde:Callable,intervention:bool):
+	if session=="" or not actif:return
+	if not is_instance_valid(jeu) or not is_instance_valid(op) or op.finished or op.frozen or op.visite92 or not op.temple_v9:
+		couper("Hors simulation")
+		return
+	var a=jeu.get("actions")
+	if not is_instance_valid(a) or not a.moving:
+		couper("En attente du mouvement")
+		return
+	temps+=dt
+	seconde_sonde-=dt
+	if seconde_sonde<=0.:
+		chaud=sonde.call()
+		seconde_sonde=1.
+	if chaud:
+		couper("Pause thermique ou sonde indisponible")
+		return
+	if dt<=0. or dt>MAX_INTERVALLE or (dernier_monde and Time.get_ticks_msec()-dernier_monde>450):
+		compte.pertes_intervalle+=1
+		couper("Intervalle excessif")
+		dernier_monde=0
+		return
+	dernier_monde=Time.get_ticks_msec()
+	var debut:=Time.get_ticks_usec()
+	if scene_id!=op.get_instance_id() or (source and source.get_ref()!=a):
+		couper("Changement de scène")
+		scene_id=op.get_instance_id()
+		scene=jeu.scene_file_path.get_file() if jeu.scene_file_path!="" else "Temple"
+	if not actif_en_jeu:
+		if a.has_signal("pas_refuse121i"):
+			source=weakref(a)
+			a.connect("pas_refuse121i",refus)
+		etat="En observation" if source else "Sans signal de déplacement"
+		actif_en_jeu=true
+	manuel=intervention
+	delai-=dt
+	if delai<=0.:
+		lot(jeu.guards,op.units,a)
+	for id in releves.keys():pose(id,a)
+	var cout:=Time.get_ticks_usec()-debut
+	compte.cpu_us+=cout
+	compte.pic_us=maxi(compte.pic_us,cout)
+	sale=true
+
+func valable(g,a)->bool:
+	if not is_instance_valid(g) or not g is Node3D or not g.is_inside_tree() or not g.is_visible_in_tree() or g.is_queued_for_deletion():return false
+	if not g.has_method("recover") or not "rising" in g or not "parts" in g or not "proxy" in g or not "indoor" in g:return false
+	if g.health<=0 or g.suspended or g.deploying or g.escaped or g.corpse or g.jet_height>.01:return false
+	if g==a.controlled or g==a.held or g==a.pull_target:return false
+	return true
+
+func lot(dehors:Array,dedans:Array,a):
+	var total:=dehors.size()+dedans.size()
+	if curseur==0:
+		grille.clear()
+		for serie in [pas,contacts]:
+			for cle in serie.keys():
+				if temps-serie[cle].fin>MAX_INTERVALLE:serie.erase(cle)
+	for i in range(curseur,mini(curseur+LOT,total)):
+		var g=dehors[i] if i<dehors.size() else dedans[i-dehors.size()]
+		if not valable(g,a):
+			compte.hors_couverture+=1
+			continue
+		compte.echantillons+=1
+		var id:int=g.get_instance_id()
+		if g.ragdoll or g.rising>0.:
+			pas.erase(id)
+			if not releves.has(id):
+				if releves.size()>=MAX_POSES:
+					compte.hors_couverture+=1
+				else:releves[id]={"unite":weakref(g),"lod":g.visual_lod,"dernier":{},"phase":false}
+			continue
+		if g.walking:pas.erase(id)
+		rapprocher(g,a)
+	curseur+=LOT
+	if curseur>=total:
+		curseur=0
+		delai=.05
+
+static func xyz(p:Vector3)->Array:
+	return [snappedf(p.x,.001),snappedf(p.y,.001),snappedf(p.z,.001)]
+
+func noter(e:Dictionary,g,genre:String,raison:String,indices:Dictionary):
+	if not e.has("fiche"):
+		sequence+=1
+		e.fiche={"id":session+"-"+str(sequence),"session":session,"combat":combat,"scene":scene,
+			"type":genre,"zone":"intérieur" if g.indoor else "parvis","unite":g.index,
+			"apparition":str(g.get_instance_id()),"debut_s":e.debut,"explication":raison,
+			"intervention_possible":manuel,"hypothese":true}
+		if fiches.size()>=MAX_FICHES:
+			fiches.pop_front()
+			compte.fiches_evincees+=1
+		fiches.append(e.fiche)
+	e.fiche.fin_s=temps
+	e.fiche.mesures=e.n
+	e.fiche.intervention_possible=e.fiche.intervention_possible or manuel
+	e.fiche.indices=indices
+	sale=true
+
+# Seule une recherche de pas épuisée fournit une preuve. Un ordre théorique,
+# une vitesse nulle ou une attente en formation ne suffisent jamais.
+func refus(g,but:Vector3):
+	if not actif_en_jeu or not source:return
+	var a=source.get_ref()
+	if not is_instance_valid(a) or not is_instance_valid(g):return
+	var id:int=g.get_instance_id()
+	if not a.moving or not valable(g,a) or g.ragdoll or g.rising>0. or g.held_until>a.age or ("stagger" in g and g.stagger>0.):
+		pas.erase(id)
+		return
+	var p:Vector3=g.position
+	but.y=p.y
+	if not but.is_finite() or p.distance_to(but)<2.:
+		pas.erase(id)
+		return
+	compte.refus+=1
+	var e:Dictionary=pas.get(id,{})
+	if e.is_empty() or temps-e.fin>MAX_INTERVALLE or e.but.distance_to(but)>.5 or e.p.distance_to(p)>.15:
+		if e.is_empty() and pas.size()>=MAX_SUIVIS:
+			compte.hors_couverture+=1
+			return
+		e={"debut":temps,"fin":temps,"n":0,"p":p,"but":but}
+		pas[id]=e
+	e.fin=temps
+	e.n+=1
+	if temps-e.debut>=DELAI_PAS and e.n>=6:
+		noter(e,g,"blocage","Pas refusés à répétition vers une destination éloignée.",
+			{"depart":xyz(e.p),"position":xyz(p),"objectif":xyz(but),"distance_m":p.distance_to(but),
+			"trajet_m":e.p.distance_to(p),"tentatives_refusees":e.n,"seuil_s":DELAI_PAS,"cause":"inconnue"})
+
+# Proxies de soldats debout seulement. Grille renouvelée à chaque tour.
+func capsule(g)->float:
+	if not is_instance_valid(g.proxy) or g.proxy.collision_layer==0 or g.proxy.get_child_count()!=1:return 0.
+	var c=g.proxy.get_child(0)
+	if not c is CollisionShape3D or c.disabled or not c.shape is CapsuleShape3D:return 0.
+	if not c.global_basis.get_scale().is_equal_approx(Vector3.ONE) or c.global_basis.y.dot(Vector3.UP)<.99:return 0.
+	return c.shape.radius if c.shape.radius<=.5 and c.shape.height>=1.5 else 0.
+
+func rapprocher(g,a):
+	var r:=capsule(g)
+	if r==0.:return
+	var p:Vector3=g.proxy.get_child(0).global_position
+	var cellule:=Vector2i(floori(p.x),floori(p.z))
+	for x in range(-1,2):
+		for z in range(-1,2):
+			var cle:=cellule+Vector2i(x,z)
+			if not grille.has(cle):continue
+			for ref in grille[cle]:
+				var u=ref.get_ref()
+				if not valable(u,a) or u==g or u.indoor!=g.indoor or u.ragdoll or u.rising>0.:continue
+				var autre:=capsule(u)
+				if autre==0.:continue
+				var q:Vector3=u.proxy.get_child(0).global_position
+				if absf(p.y-q.y)>.35:continue
+				compte.paires+=1
+				var ecart:=Vector2(p.x-q.x,p.z-q.z).length()
+				var profondeur:=r+autre-ecart
+				var id:int=g.get_instance_id()
+				var voisin:int=u.get_instance_id()
+				var paire:="%d/%d"%[mini(id,voisin),maxi(id,voisin)]
+				if profondeur<SEUIL_EMBOITEMENT:
+					contacts.erase(paire)
+					continue
+				var e:Dictionary=contacts.get(paire,{})
+				if e.is_empty() or temps-e.fin>MAX_INTERVALLE:
+					if e.is_empty() and contacts.size()>=MAX_SUIVIS:
+						compte.hors_couverture+=1
+						continue
+					e={"debut":temps,"n":0,"avant":[xyz(p),xyz(q)]}
+					contacts[paire]=e
+				e.fin=temps
+				e.n+=1
+				if temps-e.debut>=DELAI_CONTACT and e.n>=4:
+					noter(e,g,"collision","Deux capsules restent imbriquées.",
+						{"autre":u.index,"apparition_autre":str(voisin),"avant":e.avant,"apres":[xyz(p),xyz(q)],
+						"ecart_m":ecart,"penetration_m":profondeur,"seuil_m":SEUIL_EMBOITEMENT,"seuil_s":DELAI_CONTACT})
+	if not grille.has(cellule):grille[cellule]=[]
+	if grille[cellule].size()<8:grille[cellule].append(weakref(g))
+	else:compte.hors_couverture+=1
+
+func invalider(id:int):
+	compte.incomplets+=1
+	releves.erase(id)
+
+static func points(m:Dictionary)->Dictionary:
+	var resultat:={}
+	for k in NOMS:resultat[NOMS[k]]=xyz(m[k])
+	return resultat
+
+# Les origines des maillages sont communes. Transformer les centres des segments
+# (Pantin.LIMBS) en coordonnées mondiales, y compris avant le rattachement.
+func pose(id:int,a):
+	var e:Dictionary=releves[id]
+	var g=e.unite.get_ref()
+	if not valable(g,a) or g.visual_lod!=e.lod or g.vat_active or g.parts.size()<13:
+		invalider(id)
+		return
+	if g.ragdoll and (g.ragdoll.following or g.ragdoll.simple or not g.ragdoll.detached.is_empty() or e.phase):
+		invalider(id)
+		return
+	var m:={}
+	for k in CENTRES:
+		var partie=g.parts[k]
+		if not is_instance_valid(partie) or not partie.is_visible_in_tree():
+			invalider(id)
+			return
+		m[k]=partie.global_transform*CENTRES[k]
+	compte.poses+=1
+	if g.ragdoll:
+		e.dernier=m
+		e.fin=temps
+		return
+	if e.dernier.is_empty() or temps-e.fin>.10 or (not e.phase and g.rising<=0.):
+		invalider(id)
+		return
+	if not e.phase:
+		e.phase=true
+		e.debut=e.fin
+		e.avant=e.dernier
+		e.n=0
+		e.pic=0.
+		e.flexion=0.
+		e.rotation=0.
+	e.n+=1
+	for k in CENTRES:
+		var saut:float=e.dernier[k].distance_to(m[k])
+		if saut>e.pic:
+			e.pic=saut
+			e.segment=NOMS[k]
+			e.intervalle=temps-e.fin
+			e.de=xyz(e.dernier[k])
+			e.vers=xyz(m[k])
+	var axe:Vector3=m[0]-m[12]
+	var avant:Vector3=e.avant[0]-e.avant[12]
+	e.rotation=maxf(e.rotation,rad_to_deg(avant.angle_to(axe)))
+	for k in [3,5]:
+		var angle:=axe.angle_to(m[12]-m[k])
+		var initial:=avant.angle_to(e.avant[12]-e.avant[k])
+		e.flexion=maxf(e.flexion,absf(rad_to_deg(angle-initial)))
+	e.dernier=m
+	e.fin=temps
+	if g.rising>0.:return
+	if e.n<4:
+		invalider(id)
+		return
+	compte.releves_mesures+=1
+	var brusque:bool=e.pic>=SEUIL_SAUT and e.intervalle<=.08
+	var rigide:bool=e.rotation>=50. and e.flexion<8.
+	if brusque or rigide:
+		noter(e,g,"relevé","Déplacement brusque d’un segment." if brusque else "Rotation avec peu de flexion.",
+			{"avant":points(e.avant),"apres":points(m),"pic_m":e.pic,"segment":e.segment,
+			"de":e.de,"vers":e.vers,"intervalle_s":e.intervalle,"rotation_deg":e.rotation,
+			"flexion_deg":e.flexion,"brusque":brusque,"rigide":rigide,"seuil_m":SEUIL_SAUT})
+	releves.erase(id)

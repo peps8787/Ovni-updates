@@ -29,6 +29,10 @@ func _initialize():run.call_deferred()
 func point(g,i):
 	return g.parts[i].global_transform*CORPS.LIMBS[i][0]
 
+func preparer(_jeu,_g,_d):pass
+func observer(_etape:String):pass
+func verifier(_jeu,_g,_d):pass
+
 func run():
 	await process_frame
 	var d=root.get_node("DiagnosticTemple47")
@@ -54,6 +58,7 @@ func run():
 	var trace=[]
 	var mesures={"pas_us":0,"pas":0,"bloques":0,"evitements":0}
 	a.mesure116=mesures
+	preparer(jeu,g,d)
 	for cas in ["poste","bloque","marche"]:
 		jeu.voisins=[]
 		if cas=="bloque":
@@ -67,6 +72,7 @@ func run():
 			if cas!="poste":a.move_guard(g,objectif-g.position,DT)
 			trace.append([g.position,g.walking])
 			a.age+=DT
+			observer(cas)
 		var trajet:=avant.distance_to(g.position)
 		print(cas," tentatives=",mesures.pas-essais," refus=",mesures.bloques-refus," trajet_m=",trajet," marche=",g.walking)
 		assert((cas=="marche")==g.walking and (cas=="marche")== (trajet>1.))
@@ -82,7 +88,9 @@ func run():
 	var tete:Vector3=point(g,1)
 	var bassin:Vector3=point(g,12)
 	var racine:Vector3=g.global_position
+	for i in 12:observer("sol")
 	g.recover()
+	observer("rattache")
 	assert(g.rising==1. and g.ragdoll==null)
 	var saut:=racine.distance_to(g.global_position)
 	var pic:=tete.distance_to(point(g,1))
@@ -90,6 +98,7 @@ func run():
 	var duree:=0
 	while g.rising>0. and duree<100:
 		g._process(DT)
+		observer("interpolation")
 		var actuel:Vector3=point(g,1)
 		pic=maxf(pic,tete.distance_to(actuel))
 		tete=actuel
@@ -98,6 +107,7 @@ func run():
 	print("releve images=",duree," racine_m=",saut," tete_delta_y_m=",tete.y-depart," tete_pic_m=",pic," bassin_m=",bassin.distance_to(point(g,12)))
 	assert(duree>30 and g.rising==0. and tete.y-depart>1.)
 	print("TEMOIN_OK ",JSON.stringify(trace).sha256_text())
+	verifier(jeu,g,d)
 	for n in [a.fx.output,a.fx,a.saber.arm,a.saber.flash,a.saber.rod,a.left_saber.arm,a.left_saber.flash,a.left_saber.rod,a.saber,a.left_saber,a]:
 		if n is Node and not n.get_parent():n.free()
 	jeu.free()
