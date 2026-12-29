@@ -4,7 +4,7 @@ Objectif du joueur : choisir son serveur une fois, puis laisser ALINA analyser l
 
 ## Reprise après la 121h
 
-Pour préparer la 121i, lire le [JTOP de passation](docs/Passation121i.md). La 121h est la dernière version vérifiée dans ce journal. Le prochain chantier porte sur l’observation des collisions, des blocages et des relevés des soldats, avec export des preuves et sans correction automatique. Lire aussi les sections 7 et 8 sur la liaison Termux facultative en bataille, la comparaison de deux combats et le bouton Questions pour les leçons ciblées. La section 9 décrit comment relier les décisions à leurs conséquences et mesurer dans les exports ce qui change lors du prochain choix. La note distingue les essais effectués des travaux à venir et précise les limites du banc de test.
+Pour préparer la 121i, lire le [JTOP de passation](docs/Passation121i.md). La 121h est la dernière version vérifiée dans ce journal. Le prochain chantier porte sur l’observation des collisions, des blocages et des relevés des soldats, avec export des preuves et sans correction automatique. Lire aussi les sections 7 et 8 sur la liaison Termux facultative en bataille, la comparaison de deux combats et le bouton Questions pour les leçons ciblées. La section 9 décrit comment relier les décisions à leurs conséquences et mesurer dans les exports ce qui change lors du prochain choix. La section 10 relie les lacunes aux questions et aux mesures de progrès après chaque leçon. La note distingue les essais effectués des travaux à venir et précise les limites du banc de test.
 
 ## Incident récurrent 109i → 109j puis 109j → 109L
 

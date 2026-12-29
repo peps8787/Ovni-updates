@@ -4,7 +4,7 @@
 
 **But du joueur.** Permettre à Alina d’étudier le jeu de l’intérieur, hors ligne, sous contrôle humain. Repérer des collisions suspectes, des soldats bloqués et des soldats qui se relèvent « comme des pièces d’échecs ». Inclure les observations et les indices dans l’export personnel. Une alerte reste une hypothèse. Alina ne doit ni modifier la partie ni déclencher une réparation à partir de ces observations.
 
-**Trois demandes supplémentaires pour la 121i.** Ajouter une [liaison Termux activable en bataille](#7-réflexion-termux-en-bataille) et un [bouton Questions dans le dialogue](#8-questions-et-leçons-ciblées). Relier aussi [les décisions à leurs conséquences](#9-décisions-et-conséquences) et mesurer les changements de choix dans les deux exports. Ces fonctions restent à développer. Les choix techniques proposés ci-dessous préservent le contrôle du joueur.
+**Quatre demandes supplémentaires pour la 121i.** Ajouter une [liaison Termux activable en bataille](#7-réflexion-termux-en-bataille) et un [bouton Questions dans le dialogue](#8-questions-et-leçons-ciblées). Relier aussi [les décisions à leurs conséquences](#9-décisions-et-conséquences) et mesurer les changements de choix dans les deux exports. Aider Alina à [apprendre à apprendre](#10-apprendre-à-apprendre) et mesurer l’effet des leçons du joueur. Ces fonctions restent à développer. Les choix techniques proposés ci-dessous préservent le contrôle du joueur.
 
 **Première tâche à la reprise.** Reproduire sur une copie de la 121h un arrêt volontaire, un vrai blocage et un relevé de soldat. Vérifier quels signaux distinguent ces cas avant de choisir des seuils. Garder les mesures de référence pour la comparaison avec la 121i.
 
@@ -154,3 +154,29 @@ Proposition de rubrique versionnée `cerveau121c.consequences121i`, reliée à `
 - [ ] Tester succès, perte immédiate, conséquence retardée, ordre annulé, obstacle, décisions concurrentes et fin de partie sans observation complète. Vérifier l’absence de double apprentissage après relance.
 - [ ] Comparer sur profils identiques une version témoin sans ce nouvel apprentissage et une version avec lui. Garder Termux dans le même état, puis refaire l’expérience dans l’autre état. Comparer plusieurs scénarios, dont une mission inédite.
 - [ ] Retrouver la même chaîne d’événements dans les deux JSON et le bilan de bataille. Tester aussi les cas où le score change sans modifier le choix et où aucune évolution n’est mesurable.
+
+## 10. Apprendre à apprendre
+
+**Demande du joueur pour la 121i.** Alina doit repérer ce qui lui pose problème, demander une leçon ciblée et vérifier si elle réussit mieux ensuite. Relier le bouton **Questions** de la section 8 aux résultats de la section 9. Garder cette boucle accessible hors ligne, même avec Réflexion Termux OFF.
+
+### De la lacune à la prochaine leçon
+
+1. **Repérer une difficulté.** Regrouper les essais comparables par compétence. Compter les erreurs récurrentes, les réussites et les occasions de pratiquer. Distinguer une lacune probable d’un défaut du jeu, d’une donnée absente ou d’un épisode ambigu. Afficher les exemples qui justifient la question et permettre au joueur de corriger le diagnostic.
+2. **Choisir quoi apprendre.** Classer les difficultés selon leur fréquence, leurs conséquences et la solidité des observations. Poser une question précise sur la difficulté prioritaire. Avant la réponse, conserver une mesure de départ et définir un critère de réussite vérifiable, indépendant de l’avis d’Alina.
+3. **Essayer la leçon.** Identifier chaque version de la réponse du joueur et sa méthode pédagogique (explication, exemple, contre-exemple, exercice). Distinguer une leçon enregistrée, retrouvée, réellement appliquée et évaluée. Relier les essais à la version utilisée. Aucun code reçu ne s’exécute automatiquement.
+4. **Vérifier le progrès.** Comparer les résultats avant et après sur des cas de difficulté similaire. Réserver un exercice inédit pour le transfert et refaire un essai à distance après relance pour la rétention. Vérifier aussi qu’une compétence déjà acquise ne régresse pas. Ne jamais compter une simple reformulation comme réussite.
+5. **Adapter la suite.** Si l’erreur persiste après une explication, demander par exemple un contre-exemple sur le point encore mal compris. Si une méthode aide régulièrement pour cette compétence, la proposer en priorité en expliquant les résultats observés. Si le progrès se maintient, espacer les révisions. Le joueur peut modifier, refuser ou retirer une leçon. Ne pas changer les scripts, les autorisations ou les poids du pilote sur cette seule base.
+
+### Vérification dans les deux exports
+
+Prévoir une rubrique versionnée, par exemple `cerveau121c.lecons121i`, identique dans les JSON local et téléphone. Pour chaque compétence, conserver les identifiants de lacune, question, leçon, version, décision et essais, la méthode, les contextes et le mode Termux. Exclure les secrets et respecter le choix du joueur concernant les extraits de code.
+
+Afficher dans **Mes progrès** et exporter les réussites sur le total des essais évaluables, les erreurs, les exclusions motivées, l’écart avant/après, les résultats sur cas inédits et différés, et la prochaine révision proposée. Séparer **progrès observé**, **stable**, **régression** et **données insuffisantes**. Documenter les seuils et le nombre minimal d’essais. Sans occasion comparable, laisser le résultat inconnu.
+
+**Exemple fictif.** Alina confond un garde volontairement immobile avec un soldat bloqué. Le joueur lui apprend à vérifier si un ordre de marche reste actif. Sur deux séries comparables, elle passe de 6 à 9 diagnostics corrects sur 10. Vérifier séparément les fausses alertes et les blocages manqués, puis tester un couloir inconnu. Pour isoler l’effet de la leçon, rejouer les mêmes cas sur deux copies du profil initial, avec et sans cette leçon, à réglages et mode Termux identiques. Une hausse brute peut aussi venir de la pratique.
+
+### Tests attendus
+
+- [ ] Relier une erreur récurrente à une question puis à une leçon. Vérifier que la méthode proposée change si la première échoue et que le motif figure dans les exports.
+- [ ] Tester réussite, stagnation, régression, absence d’essai, succès limité à l’exemple enseigné et oubli après relance. Comparer les deux JSON au bilan affiché.
+- [ ] Modifier puis retirer une leçon. Vérifier la séparation des versions, l’absence de double comptage après reprise et la non-réutilisation du contenu retiré.
