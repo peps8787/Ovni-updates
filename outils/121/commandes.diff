@@ -1,0 +1,691 @@
+--- a/ovni/NeuronesAlina.gd
++++ b/ovni/NeuronesAlina.gd
+@@ -4,8 +4,11 @@
+ const ACTIONS := ["garde", "assaut", "trajet", "repli", "veille"]
+ const ZONES := ["parvis", "marches", "hall"]
+-const COMPARABLES := ["garde", "assaut"]
++const Pilotage = preload("res://ovni/Pilotage121.gd")
++var pilote=Pilotage.new()
+ const SAUVEGARDE := "user://neurones_alina.json"
+ const PAS := 0.02
+-const MARGE := 0.10
++const COMPARABLES := ["garde","assaut"]
++const MARGE := .10
++var revision:=RandomNumberGenerator.new()
+ const EPREUVES := 200
+ const LIMITE := 2000
+@@ -20,6 +23,6 @@
+ var lecture_seule := false
+ var generation := 0
+-var effectifs := [0,0]
+-var echecs := [0,0]
++var effectifs := [0,0,0,0,0]
++var echecs := [0,0,0,0,0]
+ var gain := 0.0
+ var en_attente := []
+@@ -37,4 +40,5 @@
+ func valide(lu) -> bool:
+ 	if not lu is Dictionary or not lu.has_all(Poids.DONNEES.keys()):return false
++	if not Pilotage.valide(lu.get("pilotage121",{})):return false
+ 	if not lu.W1 is Array or lu.W1.size()!=8 or not _vecteur(lu.W2,8,100.) or not _vecteur(lu.b1,8,100.) or not _nombre(lu.b2,-100.,100.):return false
+ 	for ligne in lu.W1:
+@@ -50,5 +54,5 @@
+ 		if nb!=1:return false
+ 	if not _nombre(lu.get("version120",0),0,1) or lu.get("version120",0) not in [0,1,0.,1.]:return false
+-	for k in ["consultations","changements","observations","generation"]:
++	for k in ["consultations","changements","observations","generation","rex_progres","rex_revers"]:
+ 		var n=lu.get(k,0)
+ 		if not _nombre(n,0,1e12) or int(n)!=n:return false
+@@ -83,9 +87,11 @@
+ 				cerveau.memoire=[]
+ 				origine="Poids locaux hérités"
++	pilote.poids=cerveau.get("pilotage121",{})
++	cerveau.pilotage121=pilote.poids
+ 	for s in cerveau.memoire:_compter(s,1)
+ 	for e in cerveau.ecarts:gain+=e
+ 
+ func _compter(s:Array,signe:int):
+-	for i in 2:
++	for i in ACTIONS.size():
+ 		if s[0][i]>0.5:
+ 			effectifs[i]+=signe
+@@ -126,8 +132,9 @@
+ 
+ func bilan() -> String:
+-	var mode:="Conseil renforcé" if fiable() else "Conseil limité aux choix proches"
++	var mode:="Pilotage 121 • réseau de base 13 → 8 → 1"
+ 	var s:="Réseau neuronal actif   •   "+mode+"\n"+origine+"   •   %d consultations   •   %d choix modifiés\n"%[consultations,changements]
+ 	s+="%d résultats appris   •   %d / %d épreuves récentes   •   gain moyen %.4f"%[observations,cerveau.ecarts.size(),EPREUVES,gain/maxi(1,cerveau.ecarts.size())]
+ 	if dernier!="":s+="\n"+dernier
++	s+="\n"+bilan_rex121()+"\n"+pilote.bilan()
+ 	if alerte!="":s+="\n"+alerte
+ 	return s
+@@ -165,30 +172,25 @@
+ 	return _sortie(_caches(_entree(situation, action)))
+ 
+-func fiable() -> bool:
+-	return cerveau.ecarts.size()==EPREUVES and gain/EPREUVES>0.02 and mini(effectifs[0],effectifs[1])>=20
+-
+-# Le réseau ne peut changer ni un ordre, ni un repli, ni la liste des candidats.
+-func conseiller(situation:Dictionary,prevue:String,savoir,options:Dictionary) -> String:
+-	if prevue not in COMPARABLES or not options.has_all(COMPARABLES):return prevue
+-	var g:=risque(situation,"garde")
+-	var a:=risque(situation,"assaut")
+-	var delta:=a-g
+-	var avis:=options.duplicate()
+-	# Avant validation, une préférence ne peut déplacer le score que de 2 points.
+-	var bonus:=clampf(30.*delta,-2.,2.)
+-	avis.garde+=bonus*.5
+-	avis.assaut-=bonus*.5
+-	var choix:String=savoir.elire(avis)
+-	if choix not in COMPARABLES:choix=prevue
+-	if fiable() and absf(delta)>MARGE:
+-		choix="garde" if delta>0. else "assaut"
+-	consultations+=1
+-	if choix!=prevue:changements+=1
+-	dernier="Dernier choix   •   %s → %s   •   risque estimé en garde %.1f %% et en assaut %.1f %%"%[prevue,choix,100.*g,100.*a]
++# L'avis initial garde ses seuils. Les nouvelles sorties adaptent ensuite
++# l'action et son exécution sans attendre 200 résultats.
++func fiable()->bool:
++	return cerveau.ecarts.size()==EPREUVES and gain/EPREUVES>.02 and mini(effectifs[0],effectifs[1])>=20
++
++func conseiller(situation:Dictionary,prevue:String)->String:
++	if prevue not in COMPARABLES or not fiable():return prevue
++	var autre:="garde" if prevue=="assaut" else "assaut"
++	return autre if risque(situation,autre)+MARGE<risque(situation,prevue) else prevue
++
++func decider(domaine:String,options:Dictionary)->String:
++	var choix:String=pilote.choisir(domaine,options)
+ 	modifie=true
+ 	return choix
+ 
++func resultat121(essai:Array,succes:bool):
++	pilote.apprendre(essai,succes)
++	modifie=true
++
+ func programmer(situation:Dictionary,action:String,echec:bool):
+-	if action not in COMPARABLES or en_attente.size()>=16:return
++	if action not in ACTIONS or en_attente.size()>=16:return
+ 	en_attente.append([situation,action,echec])
+ 	if en_attente.size()==1:vider.call_deferred()
+@@ -200,13 +202,14 @@
+ 
+ func apprendre(situation: Dictionary, action: String, echec: bool) -> void:
+-	if action not in COMPARABLES:return
++	if action not in ACTIONS:return
+ 	var x:=_entree(situation,action)
+ 	var t:=float(echec)
+-	var i:=COMPARABLES.find(action)
+-	var base:float=(echecs[i]+1.)/(effectifs[i]+2.)
+-	var ecart:=_perte(base,t)-_perte(_sortie(_caches(x)),t)
+-	cerveau.ecarts.append(ecart)
+-	gain+=ecart
+-	if cerveau.ecarts.size()>EPREUVES:gain-=float(cerveau.ecarts.pop_front())
++	var i:=ACTIONS.find(action)
++	if action in COMPARABLES:
++		var base:float=(echecs[i]+1.)/(effectifs[i]+2.)
++		var ecart:=_perte(base,t)-_perte(_sortie(_caches(x)),t)
++		cerveau.ecarts.append(ecart)
++		gain+=ecart
++		if cerveau.ecarts.size()>EPREUVES:gain-=float(cerveau.ecarts.pop_front())
+ 	var s:=[x,t]
+ 	cerveau.memoire.append(s)
+@@ -214,4 +217,8 @@
+ 	if cerveau.memoire.size()>LIMITE:_compter(cerveau.memoire.pop_front(),-1)
+ 	_corriger(x,t)
++	# Rejouer au plus sept souvenirs locaux, sans modifier le hasard du jeu.
++	for j in mini(7,cerveau.memoire.size()-1):
++		var souvenir:Array=cerveau.memoire[revision.randi_range(0,cerveau.memoire.size()-2)]
++		_corriger(souvenir[0],souvenir[1])
+ 	observations+=1
+ 	modifie=true
+@@ -232,2 +239,22 @@
+ 	cerveau.b2 -= PAS * d
+ 
++
++# Les observations de Rex adaptent les gestes associés. Elles n'entrent
++# jamais dans le bilan des tirs, des combats ou des victoires d'Alina.
++const MANOEUVRES={
++	"advance":["direct"],"cover":["prudent","couverture"],"back":["reculer","couverture"],
++	"flank":["deborder","flancs"],"spread":["espacer"],"escort":["protection"]
++}
++const LIBELLES={"advance":"avance","cover":"mise à couvert","back":"repli","flank":"flancs","spread":"dispersion","escort":"escorte"}
++var dernier_rex:=""
++
++func lecon_rex121(ordre:String,traces:Array,succes:bool):
++	for essai in traces:pilote.apprendre(essai,succes,.35)
++	var cle:="rex_progres" if succes else "rex_revers"
++	cerveau[cle]=mini(1000000000,int(cerveau.get(cle,0))+1)
++	dernier_rex=LIBELLES[ordre]+(" • progression sans perte de PV" if succes else " • recul avec perte de PV")
++	modifie=true
++
++func bilan_rex121()->String:
++	var texte:="Rex • Progressions %d • Revers %d"%[cerveau.get("rex_progres",0),cerveau.get("rex_revers",0)]
++	return texte+(" • "+dernier_rex if dernier_rex!="" else "")
+--- a/ovni/Autonomie107.gd
++++ b/ovni/Autonomie107.gd
+@@ -123,5 +123,5 @@
+ 
+ func rendre108():
+-	observation109.ordonne=false
++	observation109.ordonne=false; groupe121.clear()
+ 	point108=Vector3.INF
+ 	pause108=0.
+@@ -135,5 +135,5 @@
+ 
+ func autorisee108()->bool:
+-	return auto108 and appui!=null and not suspendue and not jeu.duo.actif and not jeu.manual.frozen and not jeu.manual.finished and jeu.manual.order<2 and (not jeu.actions.spectator or jeu.manual.has_meta(&"observation115")) and not jeu.jet_on and jeu.player_height<.08 and not jeu.manual.soutien188.pilote and permis()
++	return auto108 and (appui!=null or jeu.manual.has_method("poste_alina121")) and not suspendue and not jeu.duo.actif and not jeu.manual.frozen and not jeu.manual.finished and jeu.manual.order<2 and (not jeu.actions.spectator or jeu.manual.has_meta(&"observation115")) and not jeu.jet_on and jeu.player_height<.08 and (not appui or not appui.pilote) and permis()
+ 
+ func recrutable108(u)->bool:
+@@ -165,5 +165,5 @@
+ 	if prochain108>0.:return
+ 	prochain108=.5
+-	var op=jeu.manual
++	var op=jeu.manual; evaluer_groupe121()
+ 	var liste:Array=op.units if interieur108 else jeu.guards
+ 	var avant:=effectif108
+@@ -182,9 +182,9 @@
+ 		cibles108[i]=Vector3.INF
+ 	if effectif108<5:
+-		# Une seule passe, au plus cinq candidats classés par distance.
++		var recruter:=recruter121()
+ 		var proches:=[]
+ 		var distances:=[]
+ 		for u in liste:
+-			if not is_instance_valid(u) or not u.allied or u in groupe108:continue
++			if not recruter or not is_instance_valid(u) or not u.allied or u in groupe108:continue
+ 			var d2:=global_position.distance_squared_to(u.global_position)
+ 			if d2>576. or (interieur108 and absf(u.global_position.y-global_position.y)>3.) or not recrutable108(u):continue
+@@ -210,5 +210,5 @@
+ 	var ancien:=plan108
+ 	plan108="couverture" if action=="repli" or vie<35. else ("flancs" if action=="assaut" else "protection")
+-	var ecart:=1.35 if global_position.z>28. and global_position.z<49. else (2.65 if plan108=="flancs" else 2.)
++	var ecart:=formation121(plan108,ancien)
+ 	for i in 5:
+ 		if not is_instance_valid(groupe108[i]):continue
+@@ -226,7 +226,7 @@
+ 		cahier.plans108[plan108]+=1
+ 	if avant==0 or (avant<5 and effectif108==5):jeu.actions.hint(bilan108())
+-
+ func ordre107(t:String,brut:String)->String:
+ 	var mot:=t.trim_prefix("alina ").trim_prefix("chronos ").trim_suffix(" s il te plait").trim_suffix(" stp")
++	if mot in COMMANDES_REX121:return ordre_rex121(mot)
+ 	if mot in ["escouade auto","escouade on","commande 5 soldats","commande cinq soldats","prends une escouade"]:
+ 		auto108=true
+@@ -271,5 +271,5 @@
+ 	ranger()
+ 	menace=null
+-	trace.forget()
++	trace.forget(); annuler121()
+ 	essais.clear()
+ 	latere=Vector3.ZERO
+@@ -338,5 +338,5 @@
+ 	var nombre:=Vector2i.ZERO
+ 	var meilleur:=INF; retour115.visibles=0; var debut116:=Time.get_ticks_usec() if mesure116!=null else 0
+-	var cible=null
++	var cible=null; proche121=null; distance121=INF
+ 	for groupe in [jeu.guards,jeu.manual.units,jeu.get_meta(&"contacts_visibles",[])]:
+ 		for u in groupe:
+@@ -351,8 +351,8 @@
+ 			nombre.y+=1
+ 			var note:=d+.35*moi-(.75 if u==menace else 0.)-retour115.priorite(u)
+-			if retour115.ligne(self,u) and note<meilleur:
++			if visible121(u,moi) and note<meilleur:
+ 				meilleur=note
+ 				cible=u
+-	if cible!=menace:ranger(); attente120={}
++	cible=cibler121(cible,nombre)
+ 	menace=cible
+ 	estimation=Vector3.ZERO
+@@ -373,11 +373,11 @@
+ func temoins(rex):
+ 	var suite:={}
+-	if rex:
++	if rex and observable121(rex):
+ 		var commande=jeu.actions.command_ai.allies.rex
+ 		var but:Vector3=jeu.actions.command_ai.destination(rex)
+-		var ecart:float=rex.global_position.distance_to(but)
++		var ecart:float=distance_rex121(rex,but)
+ 		if vu.has("Rex") and vu.Rex.id==rex.get_instance_id() and vu.Rex.ordre==commande.order and vu.Rex.but.distance_to(but)<.5:
+ 			if absf(ecart-vu.Rex.d)>.35:savoir.resultat("Rex",ecart<vu.Rex.d)
+-		suite.Rex={"id":rex.get_instance_id(),"ordre":commande.order,"but":but,"d":ecart}
++		suite.Rex=observer_rex121(rex,commande.order,but)
+ 	for nom in ["IO","PRO"]:
+ 		var actif:bool=jeu.io.enabled if nom=="IO" else jeu.pro_mode
+@@ -406,5 +406,5 @@
+ 	cahier.noter("perception",savoir.zone)
+ 	if savoir.liens.has("anticipation") and menace:cahier.noter("anticipation",savoir.zone)
+-	if appui and permis() and not jeu.duo.actif and (autonomie!="Rex" or rex):appui.soutien107(jeu.manual,self)
++	var soutien_possible:bool=appui!=null and permis() and not jeu.duo.actif and (autonomie!="Rex" or rex)
+ 	var nombre:=Vector2i.ZERO
+ 	if permis() and (autonomie!="Rex" or rex):
+@@ -434,11 +434,11 @@
+ 	elif trace.remembers_enemy() and trace.confidence>.78:offres.veille=0
+ 	action=choisir120(offres,nombre)
+-	observation109.decision(self,nombre)
+-	cahier.noter(action,savoir.zone)
++	if soutien_possible:appui.soutien107(jeu.manual,self)
++	observation109.decision(self,nombre); cahier.noter(action,savoir.zone)
+ 	zone_tir=false
+ 	if menace and action in ["assaut","garde"]:
+ 		var portee:=global_position.distance_to(menace.global_position)
+ 		var seuil:=4.6-.15*float(savoir.contextes.get(savoir.zone+"/pistolet",0))-.25*float(savoir.liens.get("pistolet",0))
+-		zone_tir=choix_tir109f(centre,portee,seuil)
++		zone_tir=arme121(centre,portee,seuil)
+ 	var rayon:=.36
+ 	var but:=global_position
+@@ -454,5 +454,5 @@
+ 			var recul:=plat(global_position-menace.global_position).normalized()
+ 			if recul.is_zero_approx():recul=Vector3.BACK
+-			but=global_position+recul*3.+plat(centre-global_position).limit_length(1.3)
++			but=repli121(recul,centre)
+ 			intention="Repli"
+ 		"assaut","garde":
+@@ -500,5 +500,5 @@
+ 						rayon=.85
+ 					intention="Te suivre"
+-	preparer_mesure_q(but)
++	but=deplacer121(but,rayon); preparer_mesure_q(but)
+ 	if not essais.is_empty() and essais.t<=0.:
+ 		var gain:float=essais.d-plat(essais.p-global_position).length()
+@@ -520,5 +520,5 @@
+ 	if longueur>5. and not epargne and not epuisee:intention="Te rejoindre"
+ 	elif intention=="Te suivre":intention="Accompagner"
+-	direction=chemin(but,temps)
++	direction=chemin(but,temps)*allure121
+ 	# Freiner en approchant du point, même quand les perceptions sont espacées.
+ 	direction*=minf(1.,(longueur-rayon*.75)/maxf(.1,decision*2.45))
+@@ -587,5 +587,5 @@
+ 		lame.set_process(true)
+ 	lame.advance(dt)
+-	var axe:=Vector3(sin(cap),0,cos(cap))
++	var axe:=Vector3(sin(cap),0,cos(cap)) if offensive121 else Vector3.ZERO
+ 	if vec.length()<=1.93 and axe.dot(vec.normalized())>.72 and energie>=13. and prochain_contact<=0. and degage(menace) and lame.swing():
+ 		cible_arc=menace
+@@ -641,5 +641,5 @@
+ 	if jeu.duo.actif or jeu.manual.frozen or vie<=0.:rendre108(); attente120={}
+ 	if jeu.duo.actif or jeu.manual.frozen:
+-		ranger()
++		ranger(); annuler121()
+ 		restaurer_tete()
+ 		super._physics_process(dt)
+@@ -670,5 +670,5 @@
+ 		sauvegarde=0.
+ 		savoir.enregistrer(); enregistrer120.call_deferred()
+-	alerte-=dt
++	alerte-=dt; tir_gene121=maxf(0.,tir_gene121-dt)
+ 	prochain_contact-=dt
+ 	if not essais.is_empty():essais.t-=dt
+@@ -710,5 +710,5 @@
+ 	prochain_contact=.18
+ 	var bouche:=pistolet.to_global(Vector3(0,.09,-.3))
+-	if tir_bloque109f(bouche,but):return
++	if tir_bloque109f(bouche,but):tir_gene121=.6; return
+ 	var veteran:bool=appui!=null and appui.precision107>0.
+ 	prochain_contact=(.28 if veteran else .64)*(1.5 if epargne else 1.)
+@@ -990,45 +990,207 @@
+ 		mesure116.ciblage_us+=Time.get_ticks_usec()-t
+ 
+-# 120 • Une seule issue mesurée par décision. Les déplacements, changements
+-# de cible, tirs retenus et ratés prédéterminés ne sont pas des échecs.
++# Le réseau 120 reste la source des cinq estimations. Les ordres du joueur,
++# les contraintes de survie et la géométrie bornent les choix exécutables.
+ var neurones120
+ var attente120:={}
+-var prochaine120:=-1.
+-var precedente120:=""
+-var retenue120:=""
+-var cle120:=0
++var proche121
++var distance121:=INF
++var allure121:=1.
++var tir_gene121:=0.
++var offensive121:=true
++var groupe121:={}
++var concentrer121:=false
++var choix_cible121:=""
++var choix_arme121:=""
++var choix_marche121:=""
++var choix_repli121:=""
++var situation121:={}
++
++func annuler121():
++	vu.erase("Rex")
++	attente120={}
++	groupe121.clear()
++	tir_gene121=0.
++	choix_cible121=""
++	choix_arme121=""
++	choix_marche121=""
++	choix_repli121=""
++
++func visible121(u,moi:float)->bool:
++	if not retour115.ligne(self,u):return false
++	if moi<distance121:
++		distance121=moi
++		proche121=u
++	return true
++
++func percevoir121(nombre:Vector2i,portee:float):
++	situation121={"zone":savoir.zone,"energie":energie,"pv":vie,"amis":nombre.x,"ennemis":nombre.y,"groupe":effectif108}
++	neurones120.pilote.percevoir(neurones120,situation121,portee,danger,degats_recents)
++
++func cibler121(prioritaire,nombre:Vector2i):
++	var cible=prioritaire
++	choix_cible121=""
++	if neurones120 and is_instance_valid(prioritaire):
++		percevoir121(nombre,distance121)
++		var options:={"intercepter":.25 if autonomie in ["Défendre","Protéger","Rex"] else 0.}
++		if proche121!=prioritaire:
++			options.poursuivre=clampf((global_position.distance_to(prioritaire.global_position)-distance121)*.06,0.,.45)
++		choix_cible121=neurones120.decider("Cible",options)
++		if choix_cible121=="poursuivre":cible=proche121
++	if cible!=menace:
++		ranger()
++		attente120={}
++		tir_gene121=0.
++	return cible
+ 
+ func choisir120(offres:Dictionary,nombre:Vector2i)->String:
+-	var t:float=observation109.temps
+-	var libre120:bool=neurones120!=null and offres.has_all(["garde","assaut"]) and retour115.visibles>0 and is_instance_valid(menace) and permis() and not epuisee and not conclu
+-	var id120:int=menace.get_instance_id() if libre120 else 0
+-	var calcul:bool=libre120 and t>=prochaine120
+-	var s:={}
+-	if calcul:
+-		s={"zone":savoir.zone,"energie":energie,"pv":vie,"amis":nombre.x,"ennemis":nombre.y,"groupe":effectif108}
+-		prochaine120=t+.3
+ 	var normale:String=retour115.choisir(savoir,offres)
+-	var finale:=normale
+-	if not libre120 or normale not in ["garde","assaut"]:
++	offensive121=true
++	choix_arme121=""
++	choix_repli121=""
++	if not neurones120 or conclu or rendu or suspendue:
+ 		attente120={}
+-		precedente120=""
+ 		return normale
+-	if calcul:
+-		finale=neurones120.conseiller(s,normale,savoir,retour115.options120)
+-		precedente120=normale
+-		retenue120=finale
+-		cle120=id120
+-	elif normale==precedente120 and id120==cle120 and offres.has(retenue120):
+-		finale=retenue120
++	var contact:=is_instance_valid(menace) and permis()
++	var portee:=global_position.distance_to(menace.global_position) if contact else 0.
++	percevoir121(nombre,portee)
++	var options:={}
++	for k in offres:
++		var acquis:float=savoir.confiance(k)*.07+.012*float(savoir.contextes.get(savoir.zone+"/"+k,0))
++		options[k]=acquis+clampf(float(offres[k])*.029,-.50,.50)+(.10 if k==normale else 0.)
++	if contact and offres.has("garde"):
++		# La retraite est possible avant le seuil critique même sans ordre RETREAT.
++		if autonomie!="Défendre" and not options.has("repli"):options.repli=-.05
++		if autonomie=="Défendre":options.erase("repli")
++		if autonomie=="Protéger":options.garde+=.18
++		if tir_gene121>0.:options.trajet+=.22
++		if options.has("assaut") and neurones120.fiable():
++			var avis:String=neurones120.conseiller(situation121,normale)
++			if avis in ["garde","assaut"] and avis!=normale:options[avis]+=.35
++	elif not contact and autonomie=="Libre" and offres.has("trajet") and energie<45.:
++		options.repos=.10
++	var finale:String=neurones120.decider("Action",options)
++	if contact and offres.has_all(["assaut","garde"]) and finale in ["assaut","garde"]:
++		retour115.derniere=retour115.cle+finale
++		retour115.recente=8.
+ 	else:
+-		precedente120=""
+-	if finale!=normale:
+-		retour115.derniere=retour115.cle+finale
+-		retour115.dernier_effet=normale+" → "+finale+" (neurones)"
+-	if calcul:
+-		attente120={"s":s,"action":finale,"id":id120,"fin":t+.6}
+-	elif not attente120.is_empty() and (finale!=attente120.action or id120!=attente120.id):
++		retour115.derniere=""
++		retour115.recente=0.
++	if options.size()>1:
++		neurones120.consultations+=1
++		if finale!=normale:
++			neurones120.changements+=1
++			retour115.dernier_effet=normale+" → "+finale+" (neurones)"
++		neurones120.dernier="Dernier arbitrage • "+normale+" → "+finale
++	var id:int=menace.get_instance_id() if contact else 0
++	if not attente120.is_empty() and (attente120.action!=finale or attente120.id!=id or attente120.ordre!=autonomie):
+ 		attente120={}
+ 	return finale
++
++func arme121(centre:Vector3,portee:float,seuil:float)->bool:
++	var ancien:=choix_tir109f(centre,portee,seuil)
++	if not neurones120:return ancien
++	var options:={}
++	if preference!="Pistolet":options.sabre=.12 if not ancien else 0.
++	if preference!="Sabre":options.pistolet=(.12 if ancien else 0.)-(.65 if tir_gene121>0. else 0.)
++	choix_arme121=neurones120.decider("Arme",options)
++	var combat:={"attaquer":.12 if action=="assaut" else 0.}
++	if action=="garde" and not jeu.actions.shots.is_empty() and preference!="Pistolet":
++		combat.parer=.20 if portee>1.93 else -.15
++	offensive121=neurones120.decider("Combat",combat)=="attaquer"
++	if not offensive121:
++		choix_arme121="sabre"
++		neurones120.pilote.derniers.Arme="sabre"
++	return choix_arme121=="pistolet"
++
++func repli121(recul:Vector3,centre:Vector3)->Vector3:
++	var ici:=global_position
++	var vers_allies:=ici+recul*3.+plat(centre-ici).limit_length(1.3)
++	if not neurones120:return vers_allies
++	var loin:=ici+recul*4.2
++	var options:={}
++	if autorise(loin):options.reculer=0.
++	if autorise(vers_allies):options.rallier=.18 if effectif108>0 else 0.
++	if options.is_empty():
++		# Au bord de la carte, chercher une diagonale qui augmente la distance.
++		for angle in [.8,-.8,1.35,-1.35]:
++			var p:=ici+recul.rotated(Vector3.UP,angle)*2.
++			if autorise(p):
++				loin=p
++				options.reculer=0.
++				break
++	if options.is_empty():return ici
++	choix_repli121=neurones120.decider("Repli",options)
++	return loin if choix_repli121=="reculer" else vers_allies
++
++func deplacer121(but:Vector3,rayon:float)->Vector3:
++	allure121=1.
++	choix_marche121=""
++	if not neurones120 or rendu or conclu or suspendue:return but
++	var vers:=plat(but-global_position)
++	var longueur:=vers.length()
++	if longueur>rayon:
++		var options:={"direct":.20 if action=="repli" or longueur>5. else 0.}
++		if action!="repli":options.prudent=.30 if epargne or epuisee else 0.
++		var flanc:=but
++		if action in ["assaut","garde","trajet"] and autonomie in ["Libre","Menaces"] and longueur>2.:
++			flanc=but+vers.normalized().cross(Vector3.UP)*cote*minf(1.4,longueur*.3)
++			if autorise(flanc):options.deborder=.22 if tir_gene121>0. or blocage>.15 else -.12
++		choix_marche121=neurones120.decider("Déplacement",options)
++		if choix_marche121=="deborder":but=flanc
++		if choix_marche121=="prudent":allure121=.72
++	elif zone_tir and autonomie in ["Libre","Menaces"] and is_instance_valid(menace):
++		# Avec une ligne encombrée, essayer un pas de côté. En terrain
++		# découvert, choisir entre portée stable et rapprochement.
++		var axe:=plat(menace.global_position-global_position)
++		var lateral:=axe.normalized().cross(Vector3.UP)*cote
++		var pas:=global_position+lateral*1.35
++		if not autorise(pas):pas=global_position-lateral*1.35
++		var options:={"tenir":.18 if action=="garde" else 0.}
++		if autorise(pas):options.deborder=.85 if tir_gene121>0. else -.25
++		if action=="assaut" and axe.length()>7.:options.direct=minf(.25,(axe.length()-7.)*.05)
++		choix_marche121=neurones120.decider("Déplacement",options)
++		if choix_marche121=="deborder":but=pas
++		if choix_marche121=="direct":but=global_position+axe.normalized()*minf(2.,axe.length()-6.)
++	mesurer121(but,rayon)
++	return but
++
++# Une observation par fenêtre. Changer de cible, de consigne ou de zone
++# ne rapporte rien. Ni un tir bloqué ni un raté prévu ne sont une défaite.
++func mesurer121(but:Vector3,rayon:float):
++	var t:float=observation109.temps
++	if not attente120.is_empty():
++		var p:=attente120
++		if p.s.zone!=savoir.zone or t>p.fin:
++			attente120={}
++		elif t>=p.debut+.45:
++			var avancee:=plat(global_position-p.depart)
++			if action=="repli" and is_instance_valid(menace):
++				if avancee.dot(p.axe)>.20 and global_position.distance_to(menace.global_position)>p.distance+.15:
++					issue120(false)
++			elif action=="trajet" and plat(but-p.but).length()<.8:
++				if avancee.dot(p.axe)>.18 or plat(global_position-p.but).length()<=rayon:issue120(false)
++			elif action=="veille" and not is_instance_valid(menace) and vie>=p.s.pv:
++				issue120(false)
++	if action not in neurones120.ACTIONS:return
++	var v:=plat(but-global_position)
++	if action=="trajet" and v.length()<=rayon:
++		attente120={}
++		return
++	var noms:=[action]
++	for k in [choix_cible121,choix_arme121,choix_marche121,choix_repli121]:
++		if k!="":noms.append(k)
++	if action in ["assaut","garde"]:noms.append("attaquer" if offensive121 else "parer")
++	if not attente120.is_empty() and attente120.noms==noms:return
++	var traces:=[]
++	for nom in noms:traces.append(neurones120.pilote.trace(nom))
++	var id:=0
++	var portee:=0.
++	if is_instance_valid(menace):
++		id=menace.get_instance_id()
++		portee=global_position.distance_to(menace.global_position)
++		if action=="repli":v=plat(global_position-menace.global_position)
++	attente120={"s":situation121,"action":action,"id":id,"ordre":autonomie,"debut":t,"fin":t+.70,
++		"depart":global_position,"but":but,"axe":v.normalized(),"distance":portee,"traces":traces,"noms":noms}
+ 
+ func issue120(echec:bool):
+@@ -1037,9 +1199,11 @@
+ 	attente120={}
+ 	if not neurones120 or conclu or rendu or suspendue or action!=p.action or observation109.temps>p.fin:return
+-	if not is_instance_valid(menace) or menace.get_instance_id()!=p.id or retour115.paroi116>0.:return
++	if retour115.paroi116>0. or p.ordre!=autonomie or jeu.manual.frozen or jeu.duo.actif:return
++	if p.id!=0 and (not is_instance_valid(menace) or menace.get_instance_id()!=p.id):return
+ 	neurones120.programmer(p.s,action,echec)
++	for essai in p.traces:neurones120.resultat121(essai,not echec)
+ 
+ func sauver120():
+-	attente120={}
++	annuler121()
+ 	if neurones120:neurones120.sauver()
+ 
+@@ -1052,2 +1216,111 @@
+ func lame120(avant:float):
+ 	if is_instance_valid(menace) and menace.health<avant:issue120(false)
++
++func recruter121()->bool:
++	if not neurones120:return true
++	return neurones120.decider("Escouade",{"renforcer":.15,"preserver":-.1})=="renforcer"
++
++func formation121(ancienne:String,precedente:String)->float:
++	var couloir:=global_position.z>28. and global_position.z<49.
++	if not neurones120:return 1.35 if couloir else (2.65 if ancienne=="flancs" else 2.)
++	var options:={"couverture":.55 if action=="repli" else 0.,"protection":0.}
++	if hostile(menace):options.flancs=.25 if action=="assaut" else 0.
++	if options.has(ancienne):options[ancienne]+=.16
++	if options.has(precedente):options[precedente]+=.08
++	plan108=neurones120.decider("Formation",options)
++	var feux:={"autonomes":0.}
++	if hostile(menace):feux.concentrer=.25 if action=="assaut" else 0.
++	concentrer121=neurones120.decider("Tirs du groupe",feux)=="concentrer"
++	var intervalle:String=neurones120.decider("Espacement",{"serrer":0.} if couloir else {"serrer":0.,"espacer":.13 if plan108=="flancs" else 0.})
++	groupe121={"plan":neurones120.pilote.trace(plan108),"ecart":neurones120.pilote.trace(intervalle),"t":observation109.temps}
++	if couloir:return 1.35
++	return 1.65 if intervalle=="serrer" else (2.65 if plan108=="flancs" else 2.15)
++
++# Le soldat conserve sa cible si la consigne est invalide, masquée ou
++# hors de sa zone. L'ordre manuel et ses propres délais restent prioritaires.
++func tir_escouade121(u,cible,interieur:bool):
++	if not concentrer121 or not effectif108 or u not in groupe108 or interieur!=interieur108:return cible
++	if not autorisee108() or not recrutable108(u) or not hostile(menace):return cible
++	if menace not in (jeu.manual.units if interieur else jeu.guards):return cible
++	if not interieur and menace.is_general:return cible
++	var a:Vector3=u.centre()
++	var b:Vector3=menace.centre()
++	if a.distance_squared_to(b)>=38.*38. or jeu.manual.blocked(a,b):return cible
++	if en_travers(jeu.walker.global_position+Vector3.UP*1.1,a,b) or en_travers(global_position+Vector3.UP*1.1,a,b):return cible
++	for ami in (jeu.manual.units if interieur else jeu.guards):
++		if ami!=u and disponible(ami) and ami.allied and en_travers(ami.centre(),a,b):return cible
++	return menace
++
++func evaluer_groupe121():
++	if not neurones120 or groupe121.is_empty():return
++	var bilan:=groupe121
++	groupe121={}
++	if observation109.temps-bilan.t>1.:return
++	var progres:=0
++	var pertes:=0
++	for i in 5:
++		var u=groupe108[i]
++		if not suivis108[i] or not is_instance_valid(u) or u.get_instance_id()!=eleves_r[i]:continue
++		if u.health<sante_r[i]:
++			pertes+=1
++		elif recrutable108(u):
++			var fin:=plat(u.global_position-cibles108[i]).length()
++			if fin<plat(origines_r[i]-cibles108[i]).length()-.15:progres+=1
++	if pertes==0 and progres==0:return
++	for essai in [bilan.plan,bilan.ecart]:neurones120.resultat121(essai,pertes==0)
++
++func soutien121(choix:Array,op,blesses:int)->Array:
++	if not neurones120:return choix
++	var options:={"preserver":-.25}
++	for i in choix:
++		if appui.complet45(op,i) or appui.alina107.has(i) or (i==1 and appui.air>0.) or (i==5 and appui.protection>0.):continue
++		options[appui.TYPES[i]]=.1*minf(4.,blesses) if i==2 else 0.
++	var retenu:String=neurones120.decider("Appui",options)
++	return [] if retenu=="preserver" else [appui.TYPES.find(retenu)]
++
++func precision121()->bool:
++	if not neurones120:return true
++	return neurones120.decider("Appui",{"precision":.15,"preserver":-.12})=="precision"
++
++# Rex reste sous son commandement d'origine. Deux vues proches dans le
++# temps doivent concerner le même soldat, le même ordre et le même but.
++const COMMANDES_REX121=["observe rex","observer rex","observe rex pour apprendre","observer rex pour apprendre","apprends de rex","apprends en observant rex","bilan rex"]
++func ordre_rex121(mot:String)->String:
++	if not neurones120:return "Réseau neuronal indisponible."
++	if mot=="bilan rex":return neurones120.bilan_rex121()
++	if vie<=0. or rendu or conclu:return "Je suis à terre. Mes actions sont arrêtées."
++	demander("Rex")
++	return "J’accompagne Rex et j’observe ses manœuvres quand je le vois. "+neurones120.bilan_rex121()
++
++func observable121(rex)->bool:
++	return neurones120!=null and not (rendu or conclu or suspendue or jeu.manual.frozen or jeu.duo.actif or jeu.manual.finished) and jeu.actions.moving and not jeu.enemies_static() and disponible(rex) and rex.allied and rex.is_rex and global_position.distance_squared_to(rex.global_position)<=900. and not jeu.manual.called(rex) and degage(rex)
++
++func distance_rex121(rex,but:Vector3)->float:
++	var origine:Vector3=vu.Rex.but if vu.has("Rex") else but
++	return plat(rex.global_position-origine).length()
++
++func observer_rex121(rex,ordre:String,but:Vector3)->Dictionary:
++	var ici:Vector3=rex.global_position
++	var t:float=observation109.temps
++	var vue:={"id":rex.get_instance_id(),"ordre":ordre,"but":but,"d":plat(ici-but).length(),
++		"position":ici,"pv":rex.health,"temps":t,"traces":[]}
++	var n=neurones120
++	if not n.MANOEUVRES.has(ordre) or not but.is_finite():return vue
++	if n.pilote.entrees.is_empty():percevoir121(Vector2i.ZERO,0.)
++	for k in n.MANOEUVRES[ordre]:vue.traces.append(n.pilote.trace(k))
++	if not vu.has("Rex"):return vue
++	var avant:Dictionary=vu.Rex
++	if avant.id!=vue.id or avant.ordre!=ordre or avant.traces.is_empty() or avant.but.distance_to(but)>4.:return vue
++	var dt:float=t-avant.temps
++	if dt<.75 or dt>1.5 or ici.distance_to(avant.position)>12.*dt:return vue
++	# Un poste mobile peut suivre la ligne de front. Vérifier la direction
++	# et la progression du soldat par rapport aux DEUX positions du poste.
++	var axe:=plat(avant.but-avant.position)
++	var suivant:=plat(but-avant.position)
++	if axe.normalized().dot(suivant.normalized())<.94:return vue
++	var gain:float=avant.d-plat(ici-avant.but).length()
++	var autre:=suivant.length()-plat(ici-but).length()
++	# Ne pas confondre immobilité, tir d'un allié ou soin avec un succès.
++	if minf(gain,autre)>.35 and rex.health>=avant.pv:n.lecon_rex121(ordre,avant.traces,true)
++	elif maxf(gain,autre)<-.35 and rex.health<avant.pv:n.lecon_rex121(ordre,avant.traces,false)
++	return vue

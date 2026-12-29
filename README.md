@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[Alina 121 · Pilotage neuronal et apprentissage auprès de Rex](docs/Alina121.md)** · Depuis la 120, lance **Mise facile**, ferme et rouvre le projet sans enregistrer les anciens scripts. Vérifie **Menu IA ON**. En combat, dis **Observer Rex pour apprendre**, puis **Bilan Rex**.
+
 **[Alina 120 · Réseau neuronal](docs/Alina120.md)** · Après la 119, touche **Mise facile** et rouvre le projet sans enregistrer. Active **Menu IA**, joue un combat puis consulte **Laboratoire → Mes progrès**.
 
 **[Temple 115 · Observation et commandant droïde](docs/Temple115.md)** · En bataille, ouvre **Pause → Statistiques → Observation**. Le char et son escorte peuvent éliminer Alina pour la partie. **Reprendre le combat** permet de lui prêter main-forte.
