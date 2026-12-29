@@ -45,6 +45,7 @@ func observer(etape:String):
 	if etape=="marche":
 		assert(o.fiches.size()==1)
 		assert(o.fiches[0].indices.tentatives_refusees==150)
+		assert(o.fiches[0].indices.refus_avec_voisins==150)
 
 func verifier(jeu,g,d):
 	print("BILAN_PHYSIQUE ",o.compte," ",o.fiches.size())
@@ -84,7 +85,7 @@ func verifier(jeu,g,d):
 			observer("exclusion")
 			var cible:Vector3=g.position if cas=="atteint" else but
 			if cas=="changement" and i>=60:cible+=Vector3.FORWARD*5.
-			a.pas_refuse121i.emit(g,cible)
+			a.pas_refuse121i.emit(g,cible,0)
 		if cas=="chaleur":
 			assert(not o.actif_en_jeu and o.etat.begins_with("Pause thermique"))
 			labo.thermique=d.niveau109

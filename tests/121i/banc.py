@@ -20,7 +20,7 @@ def sha(data):
 
 def paquet(rep):
     archive = rep / "121i-Alina.zip"
-    subprocess.run([sys.executable, ROOT / "outils/121i/build.py", archive], check=True)
+    subprocess.run([sys.executable, "-B", ROOT / "outils/121i/build.py", archive], check=True)
     digest = sha(archive.read_bytes())
     url = f"https://github.com/peps8787/Ovni-updates/releases/download/maj-{digest[:16]}/{archive.name}"
     asset = dict(name=archive.name, size=archive.stat().st_size, digest="sha256:" + digest, browser_download_url=url)
@@ -51,14 +51,14 @@ def tester(source, rep):
     jeu = rep / "jeu"
     shutil.copytree(source, jeu)
     for script in [*HERE.glob("*.gd"), HERE.parent / "121/Relance.gd", HERE.parent / "121/MiseFacile.gd", HERE.parent / "121g/SecoursG.gd",
-                   HERE.parent / "121g/Memoire.gd"]:
+                   HERE.parent / "121g/Memoire.gd", HERE.parent / "121b/Escouade.gd", HERE.parent / "121f/Pause.gd"]:
         shutil.copy(script, jeu)
 
     def essai(nom, marque, profil, *args):
         env = {k: v for k, v in os.environ.items() if not k.startswith("XDG_")}
         env["HOME"] = str(rep / profil)
         Path(env["HOME"]).mkdir(exist_ok=True)
-        cadence = ["--fixed-fps", "60"] if nom == "Mise109m" else []
+        cadence = ["--fixed-fps", "60"] if nom in ("Mise109m","Pause","Escouade","Scene188") else []
         cmd = [GODOT, "--headless", *cadence, "--quit-after", "600", "-s", nom+".gd", "--", *args]
         proc = subprocess.run(cmd, cwd=jeu, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               timeout=180 if nom == "Scene188" else 90, text=True)
@@ -97,6 +97,10 @@ def tester(source, rep):
     essai("Memoire", "MEMOIRE_OK", "lecons")
     essai("Etude", "ETUDE_OK", "didactique", "init")
     essai("Etude", "ETUDE_OK", "didactique")
+    if "--campagne" in sys.argv:
+        essai("Pause", "PAUSE_MANUELLE_OK", "pause")
+        for mode in ("Campagne118","TempleV9"):
+            essai("Escouade", "ESCOUADE_OK", mode, mode)
     if "--test188" in sys.argv:
         essai("Scene188", "TEST188_OK", "test188", "121i")
     essai("SecoursG", "SECOURS_OK", "secoursG", "--copie-jetable")

@@ -38,6 +38,7 @@ var tour:=0
 var delai:=0.
 var releves:={}
 var poses_ecartees:={}
+var au_sol:={}
 var pas:={}
 var contacts:={}
 var grille:={}
@@ -94,7 +95,7 @@ func lire(chemin:String)->Dictionary:
 			if not r[cle] is float or not is_finite(r[cle]):return {}
 		for cle in ["id","zone","explication"]:
 			if not r[cle] is String:return {}
-		if r.type not in ["blocage","collision","relevé"] or not r.debut_s is float or not r.fin_s is float:return {}
+		if r.type not in ["blocage","collision","relevé","au sol"] or not r.debut_s is float or not r.fin_s is float:return {}
 	return d
 
 # Deux générations indépendantes. Ne jamais écraser le dernier exemplaire relu.
@@ -156,6 +157,7 @@ func couper(motif:String):
 	source=null
 	if motif!="Hors combat":compte.pauses+=1
 	compte.incomplets+=releves.size()
+	au_sol.clear()
 	pas.clear()
 	contacts.clear()
 	grille.clear()
@@ -224,16 +226,18 @@ func lot(dehors:Array,dedans:Array,a):
 		tour+=1
 		compte.maximum_troupes=maxi(compte.maximum_troupes,total)
 		grille.clear()
-		for serie in [pas,contacts]:
+		for serie in [pas,contacts,au_sol]:
 			for cle in serie.keys():
 				if temps-serie[cle].fin>MAX_INTERVALLE:serie.erase(cle)
 	for i in range(curseur,mini(curseur+LOT,total)):
 		var g=dehors[i] if i<dehors.size() else dedans[i-dehors.size()]
 		if not valable(g,a):
+			if is_instance_valid(g):au_sol.erase(g.get_instance_id())
 			compte.hors_couverture+=1
 			continue
 		compte.echantillons+=1
 		var id:int=g.get_instance_id()
+		attente_sol(g,id)
 		if g.ragdoll or g.rising>0.:
 			pas.erase(id)
 			if poses_ecartees.has(id):
@@ -283,13 +287,13 @@ func noter(e:Dictionary,g,genre:String,raison:String,indices:Dictionary):
 
 # Seule une recherche de pas épuisée fournit une preuve. Un ordre théorique,
 # une vitesse nulle ou une attente en formation ne suffisent jamais.
-func refus(g,but:Vector3):
+func refus(g,but:Vector3,freins:=0):
 	if not actif_en_jeu or not source:return
 	var debut:=Time.get_ticks_usec()
-	suivre_refus(g,but)
+	suivre_refus(g,but,freins)
 	compte.cpu_refus_us+=Time.get_ticks_usec()-debut
 
-func suivre_refus(g,but:Vector3):
+func suivre_refus(g,but:Vector3,freins:int):
 	var a=source.get_ref()
 	if not is_instance_valid(a) or not is_instance_valid(g):return
 	var id:int=g.get_instance_id()
@@ -307,16 +311,22 @@ func suivre_refus(g,but:Vector3):
 		if e.is_empty() and pas.size()>=MAX_SUIVIS:
 			compte.hors_couverture+=1
 			return
-		e={"debut":temps,"fin":temps,"n":0,"p":p,"but":but,"manuel":manuel,"detours":0}
+		e={"debut":temps,"fin":temps,"n":0,"p":p,"but":but,"manuel":manuel,"detours":0,"decor":0,"voisins":0}
 		pas[id]=e
 	e.manuel=e.manuel or manuel
+	if freins&1:e.decor+=1
+	if freins&2:e.voisins+=1
 	if "detour41" in g and g.op.elapsed<g.detour41:e.detours+=1
 	e.fin=temps
 	e.n+=1
 	if temps-e.debut>=DELAI_PAS and e.n>=6:
-		noter(e,g,"blocage","Pas refusés à répétition vers une destination éloignée.",
+		var detail:="Origine inconnue."
+		if e.decor and e.voisins:detail="Décor et voisins sur les directions testées."
+		elif e.decor:detail="Au moins un rayon arrêté par le décor."
+		elif e.voisins:detail="Un voisin a fermé au moins une direction."
+		noter(e,g,"blocage","Pas refusés. "+detail,
 			{"repere":"local","depart":xyz(e.p),"position":xyz(p),"objectif":xyz(but),"distance_m":p.distance_to(but),
-			"trajet_m":e.p.distance_to(p),"tentatives_refusees":e.n,"dont_detours":e.detours,"seuil_s":DELAI_PAS,"cause":"inconnue"})
+			"trajet_m":e.p.distance_to(p),"tentatives_refusees":e.n,"dont_detours":e.detours,"seuil_s":DELAI_PAS,"refus_avec_decor":e.decor,"refus_avec_voisins":e.voisins,"cause":"non attribuée"})
 
 # Proxies de soldats debout seulement. Grille renouvelée à chaque tour.
 func capsule(g)->float:
@@ -449,3 +459,30 @@ func pose(id:int,a):
 			"de":e.de,"vers":e.vers,"intervalle_s":e.intervalle,"rotation_deg":e.rotation,
 			"flexion_deg":e.flexion,"brusque":brusque,"rigide":rigide,"seuil_m":SEUIL_SAUT})
 	releves.erase(id)
+
+# Clone programme normalement recover au-delà de 1,3 s de repos au sol.
+# Observer un dépassement continu sans agir sur le pantin ni appeler recover.
+func attente_sol(g,id:int):
+	if not g.ragdoll or g.ragdoll.following or not g.ragdoll.detached.is_empty() or g.ragdoll.simple or g.rising>0. or g.rest_time<1.3 or not g.ragdoll.bones.has(12):
+		au_sol.erase(id)
+		return
+	var bassin=g.ragdoll.bones[12]
+	if not is_instance_valid(bassin) or not bassin is RigidBody3D or bassin.linear_velocity.length()>=1.25:
+		au_sol.erase(id)
+		return
+	var position:Vector3=bassin.global_position
+	var sol:float=g.reaction_ground(position.z)
+	if not position.is_finite() or not is_finite(sol) or absf(position.y-sol)>1.1:
+		au_sol.erase(id)
+		return
+	var e:Dictionary=au_sol.get(id,{})
+	if not e or temps-e.fin>MAX_INTERVALLE or e.position.distance_to(position)>.35:
+		if not e and au_sol.size()>=MAX_SUIVIS:return
+		e={"n":0,"debut":temps,"position":position,"manuel":manuel}
+		au_sol[id]=e
+	e.fin=temps
+	e.n+=1
+	e.manuel=e.manuel or manuel
+	if temps-e.debut>=1. and e.n>=5:
+		noter(e,g,"au sol","Soldat vivant encore immobile après le délai normal de relevé.",
+			{"bassin":xyz(position),"sol":sol,"repos_s":g.rest_time,"pv":g.health,"releve_programme":g.recovering,"hauteur_m":position.y-sol})

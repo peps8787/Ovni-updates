@@ -2,13 +2,14 @@ extends SceneTree
 # Témoin intérieur et poses construites sur une copie de test.
 class Jeu extends Node3D:
 	var guards=[]
+	var manual
 	var actions
 	var pro_mode=false
 	var walker=Node3D.new()
 	func enemies_static():return false
 
 class Actions extends RefCounted:
-	signal pas_refuse121i(unite,objectif:Vector3)
+	signal pas_refuse121i(unite,objectif:Vector3,freins:int)
 	var controlled
 	var held
 	var pull_target
@@ -102,6 +103,7 @@ func run():
 		assert(o.fiches.size()==nb+1 and o.fiches.back().zone=="intérieur" and o.fiches.back().type=="blocage")
 		assert(g.position==Vector3.ZERO and o.fiches.back().mesures==150)
 		assert((o.fiches.back().indices.dont_detours>0)==(prefixe==""))
+		assert(o.fiches.back().indices.refus_avec_decor==150)
 		print("SALLE_OK ",prefixe," refus=",o.fiches.back().mesures)
 		if prefixe=="":
 			var mesures=o.compte.releves_mesures
@@ -112,6 +114,23 @@ func run():
 			lever(o,jeu,salle,g,"rigide")
 			assert(o.fiches.size()==nb+2 and o.fiches.back().indices.rigide and not o.fiches.back().indices.brusque)
 			print("POSES_OK ",o.compte.releves_mesures," évaluables, ",o.compte.incomplets," incomplets")
+		var bassin=RigidBody3D.new()
+		jeu.add_child(bassin)
+		bassin.position=Vector3(0,g.reaction_ground(0.)+.3,0)
+		g.ragdoll={"following":false,"detached":{},"simple":false,"bones":{12:bassin}}
+		g.rest_time=1.5
+		var avant=o.fiches.size()
+		for i in 45:mouvement(o,jeu,salle)
+		salle.frozen=true
+		mouvement(o,jeu,salle)
+		salle.frozen=false
+		for i in 45:mouvement(o,jeu,salle)
+		assert(o.fiches.size()==avant)
+		for i in 60:mouvement(o,jeu,salle)
+		assert(o.fiches.size()==avant+1 and o.fiches.back().type=="au sol")
+		g.ragdoll=null
+		bassin.free()
+		print("SURVIVANT_OK ",prefixe)
 		o.finir()
 		salle.units=[]
 		g.free()

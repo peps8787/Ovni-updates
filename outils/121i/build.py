@@ -141,13 +141,27 @@ def signaux():
         debut = "func move_guard(g, direction: Vector3, dt:float) -> void:" if prefixe else signature
         stop = salle.replace("position=arrivee31", "position=op.limit_room(next,position)") if prefixe else salle
         objectif = "goal" if prefixe else "objectif121i"
+        tour = "\t\tfor angle in " + ("[0.,.65,-.65,1.3,-1.3]:" if prefixe else
+            "[0.,.65*sens31,-.65*sens31,1.3*sens31,-1.3*sens31,1.75*sens31,-1.75*sens31,2.4*sens31,-2.4*sens31,PI]:")
+        mur = "\t\t\tif not op.blocked(centre(),centre()+dir*.72):\n"
+        proche = "\tvar near_wall:=local_walls.has(key)\n"
+        voisin = "\t\tif not clear: continue\n"
+        rayons = ("\t\t\tif projection.blocked(g.centre(),next+Vector3.UP+v*.45): continue\n"
+                  "\t\t\tif projection.blocked(g.position+Vector3.UP*.45,next+Vector3.UP*.45): continue\n")
+        # Lire les résultats des mêmes requêtes sans augmenter le nombre de rayons.
         refs.extend([
-            ancre(prefixe + action, debut, "signal pas_refuse121i(unite,objectif:Vector3)\n\n" + debut),
+            ancre(prefixe + action, proche, proche + "\tvar freins121i:=0\n"),
+            ancre(prefixe + action, voisin, "\t\tif not clear:\n\t\t\tfreins121i|=2\n\t\t\tcontinue\n"),
+            ancre(prefixe + action, rayons, rayons.replace(": continue\n", ":\n\t\t\t\tfreins121i|=1\n\t\t\t\tcontinue\n")),
+            ancre(prefixe + "play/HallGuard.gd", tour, "\t\tvar freins121i:=0\n" + tour),
+            ancre(prefixe + "play/HallGuard.gd", mur,
+                  "\t\t\tif op.blocked(centre(),centre()+dir*.72):freins121i|=1\n\t\t\telse:\n"),
+            ancre(prefixe + action, debut, "signal pas_refuse121i(unite,objectif:Vector3,freins:int)\n\n" + debut),
             ancre(prefixe + action, fin, fin +
-                  "\tif not clearing and dt>0.:pas_refuse121i.emit(g,g.position+direction)\n"),
+                  "\tif not clearing and dt>0.:pas_refuse121i.emit(g,g.position+direction,freins121i)\n"),
             ancre(prefixe + "play/HallGuard.gd", stop, stop +
                   '\t\tif not walking and dt>0. and op.game.actions.has_signal("pas_refuse121i"):\n'
-                  f'\t\t\top.game.actions.emit_signal("pas_refuse121i",self,{objectif})\n'),
+                  f'\t\t\top.game.actions.emit_signal("pas_refuse121i",self,{objectif},freins121i)\n'),
         ])
     return refs
 
@@ -160,7 +174,7 @@ def build(dest):
     out[DIAG] = relier.menu(diagnostic(base[DIAG].decode(), base, out),swap,local).encode()
     uid = "121i-observation-" + digest(out[DIAG])[:12]
     secours(base, out, uid)
-    manifest = dict(id=uid, requires=[BASE], title="121i • Observation physique • essai",
+    manifest = dict(id=uid, requires=[BASE], title="121i • Observations, décisions et leçons • essai",
                     summary="Copie de test uniquement. Ferme et rouvre le projet sans enregistrer.",
                     entries=signaux())
     dest.parent.mkdir(parents=True, exist_ok=True)
