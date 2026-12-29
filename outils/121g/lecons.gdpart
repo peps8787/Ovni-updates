@@ -1,0 +1,70 @@
+
+# Historique consultatif. Aucune entrée de ce carnet n'est interprétée comme du code.
+const CARNET121G:="user://lecons121g/"
+func consigner121g(titre_l:String,detail_l:String)->bool:
+	if ferme or not verifier.call() or memoire.bloque or not hors_combat.call():return false
+	if detail_l.is_empty() or detail_l.length()>5500 or get_parent().secret84(detail_l):return false
+	if cle_i!="" and detail_l.contains(cle_i):return false
+	var donnees:=JSON.stringify({"titre":titre_l,"texte":detail_l})
+	var nom:=CARNET121G+donnees.sha256_text()+".json"
+	if DirAccess.make_dir_recursive_absolute(CARNET121G)!=OK:return false
+	if FileAccess.file_exists(nom):return FileAccess.get_sha256(nom)==donnees.sha256_text()
+	return memoire.ecrire(nom,donnees) and FileAccess.get_sha256(nom)==donnees.sha256_text()
+
+func consulter121g(debut:=0):
+	if ferme or not visible or not verifier.call() or not hors_combat.call():return
+	afficher(0)
+	for obj in actions.get_children():
+		actions.remove_child(obj)
+		obj.queue_free()
+	titre.text="Leçons enregistrées sur cet appareil"
+	var d:Dictionary=memoire.lire(memoire.FICHIER)
+	var n=get_parent().lire84().size()
+	var lignes:=PackedStringArray(["Mes leçons  •  %d extraits de code relus"%n])
+	if not d.is_empty():
+		var valides:=0
+		var brouillons:=0
+		for f in d.journal:
+			if f.statut=="acceptée":valides+=1
+			if f.statut=="brouillon":brouillons+=1
+		lignes.append("Journal  •  %d fiches, dont %d acceptées et %d brouillons"%[d.journal.size(),valides,brouillons])
+		lignes.append("École  •  %d   /   Situations observées  •  %d"%[d.ecole.size(),d.reactions.size()])
+		lignes.append("Révisions d’API  •  %d sur %d domaines   /   Exercices  •  %d"%[d.lecons.size(),CAT.COURS.size(),d.revisions])
+	elif FileAccess.file_exists(memoire.FICHIER):lignes.append("Journal illisible • vérifie le message de récupération.")
+	else:lignes.append("Pas encore de journal enregistré.")
+	if neurones120:
+		var lu:Dictionary=neurones120._lire(neurones120.SAUVEGARDE) if FileAccess.file_exists(neurones120.SAUVEGARDE) else {}
+		if not lu.is_empty():
+			lignes.append("Observations du réseau  •  %d   /   Rex  •  %d réussite(s), %d revers"%[lu.get("observations",0),lu.get("rex_progres",0),lu.get("rex_revers",0)])
+		elif FileAccess.file_exists(neurones120.SAUVEGARDE):lignes.append("Mémoire neuronale illisible. Original conservé.")
+		else:lignes.append("Pas encore de réseau enregistré sur disque.")
+		if neurones120.modifie:lignes.append("Des observations du réseau attendent encore la sauvegarde.")
+	var fiches:Array=[]
+	if DirAccess.dir_exists_absolute(CARNET121G):
+		for nom in DirAccess.get_files_at(CARNET121G):
+			if nom.length()==69 and nom.ends_with(".json") and nom.left(64).is_valid_hex_number(false):
+				fiches.append([FileAccess.get_modified_time(CARNET121G+nom),nom])
+	fiches.sort_custom(func(x,y):return x[0]>y[0] or x[0]==y[0] and x[1]<y[1])
+	lignes.append("\nCarnet du laboratoire   /   %d fiches locales • hypothèses et avis consultatifs"%fiches.size())
+	for i in range(debut,mini(debut+8,fiches.size())):
+		var nom:String=fiches[i][1]
+		var contenu:=lire_i(CARNET121G+nom,32768)
+		var fiche=JSON.parse_string(contenu) if contenu.sha256_text()==nom.left(64) else null
+		if fiche is Dictionary and fiche.get("titre") is String and fiche.get("texte") is String:
+			lignes.append("\n"+fiche.titre+"\n"+fiche.texte)
+		else:lignes.append("Fiche illisible • original conservé.")
+	texte.text="\n".join(lignes)
+	bouton(actions,"Mes progrès",afficher.bind(0))
+	if debut>0:bouton(actions,"Précédent",consulter121g.bind(maxi(0,debut-8)))
+	if debut+8<fiches.size():bouton(actions,"Suivant",consulter121g.bind(debut+8))
+	bouton(actions,"Enregistrer et vérifier",sauver121g,"09685e")
+
+func sauver121g():
+	if ferme or not visible or page!=0 or not verifier.call() or not hors_combat.call() or actif:return
+	var ok:bool=not memoire.bloque and not memoire.recuperation and memoire.sauver()
+	if ok:ok=memoire.lire(memoire.FICHIER)==JSON.parse_string(JSON.stringify(memoire.d))
+	var reseau:bool=neurones120 and neurones120.sauver()
+	if reseau and neurones120.dernier_fichier!="":
+		reseau=FileAccess.get_sha256(neurones120.SAUVEGARDE)==neurones120.dernier_fichier and not neurones120._lire(neurones120.SAUVEGARDE).is_empty()
+	statut=("Journal et réseau enregistrés." if neurones120 and neurones120.dernier_fichier!="" else "Journal enregistré • aucune observation du réseau à écrire.") if ok and reseau else "Sauvegarde incomplète • vérifie le journal et la mémoire du réseau."
+	consulter121g()

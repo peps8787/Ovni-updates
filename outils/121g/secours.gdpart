@@ -1,0 +1,29 @@
+
+# Vérifier le journal qui a écrit le script et celui qui a installé sa copie.
+func preuve121g(id:String,nom:String,somme:String)->bool:
+	var rep:=DirAccess.open(MODULES)
+	var sous:=DirAccess.open(MODULES+id)
+	if not rep or rep.is_link(id) or not sous or sous.is_link("journal.json"):return false
+	var f:=FileAccess.open(MODULES+id+"/journal.json",FileAccess.READ)
+	if not f or f.get_length()>1048576:return false
+	var j=JSON.parse_string(f.get_as_text())
+	if not j is Dictionary or j.get("id")!=id or not j.get("files") is Array:return false
+	var trouve:={}
+	for e in j.files:
+		if not e is Dictionary or not e.get("path") is String or trouve.has(e.path):return false
+		trouve[e.path]=e.get("after_sha")
+	return trouve.get("ovni/"+nom)==somme
+
+func experience121g(v:Dictionary)->Dictionary:
+	var avant:=empreinte(RACINE+EXP121G)
+	var r:=DirAccess.open("res://")
+	var rep:=DirAccess.open(RACINE)
+	var source:String=SOURCES[EXP_SHA121G]
+	var refus:={"message":"Expérience • versions, copie ou journaux non confirmés. Aucun remplacement."}
+	if not r or r.is_link("ovni") or r.is_link(".temple_modules") or not rep:return refus
+	if not diagnostic.verrou or diagnostic.actif:return {"message":"Arrête CHRONOS et vérifie Guardian avant de réparer."}
+	if rep.is_link(DIAG) or rep.is_link(EXP121G) or rep.dir_exists(EXP121G) or rep.file_exists(EXP121G)!=(avant!=""):return refus
+	if rep.is_link(source) or empreinte(RACINE+source)!=EXP_SHA121G:return refus
+	if diagnostic.SCRIPTS70.get(RACINE+EXP121G)!=EXP_SHA121G or not preuve121g(v.id,DIAG,v.diag):return refus
+	if not preuve121g(v.id,source,EXP_SHA121G) or not preuve121g("121d-pilote-7d0271d51635",EXP121G,EXP_SHA121G):return refus
+	return {"nom":EXP121G,"avant":avant,"apres":EXP_SHA121G,"version":v.version,"message":"Expérience 121g • fichier absent ou différent après relance. La copie officielle a été vérifiée. Le fichier existant sera sauvegardé."}

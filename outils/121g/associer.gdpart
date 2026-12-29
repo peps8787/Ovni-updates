@@ -1,0 +1,55 @@
+func associer_i():
+	if ferme or page!=16 or demande_c or association_i or not verifier.call():return
+	lancer121g(saisie_i.text.strip_edges(),false)
+
+func lancer121g(code_local:String,tout:bool):
+	if not code_valide_i(code_local):
+		statut="Saisis les 12 chiffres privés affichés dans Termux."
+		actualiser()
+		return
+	if not hors_combat.call() or actif or is_instance_valid(duo117.requete):
+		statut="Attends la fin du combat ou de la demande."
+		actualiser()
+		return
+	saisie_i.clear()
+	var s:=JSON.stringify({"action":"test","nonce":Crypto.new().generate_random_bytes(16).hex_encode()})
+	association_i=requete_i(self)
+	association_i.request_completed.connect(associe_i.bind(s,code_local,association_i,tout),CONNECT_ONE_SHOT)
+	statut="Vérification du relais…"
+	etat_relais121g=statut
+	afficher(16)
+	if envoyer_i(association_i,s,code_local)!=OK:associe_i(-1,0,[],PackedByteArray(),s,code_local,association_i,tout)
+
+func associe_i(resultat,http,headers,body,s,cle,req,tout:=false):
+	if not is_instance_valid(req) or req!=association_i:return
+	association_i=null
+	req.queue_free()
+	if ferme or not verifier.call() or not hors_combat.call():return
+	var rep:Dictionary=verifier_i(headers,body,s,cle) if resultat==OK and http==200 else {}
+	statut=erreur_relais121g(resultat,http)
+	if rep.get("etat")=="pret":
+		if cle_i!=cle and (not memoire.ecrire(CLE_I,cle) or lire_i(CLE_I,12)!=cle):
+			statut="Code non enregistré. Vérifie le stockage."
+		else:
+			cle_i=cle
+			var duo=duo117
+			duo.ancien_relais=rep.get("duo")!=117
+			statut="Relais vérifié • B2, analyses et compagnons. Garde Termux ouvert."
+			if duo.ancien_relais:
+				statut="Ancien relais vérifié. Pour les compagnons, installe la commande 121g après le calcul."
+			elif rep.get("modele")==false:
+				statut="Relais vérifié. Modèle 18770 inaccessible. Lance bash ~/chronos70.sh dans une autre session puis vérifie à nouveau."
+			elif tout:
+				if not visible or page!=16 or not duo.autorise() or surchauffe() or actif or is_instance_valid(duo.requete):
+					statut="Relais vérifié. Atelier en attente • vérifie le mode Termux, la température et le carnet."
+				else:
+					if not duo.carnet.etat.libre:duo.activer(true)
+					statut="Relais vérifié • atelier actif. Garde Termux ouvert." if not duo.carnet.bloque else duo.carnet.message
+			duo.statut=statut
+			duo.delai=0.
+			duo.intervalle=0.
+			if not ticket_disque_i().is_empty():statut+=" Mes corrections → Récupérer."
+	etat_relais121g=statut
+	if visible and page==16:afficher(16)
+	elif visible:actualiser()
+
