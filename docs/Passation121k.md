@@ -1,5 +1,7 @@
 # Passation pour le prochain Codex · Temple et entraide en V188
 
+> Cette note précède la réalisation. Voir [le correctif 121k et ses essais](Alina121k.md).
+
 **Point de reprise après la [121j](Alina121j.md)** · Le joueur demande de sauvegarder le travail et de confier la suite au prochain Codex. « 121k » désigne le chantier. Aucun nouveau comportement de combat ni ZIP de mise à jour n’est livré avec cette note. La 121j reste la version du jeu de référence, au commit `157ebb54ec32a0025167b7e98a69af4658a57c1a`.
 
 ## Ce que montrent les essais du char et de l’embuscade

@@ -1,6 +1,6 @@
 extends SceneTree
 # Profil vierge distinct par scénario. Le dernier garde est neutralisé par
-# le banc entre deux pas de mission, indépendamment de l'auteur du coup.
+# un allié entre deux pas de mission.
 func _initialize():run.call_deferred()
 
 func run():
@@ -44,7 +44,8 @@ func run():
 	op.mission_step(.1)
 	op.end(true)
 	assert(not op.finished)
-	op.siege93.deploy("Hangar",Vector3(30,5.75,-26),12)
+	if op.flux:op.flux.ia_active=true
+	op.siege93.tick(.1)
 	var gardes:Array=op.siege93.zones.Hangar[0]
 	assert(gardes.size()==12)
 	var dernier=gardes.pop_back()
@@ -67,7 +68,8 @@ func run():
 	op.mission_step(.1)
 	op.end(true)
 	assert(not op.finished and op.defense121k().reste==1)
-	dernier.health=0.
+	dernier.take_damage(dernier.health+1.,gardes[0].index,"Tir allié")
+	assert(dernier.health<=0.)
 	assert(op.defense121k().reste==0 and dehors.health>0.)
 	op.stage=8
 	for hauteur in [0.,15.]:

@@ -156,7 +156,13 @@ func suivre(d,dt:float):
 		for u in groupe:
 			if ordinaire(u):restants+=1
 		fiche.restants=restants
-		if restants==0:terminer("groupe dispersé")
+		# La disparition du dernier poursuivant termine la poursuite.
+		# Conserver la même durée d'observation que le témoin sans poursuite.
+		if restants==0 and not groupe.is_empty():
+			groupe=[]
+			fiche.dispersion_s=fiche.secondes
+			fiche.appris_avant_dispersion=maxi(0,corps.neurones120.observations-acquis)
+			fiche.pv_dispersion=corps.vie
 	elif delai<=0. and corps.jeu.actions.age>=2.:
 		recruter()
 
@@ -341,6 +347,8 @@ func terminer(motif:String):
 		fiche.avance_m=snappedf(origine.z-corps.global_position.z,.1)
 		fiche.appris=maxi(0,corps.neurones120.observations-acquis)
 		fiche.consultations=maxi(0,corps.neurones120.consultations-lectures)
+		if fiche.has("dispersion_s"):
+			fiche.appris_apres_dispersion=maxi(0,fiche.appris-fiche.appris_avant_dispersion)
 		if corps.vie<=0.:motif="KO"
 		fiche.indeterminees+=alertes.size()
 		fiche.fin=motif
@@ -350,6 +358,8 @@ func terminer(motif:String):
 			fiche.ripostes,fiche.alertes,fiche.pertes,fiche.pv_fin,fiche.appris]
 		fiche.resume+=" • "+motif
 		fiche.resume+="\n%d alliés ont reçu un ordre • avancée moyenne %.1f m • %d replis, %d à couvert"%[fiche.ordres_recus,fiche.avance_groupe_m,fiche.replis,fiche.couverts]
+		if fiche.menace and fiche.has("dispersion_s"):
+			fiche.resume+="\nDispersion à %.1f s • %d résultats avant, %d après"%[fiche.dispersion_s,fiche.appris_avant_dispersion,fiche.appris_apres_dispersion]
 		historique.append(fiche)
 		if historique.size()>LIMITE:historique.pop_front()
 		enregistrer()

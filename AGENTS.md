@@ -1,4 +1,5 @@
-> **Prochaine reprise après la 121j** · Lire la [passation 121k](docs/Passation121k.md) pour le bilan du char, la fin de mission au hangar et l’entraide pendant les vagues V188. Le chantier reste à implémenter. La [121j](docs/Alina121j.md) reste la base de cette passation.
+> **Reprise après la 121k** · Lire [Victoire au hangar et entraide en V188](docs/Alina121k.md) et les limites du banc. La [passation 121k](docs/Passation121k.md) décrit le diagnostic initial. Les sources et les essais sont dans outils/121k et tests/121k. Préserver les compteurs du joueur, les poids, les corrections par numéro de ligne et les deux chemins de bataille. Comparer les vagues de durée identique en distinguant les résultats enregistrés, les ripostes et les pertes. La diffusion dépend du workflow de publication sur main.
+
 
 > **121i** · Commencer par [la connexion automatique et les essais](docs/Alina121i.md). La passation de développement ci-dessous est historique. La version distribuée est celle de `correctifs/` sur `main` après réussite du workflow de publication.
 
