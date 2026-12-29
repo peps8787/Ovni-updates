@@ -1,3 +1,5 @@
+> **121i** · Commencer par [la dernière passation](docs/Suite121i.md).
+
 # Consignes pour les prochaines IA — ALINA et CHRONOS
 
 Objectif du joueur : choisir son serveur une fois, puis laisser ALINA analyser les combats, tester ses corrections, conserver les améliorations vérifiées et revenir en arrière en cas de régression. Préserver la déconnexion volontaire, STOP, Guardian et les sauvegardes. Éviter les validations répétitives. Distinguer reconnexion, analyse, brouillon et application effective. Ne pas annoncer une capacité sans test.
