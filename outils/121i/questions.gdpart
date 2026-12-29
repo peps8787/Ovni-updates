@@ -1,0 +1,4 @@
+func comparer121i():
+	texte.text=resume121i()
+func resume121i()->String:return parcours.alerte
+func questions121i():pass

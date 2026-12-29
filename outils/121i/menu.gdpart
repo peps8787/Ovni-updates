@@ -1,0 +1,20 @@
+var bouton_tactique121i:Button
+
+func actualiser121i():
+	if not is_instance_valid(bouton_tactique121i):return
+	var dispo:=ouvert60() and is_instance_valid(atelier109) and not prive79
+	bouton_tactique121i.disabled=not dispo
+	var etude=atelier109.parcours if dispo else null
+	bouton_tactique121i.text="Réflexion Termux · "+("ON · "+etude.etat if etude and etude.actif else "OFF")
+
+func reflechir121i():
+	if not ouvert60() or prive79 or not is_instance_valid(atelier109) or not verifier68():return
+	atelier109.mode121i(not atelier109.parcours.actif)
+	actualiser121i()
+
+func questions121i():
+	if not ouvert60() or prive79 or not is_instance_valid(atelier109) or not verifier68():return
+	quitter70()
+	salon69.hide()
+	ouvrir109()
+	atelier109.afficher(24)

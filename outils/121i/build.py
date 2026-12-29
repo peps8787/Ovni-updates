@@ -1,6 +1,7 @@
 """Construit un candidat de test 121i hors du répertoire de diffusion."""
 import json
 import sys
+import relier
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -73,6 +74,7 @@ def labo(s):
 
 def diagnostic(s, base, out):
     s = s.replace("CHRONOS 121h", "CHRONOS 121i").replace("CHRONOS   /   121h", "CHRONOS   /   121i")
+    s = swap(s,digest(base[relier.NEU]),digest(out[relier.NEU]))
     s = swap(s, digest(base[LAB]), digest(out[LAB]))
     s = swap(s, "const SCRIPTS70={", 'const SCRIPTS70={"res://'+OBS+'":"'+digest(out[OBS])+'",')
     s = swap(s, "\tatelier109.perf116=perf116", """\tatelier109.perf116=perf116
@@ -154,8 +156,8 @@ def build(dest):
     if PACKS.resolve() in dest.resolve().parents:
         raise ValueError("Construire le candidat de test hors du répertoire de diffusion.")
     base = sources()
-    out = {LAB: labo(base[LAB].decode()).encode(), OBS: local("Observation121i.gd").encode()}
-    out[DIAG] = diagnostic(base[DIAG].decode(), base, out).encode()
+    out = {relier.NEU:relier.neurones(base,PACKS,swap), LAB: relier.labo(labo(base[LAB].decode()),swap,local), OBS: local("Observation121i.gd").encode()}
+    out[DIAG] = relier.menu(diagnostic(base[DIAG].decode(), base, out),swap,local).encode()
     uid = "121i-observation-" + digest(out[DIAG])[:12]
     secours(base, out, uid)
     manifest = dict(id=uid, requires=[BASE], title="121i • Observation physique • essai",

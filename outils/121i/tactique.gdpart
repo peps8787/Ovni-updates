@@ -1,0 +1,189 @@
+var parcours=Parcours121i.new()
+var inclure121i:=false
+var requete121i:HTTPRequest
+var tentative121i:={}
+var prochaine121i:=0
+var cle_envoi121i:=""
+var nonce121i:=""
+var recu121i:=0
+var notification121i:Label
+const AVIS121I={
+	"garde":"Vérifier la couverture avant d’avancer.",
+	"assaut":"Vérifier l’ouverture et la portée de l’attaque.",
+	"repli":"Vérifier les PV et la voie de repli.",
+	"trajet":"Vérifier le détour et les obstacles.",
+	"veille":"Observer avant de changer de poste."}
+
+func etat121i(valeur:String):
+	parcours.etat=valeur
+	var menu=get_parent()
+	if is_instance_valid(menu) and menu.has_method("actualiser121i"):menu.actualiser121i()
+
+func mode121i(valeur:bool):
+	if valeur==parcours.actif:return
+	if valeur and (ferme or not verifier.call()):return
+	annuler121i("désactivation")
+	parcours.actif=valeur
+	if parcours.bataille:parcours.bataille.periodes.append({"ms":parcours.bataille.ms,"demande":valeur})
+	prochaine121i=0
+	etat121i("en attente" if valeur else "OFF")
+
+func detacher121i():
+	if is_instance_valid(requete121i):
+		requete121i.cancel_request()
+		requete121i.queue_free()
+	requete121i=null
+
+func annuler121i(motif:String):
+	detacher121i()
+	if tentative121i:
+		tentative121i.motif=motif
+		tentative121i.delai_ms=Time.get_ticks_msec()-tentative121i.envoi
+		parcours.noter_motif(motif)
+	tentative121i={}
+	cle_envoi121i=""
+	nonce121i=""
+	parcours.cible={}
+	parcours.avis=""
+	if is_instance_valid(notification121i):notification121i.hide()
+
+func pause121i():
+	if not parcours.bataille:return
+	if parcours.dernier_tick<0 and not requete121i:return
+	annuler121i("pause")
+	parcours.suspendre()
+	if parcours.actif:etat121i("pause")
+	parcours.sauver()
+
+func fin_parcours121i(b:Dictionary):
+	annuler121i("fin de session")
+	if parcours.bataille:
+		if b:parcours.difficultes(b)
+		parcours.finir(neurones120,b)
+	if parcours.actif:etat121i("en attente")
+
+func garde121i()->String:
+	var d=get_parent()
+	if ferme or not parcours.actif or not parcours.bataille or not is_instance_valid(d) or not d.ouvert60() or d.prive79:return "arrêt"
+	if d.choix71 and d.profil70==0:return "Sans modèle"
+	if cle_i=="" or (cle_envoi121i!="" and cle_i!=cle_envoi121i):return "relais non associé"
+	if not d.presence70() or get_tree().paused or d.corps70.jeu.manual.frozen or d.corps70.jeu.manual.finished or d.corps70.suspendue:return "pause"
+	if parcours.chaud:return "pause thermique"
+	if d.charge75 or is_instance_valid(d.demande70) or is_instance_valid(d.amorce72) or demande_c or association_i or actif or is_instance_valid(duo117.requete) or duo117.carnet.etat.ticket!="" or ticket_i:return "modèle occupé"
+	return ""
+
+func suivre121i(c):
+	if not c.neurones120 or c.jeu.manual.frozen or c.suspendue or c.jeu.duo.actif:
+		pause121i()
+		return
+	parcours.suivre(c)
+	if not parcours.actif:return
+	var t:=Time.get_ticks_msec()
+	if t-parcours.derniere_sonde>=1000:
+		parcours.derniere_sonde=t
+		parcours.bataille.thermique=int(thermique.call())
+		parcours.chaud=surchauffe()
+	var garde:=garde121i()
+	if garde!="":
+		if garde!=parcours.etat:
+			annuler121i(garde)
+			etat121i(garde)
+		return
+	if is_instance_valid(notification121i):
+		notification121i.visible=parcours.avis!="" and t-recu121i<4000 and is_instance_valid(get_parent().direct121e) and get_parent().direct121e.visible
+	if requete121i or t<prochaine121i or not parcours.courant:return
+	prochaine121i=t+15000
+	if not verifier.call() or not ticket_disque_i().is_empty():return
+	var e:Dictionary=parcours.courant
+	if e.action not in AVIS121I:return
+	parcours.avis=""
+	tentative121i={"id":e.id,"ms":e.ms,"action":e.action,"zone":e.s.zone,"ordre":e.ordre,"cible":e.cible,
+		"objectif":e.objectif,"risques":e.risques,"pv":e.s.pv,"danger":e.danger,"affiche":false,"envoi":t,"motif":"en attente"}
+	parcours.bataille.reactions.append(tentative121i)
+	if parcours.bataille.reactions.size()>12:parcours.bataille.reactions.pop_front()
+	cle_envoi121i=cle_i
+	nonce121i=JSON.stringify({"action":"test","nonce":Crypto.new().generate_random_bytes(16).hex_encode()})
+	etape121i(0)
+
+func etape121i(numero:int):
+	etat121i(["vérification du relais","vérification du modèle","avis en attente"][numero])
+	var req:=requete_i(self)
+	requete121i=req
+	req.request_completed.connect(reponse121i.bind(req,numero),CONNECT_ONE_SHOT)
+	var erreur:=FAILED
+	if numero==0:erreur=envoyer_i(req,nonce121i,cle_envoi121i)
+	elif numero==1:erreur=req.request("http://127.0.0.1:18770/health")
+	else:
+		var e:=tentative121i
+		var donnees={"action":e.action,"zone":e.zone,"objectif":e.objectif,"risques":e.risques,"pv":e.pv,"danger":e.danger,
+			"pertes":parcours.bataille.pertes,"dernier_resultat":parcours.dernier_effet.get("resultat","inconnu")}
+		var systeme="Conseil tactique de jeu. Quelle précaution conseiller ? Réponds uniquement en JSON avec avis (garde, assaut, repli, trajet ou veille) et raison (danger, énergie, objectif, distance, santé ou incertitude)."
+		var payload={"model":"local","stream":false,"temperature":0,"max_tokens":40,"messages":[{"role":"system","content":systeme},{"role":"user","content":JSON.stringify(donnees)}]}
+		req.timeout=12.
+		req.body_size_limit=8192
+		erreur=req.request("http://127.0.0.1:18770/v1/chat/completions",["Content-Type: application/json"],HTTPClient.METHOD_POST,JSON.stringify(payload))
+	if erreur!=OK:echec121i("indisponible")
+
+func echec121i(motif:String):
+	annuler121i(motif)
+	if parcours.actif:etat121i(motif)
+
+func reponse121i(resultat,http,headers,body,req,numero:int):
+	if req!=requete121i or not is_instance_valid(req):return
+	detacher121i()
+	var garde:=garde121i()
+	if garde!="":echec121i(garde);return
+	if not verifier.call():return
+	if resultat!=OK or http!=200:
+		echec121i("délai dépassé" if resultat==HTTPRequest.RESULT_TIMEOUT else "indisponible")
+		return
+	if numero==0:
+		if verifier_i(headers,body,nonce121i,cle_envoi121i).get("etat")!="pret":echec121i("relais non vérifié");return
+		etape121i(1)
+		return
+	var rep=JSON.parse_string(body.get_string_from_utf8())
+	if not rep is Dictionary:echec121i("réponse invalide");return
+	if numero==1:
+		if rep.get("status")!="ok":echec121i("modèle indisponible");return
+		parcours.bataille.modele="local 18770"
+		etape121i(2)
+		return
+	var e:=tentative121i
+	var a:Dictionary=parcours.courant
+	if not a or a.s.zone!=e.zone or a.action!=e.action or a.ordre!=e.ordre or a.cible!=e.cible or a.objectif!=e.objectif or a.danger!=e.danger or absf(a.s.pv-e.pv)>10 or parcours.bataille.ms-e.ms>5000:
+		echec121i("avis périmé")
+		return
+	var choix=rep.get("choices")
+	if not choix is Array or not choix or not choix[0] is Dictionary or not choix[0].get("message") is Dictionary:
+		echec121i("avis absent")
+		return
+	var j:=JSON.new()
+	var brut=choix[0].message.get("content")
+	if not brut is String or j.parse(brut)!=OK or not j.data is Dictionary or not AVIS121I.has(j.data.get("avis")) or j.data.get("raison") not in ["danger","énergie","objectif","distance","santé","incertitude"]:
+		echec121i("avis invalide")
+		return
+	# Seules deux valeurs de listes fermées sont admises. Aucun texte libre du modèle.
+	e.avis=j.data.avis
+	e.raison=j.data.raison
+	e.recu_ms=parcours.bataille.ms
+	recu121i=Time.get_ticks_msec()
+	e.delai_ms=recu121i-e.envoi
+	e.motif="reçu"
+	e.affiche=is_instance_valid(get_parent().direct121e) and get_parent().direct121e.visible
+	parcours.avis="Pilote · %s    Avis Termux · %s (%s)"%[e.action,e.avis,e.raison]
+	if not is_instance_valid(notification121i):
+		notification121i=Label.new()
+		notification121i.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		notification121i.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		notification121i.add_theme_color_override("font_color",Color("ffdf88"))
+		notification121i.add_theme_constant_override("outline_size",6)
+		get_parent().add_child(notification121i)
+		tree_exiting.connect(notification121i.queue_free,CONNECT_ONE_SHOT)
+	notification121i.text=parcours.avis
+	notification121i.size=Vector2(get_viewport_rect().size.x,32.)
+	notification121i.position.y=get_parent().direct121e.position.y+34. if is_instance_valid(get_parent().direct121e) else 250.
+	notification121i.visible=e.affiche
+	tentative121i={}
+	cle_envoi121i=""
+	nonce121i=""
+	etat121i("prêt")

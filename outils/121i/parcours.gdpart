@@ -1,0 +1,264 @@
+# État hors ligne. Les leçons et avis ne font jamais partie des entrées du pilote.
+const DISQUE="user://parcours121i"
+var profil:={"version":1,"generation":0,"batailles":[],"episodes":[],"questions":{},"retires":0,"versions":0}
+var alerte:=""
+var bataille:={}
+var acteur:WeakRef
+var courant:={}
+var liens:=[]
+var sequence:=0
+var dernier_effet:={}
+var actif:=false
+var contexte:=[]
+var lecture_seule:=false
+var chargees:={}
+var derniere_sonde:=-10000
+var chaud:=false
+var avis:=""
+var etat:="OFF"
+var dernier_tick:=-1.
+var cible:={}
+var reprise:=0
+
+func _init():
+	var existe:=false
+	for i in 2:
+		var path:=DISQUE+str(i)+".json"
+		if not FileAccess.file_exists(path):continue
+		existe=true
+		var lu:=lire(path)
+		if lu and lu.generation>profil.generation:profil=lu
+	if existe and not profil.generation:
+		lecture_seule=true
+		alerte="Suivi illisible • sauvegardes conservées."
+	for q in profil.questions.values():
+		if q.etat=="enseignée":chargees[q.id]=q.version
+
+func lire(chemin:String)->Dictionary:
+	var f=FileAccess.open(chemin,FileAccess.READ)
+	if not f or f.get_length()>1048576:return {}
+	var t=f.get_as_text()
+	if t.substr(65).sha256_text()!=t.left(64):return {}
+	var p=JSON.parse_string(t.substr(65))
+	if not p is Dictionary or p.get("version")!=1 or not p.get("generation") is float or not p.has_all(profil.keys()):return {}
+	if not p.questions is Dictionary or not p.batailles is Array or not p.episodes is Array:return {}
+	if p.batailles.size()>6 or p.episodes.size()>48 or p.questions.size()>8:return {}
+	for q in p.questions.values():
+		if not q is Dictionary or not q.has_all(["id","etat","version","exemples","essais","resultats","methodes"]):return {}
+	for b in p.batailles:
+		if not b is Dictionary or not b.has_all(["session","combat","issue","ms","direct","periodes"]):return {}
+	for e in p.episodes:
+		if not e is Dictionary or not e.has_all(["id","cle","action","suite","resultat"]):return {}
+	return p
+
+func sauver()->bool:
+	if lecture_seule:return false
+	var g:=int(profil.generation)+1
+	var nom:=DISQUE+str(g%2)+".json"
+	var tmp:=nom+".tmp"
+	var copie:=profil.duplicate()
+	copie.generation=g
+	var t:=JSON.stringify(copie,"",false,true)
+	var f:=FileAccess.open(tmp,FileAccess.WRITE)
+	alerte="Suivi non enregistré • vérifier le stockage."
+	if not f or t.to_utf8_buffer().size()>1048400:return false
+	f.store_string(t.sha256_text()+"\n"+t)
+	f.close()
+	if lire(tmp).is_empty() or DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp),ProjectSettings.globalize_path(nom))!=OK:return false
+	profil.generation=g
+	alerte=""
+	return true
+
+func commencer(session:String,numero:int):
+	sequence=0
+	dernier_tick=-1.
+	reprise=0
+	courant={}
+	liens.clear()
+	dernier_effet={}
+	cible={}
+	avis=""
+	bataille={"session":session,"combat":numero,"scene":"","ms":0,"issue":"interrompue","direct":{},
+		"periodes":[{"ms":0,"demande":actif}],"reactions":[],"motifs":{},"occasions":0,"replis":0,
+		"degats":0,"pertes":0,"objectifs":0,"pauses":0,"service_ms":0,"modele":"inconnu",
+		"questions":0,"lecons_retrouvees":0,"thermique":-1,"difficulte":"inconnue","intervalles_perdus":0}
+	profil.batailles.append(bataille)
+	if profil.batailles.size()>6:profil.batailles.pop_front()
+
+func lier(c,n):
+	if not bataille:return
+	acteur=weakref(c)
+	bataille.scene=c.jeu.scene_file_path.get_file()
+	bataille.poids_debut=n.poids_depart121e
+	bataille.pv=c.vie
+	bataille.objectif=int(c.jeu.manual.stage)
+	bataille.rex_debut=n.cerveau.get("rex_progres",0)
+	bataille.rex_repris_debut=reprises_rex(n)
+
+func reprises_rex(n)->int:
+	var total:=0
+	for x in n.ecole.memoire.values():total+=int(x.get("emplois",0))
+	return total
+
+func suspendre():
+	if not bataille:return
+	if dernier_tick>=0:
+		bataille.pauses+=1
+		reprise+=1
+	dernier_tick=-1.
+	liens.clear()
+	cible={}
+	courant={}
+
+func finir(n,b:Dictionary):
+	if not bataille:return
+	if n:
+		n.vider()
+		bataille.direct=n.direct121e()
+		bataille.poids_fin=n.empreinte121e()
+		bataille.rex_appris=n.cerveau.get("rex_progres",0)-bataille.get("rex_debut",0)
+		bataille.rex_repris=reprises_rex(n)-bataille.get("rex_repris_debut",0)
+	if b:
+		bataille.issue="victoire" if b.victoire else "défaite"
+		for k in ["ms","pv","fps","pertes","phys_us","compte"]:bataille[k]=b[k]
+	for e in liens:
+		if e.resultat=="inconnu":e.motif="Fin sans observation complète"
+	bataille={}
+	acteur=null
+	liens.clear()
+	courant={}
+	dernier_effet={}
+	sauver()
+
+func noter_motif(m:String):
+	if bataille:bataille.motifs[m]=int(bataille.motifs.get(m,0))+1
+
+func suivre(c):
+	if not bataille or not acteur or acteur.get_ref()!=c:return
+	var t:float=c.observation109.temps
+	var ms:=roundi(t*1000)
+	var dt:=t-dernier_tick
+	if dernier_tick>=0 and dt>.5:
+		bataille.intervalles_perdus+=1
+		suspendre()
+	if dernier_tick>=0 and etat=="prêt":bataille.service_ms+=maxi(0,ms-bataille.ms)
+	dernier_tick=t
+	bataille.ms=ms
+	bataille.direct=c.neurones120.direct121e()
+	var op=c.jeu.manual
+	if op.stage>bataille.objectif:bataille.objectifs+=op.stage-bataille.objectif
+	bataille.objectif=op.stage
+	var dommages:=maxf(0.,bataille.pv-c.vie)
+	var pertes:=maxi(0,c.observation109.pertes-bataille.pertes)
+	bataille.degats+=dommages
+	bataille.pv=c.vie
+	bataille.pertes=c.observation109.pertes
+	if dommages>0 or pertes>0:
+		# La proximité temporelle ne détermine pas la responsabilité.
+		for e in liens:
+			var delai:int=ms-e.ms
+			if delai<0 or delai>(30000 if pertes else 2000) or e.evenements.size()>=4:continue
+			e.evenements.append({"delai_ms":delai,"degats":dommages,"pertes":pertes,"qualification":"ambigu",
+				"ordre_remplace":c.autonomie!=e.ordre or c.action!=e.action,"nouvelle_cible":identite(c)!=e.cible,
+				"obstacle":c.blocage>.15 or c.detour>0.,"objectif":op.stage,"candidats":liens.size()})
+	if courant and courant.executee=="":
+		courant.executee=c.action
+		courant.formation=c.plan108
+		courant.deplacement=c.choix_marche121
+	if bataille.reactions and bataille.reactions.back().get("affiche",false) and not bataille.reactions.back().has("ensuite") and courant and courant.ms>bataille.reactions.back().get("recu_ms",ms):
+		bataille.reactions.back().ensuite=courant.id
+
+func identite(c)->String:
+	return str(c.menace.get_instance_id()) if is_instance_valid(c.menace) else ""
+
+func scores(p,options:Dictionary)->Dictionary:
+	var valeurs:={}
+	for a in options:
+		var w:Array=p.SORTIES[a]
+		var x:Array=p.entrees[w[0]]
+		var ajout:Array=p.poids.get(a,[])
+		var z:=float(options[a])
+		for j in 7:z+=x[j]*(w[j+1]+(0. if ajout.is_empty() else ajout[j]))
+		valeurs[a]=z
+	return valeurs
+
+func decision(n,options:Dictionary,choix:String):
+	if not bataille or not acteur or not acteur.get_ref() or contexte.is_empty():return
+	var c=acteur.get_ref()
+	if c.suspendue or c.conclu:return
+	sequence+=1
+	bataille.occasions+=1
+	bataille.replis+=int(choix=="repli")
+	var s:Dictionary=contexte[0]
+	var cle:="%s/%s/%d/%d/%d/%s"%[s.zone,c.autonomie,int(contexte[2]),int(s.groupe>0),int(s.pv<45),str(options.keys())]
+	var id:String=bataille.session+"/"+str(sequence)
+	# Comparaison avec la prochaine occasion réelle, limitée aux contextes conservés.
+	for i in range(profil.episodes.size()-1,-1,-1):
+		var prec:Dictionary=profil.episodes[i]
+		if prec.cle==cle:
+			if not prec.suite:prec.suite={"id":id,"action":choix,"resultat":"inconnu","different":choix!=prec.action}
+			break
+	var unites:=[]
+	for u in c.groupe108:
+		if is_instance_valid(u):unites.append({"id":str(u.get_instance_id()),"pv":u.health})
+	var e:={"id":id,"cle":cle,"session":bataille.session,"combat":bataille.combat,"ms":roundi(c.observation109.temps*1000),
+		"ordre":c.autonomie,"origine":"pilote sous consigne","objectif":c.jeu.manual.stage,"cible":identite(c),"unites":unites,
+		"action":choix,"executee":"","s":s,"distance":contexte[1],"danger":contexte[2],"degats_recents":contexte[3],
+		"options":options.duplicate(),"risques":n.pilote.risques.duplicate(),"scores":scores(n.pilote,options),
+		"termux":actif,"resultat":"inconnu","qualification":"non attribuable","motif":"Aucune issue confirmée dans la fenêtre",
+		"evenements":[],"suite":{},"apprentissage":false}
+	courant=e
+	liens.append(e)
+	# Garder les épisodes récents et une trace des ordres plus anciens.
+	if liens.size()>32:liens.remove_at(1 if e.ms-liens.front().ms<30000 else 0)
+	profil.episodes.append(e)
+	if profil.episodes.size()>48:
+		profil.episodes.pop_front()
+		profil.retires+=1
+	if actif and not cible:cible=e
+
+func avant(n,s:Dictionary,action:String,echec:bool)->Dictionary:
+	for i in range(liens.size()-1,-1,-1):
+		var e:Dictionary=liens[i]
+		if not is_same(e.s,s) or e.action!=action or e.apprentissage:continue
+		var c=acteur.get_ref()
+		if not c:return {}
+		e.delai_ms=roundi(c.observation109.temps*1000)-e.ms
+		e.executee=c.action
+		e.resultat="échec" if echec else "succès"
+		e.qualification="étayé"
+		e.motif="Résultat local contrôlé par issue120"
+		e.poids_avant=n.empreinte121e()
+		e.avant=rejouer(n,e)
+		return e
+	return {}
+
+func rejouer(n,e:Dictionary)->Dictionary:
+	# La copie du pilote ne modifie ni les compteurs ni l’action exécutée.
+	var p=n.Pilotage.new()
+	p.poids=n.pilote.poids
+	p.percevoir(n,e.s,e.distance,e.danger,e.degats_recents)
+	var valeurs:=scores(p,e.options)
+	var rangs:=valeurs.keys()
+	rangs.sort_custom(func(a,b):return valeurs[a]>valeurs[b])
+	return {"scores":valeurs,"classement":rangs,"risques":p.risques,"choix":p.choisir("Action",e.options)}
+
+func apres(n,e:Dictionary):
+	if not e:return
+	e.apprentissage=true
+	e.poids_apres=n.empreinte121e()
+	e.apres=rejouer(n,e)
+	e.choix_modifie=e.apres.choix!=e.avant.choix
+	e.risque_revise=e.apres.risques[e.action]!=e.avant.risques[e.action]
+	for p in profil.episodes:
+		if p.suite.get("id")==e.id:p.suite.resultat=e.resultat
+	dernier_effet=e
+
+func exporter(inclure:=false)->Dictionary:
+	var l:Dictionary=profil.questions.duplicate(true)
+	for q in l.values():
+		if not inclure:q.erase("texte")
+	return {"consequences121i":{"version":1,"episodes":profil.episodes.duplicate(true),"derniere_mise_a_jour":dernier_effet.duplicate(true),
+		"retires":profil.retires,"limite":48,"alerte":alerte},
+		"reflexion121i":{"version":1,"batailles":profil.batailles.duplicate(true),"active":actif,"etat":etat},
+		"lecons121i":{"version":1,"competences":l}}
