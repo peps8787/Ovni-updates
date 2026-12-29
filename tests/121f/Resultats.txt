@@ -1,0 +1,78 @@
+both-Chaine
+MISE_FACILE_OK Jeu à jour
+
+both-Relance
+RELANCE_121f_OK
+
+ready-prof-MiseFacile
+MISE_FACILE_OK Jeu à jour
+
+ready-prof-Relance
+RELANCE_121f_OK
+
+ready-innov-Innovation
+INNOVATION_OK 13.0 2.0 { "action": "trajet", "avis": "retenue", "critere": "mesurer la distance gagnée en 2 s à dégâts comparables", "estimation": 0.50377311731815, "id": "parvis/trajet/direct/prudent/progression normale", "observe": "direct", "occurrences": 4.0, "plan": "Si le choix reste autorisé, avancer prudemment. Si la situation se dégrade, réévaluer les options avant de revenir au choix initial.", "reference": 0.44181346011722, "signal_jeu": "progression normale", "variante": "prudent", "zone": "parvis" }
+STOP_INNOVATION_OK
+
+controls2-Controles
+ECART_OK { "domaine": "Action", "sans_risques": "assaut", "avec_risques": "garde", "risques": { "garde": 0.85568322880487, "assaut": 0.88640360135955, "trajet": 0.96663487327607, "repli": 0.96102057677683, "veille": 0.94069986454939 } }
+TRAJET_OK
+PERF_OK
+CONTROLES_OK
+
+netfinal-Reseau
+RESEAU_OK 0.80280721009907
+
+guard3-Guardian
+GUARDIAN_INNOVATION_OK
+
+ready-pause-Pause
+PAUSE true frozen true IA true même contrôleur true
+PAUSE_MANUELLE_OK
+
+tact-Tactile
+ECRAN (640, 320) [P: (0.0, 0.0), S: (1620.0, 810.0)]
+CIBLE Innovation [P: (434.0, 680.0), S: (129.0, 54.0)]
+CIBLE Retenir n°1 [P: (434.0, 680.0), S: (133.0, 54.0)]
+CIBLE Exporter [P: (434.0, 680.0), S: (120.0, 54.0)]
+TACTILE_OK
+
+ready-game-Combat
+CREATION 5.0 3.0 1
+PREUVE 21.0 54.0 37.0 0.0 3.0 { "action": "assaut", "echec": false, "risque_apres": 0.43028865637511, "risque_avant": 0.53168712090174 }
+REPRISE_FOCUS_STOP_OK
+DIRECT_OK Campagne118
+
+ready-188-Combat
+CREATION 8.0 3.0 2
+PREUVE 21.0 56.0 36.0 0.0 3.0 { "action": "assaut", "echec": false, "risque_apres": 0.43620943425755, "risque_avant": 0.53758386232161 }
+INCIDENTS_OK 77
+INDEX_OK 1
+DIRECT_OK Test188
+
+zTempleV9-Combat
+CREATION 5.0 3.0 1
+PREUVE 21.0 54.0 37.0 0.0 3.0 { "action": "assaut", "echec": false, "risque_apres": 0.43034372663127, "risque_avant": 0.53168712090174 }
+DIRECT_OK TempleV9
+
+zOFF-Combat
+OBSERVATION_OK
+
+full-Combat
+CREATION 37.0 19.0 6
+PREUVE 343.0 916.0 576.0 2.0 40.0 { "action": "trajet", "echec": false, "risque_apres": 0.18016530832492, "risque_avant": 0.21040248252483 }
+INCIDENTS_OK 80
+INDEX_OK 1
+DIRECT_OK Test188
+
+sec-Autonomie107-Secours121
+SECOURS_OK Autonomie107.gd
+
+sec-Atelier109-Secours121
+SECOURS_OK Atelier109.gd
+
+sec-Recherche109c-Secours121
+SECOURS_OK Recherche109c.gd
+
+sec-Diagnostic47-Secours121
+SECOURS_OK Diagnostic47.gd

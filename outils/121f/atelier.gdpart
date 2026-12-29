@@ -1,0 +1,20 @@
+
+func page_innovation121f():
+	if not neurones120:
+		texte.text="Réseau indisponible."
+		return
+	var branche=neurones120.innovation
+	texte.text=branche.texte()+"\n\nExporte avant le prochain combat ou l’arrêt de l’IA."
+	var i:=0
+	for idee in branche.idees:
+		i+=1
+		if idee.avis!="à examiner":continue
+		bouton(actions,"Retenir n°%d"%i,avis121f.bind(branche.tour,idee.id,true),"09685e")
+		bouton(actions,"Écarter n°%d"%i,avis121f.bind(branche.tour,idee.id,false))
+		break
+	bouton(actions,"Exporter",afficher.bind(14))
+
+func avis121f(numero:int,id:String,retenir:bool):
+	if ferme or not visible or page!=21 or not verifier.call() or not neurones120:return
+	neurones120.innovation.avis(numero,id,retenir)
+	afficher(21)

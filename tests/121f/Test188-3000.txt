@@ -1,0 +1,32 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Test188 en jeu (2.199919, -10.8, 102.6383) trajet protection 5 Réseau neuronal actif   •   Pilotage 121f • réseau 13 → 8 → 1 et expérience locale
+Poids fournis   •   916 consultations en direct   •   0 actions modifiées
+40 résultats appris en direct   •   21 / 200 épreuves récentes   •   gain moyen -0.0988
+Dernier passage en combat · 343 évaluations des risques · 916 décisions · 0 changements · 40 apprentissages
+Risques du réseau et de l’historique · 2 choix différents sur 576 comparaisons
+Escouade · sans risques renforcer · avec risques preserver
+Dernier arbitrage • veille → veille
+0 consultations sur historique
+Expérience de combat • 0 observations tirées de 0 combats récents
+Rex • Progressions 13 • Revers 0 • flancs • progression sans perte de PV
+Escouade de Rex • leçons / revers / reprises par Alina
+repli • 1 / 0 / 0
+flancs • 2 / 0 / 10
+Dernière tactique reprise • flancs
+Décisions de la session • 289 résultats de commande
+Action • trajet (238)
+Déplacement • direct (107)
+Cible • intercepter (105)
+Arme • pistolet (105)
+Combat • attaquer (105)
+Escouade • renforcer (7)
+Formation • protection (83)
+Tirs du groupe • autonomes (83)
+Espacement • espacer (83)
+HUD Réseau · trajet  |  343 éval.   2 écarts   40 appris
+CREATION 37.0 19.0 6
+PREUVE 343.0 916.0 576.0 2.0 40.0 { "action": "trajet", "echec": false, "risque_apres": 0.18016530832492, "risque_avant": 0.21040248252483 }
+INCIDENTS_OK 80
+INDEX_OK 1
+DIRECT_OK Test188
