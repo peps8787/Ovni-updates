@@ -1,0 +1,147 @@
+--- a/ovni/NeuronesAlina.gd
++++ b/ovni/NeuronesAlina.gd
+@@ -6,4 +6,6 @@
+ const Pilotage = preload("res://ovni/Pilotage121.gd")
+ var pilote=Pilotage.new()
++const Ecole = preload("res://ovni/EcoleRex121b.gd")
++var ecole=Ecole.new()
+ const SAUVEGARDE := "user://neurones_alina.json"
+ const PAS := 0.02
+@@ -41,4 +43,5 @@
+ 	if not lu is Dictionary or not lu.has_all(Poids.DONNEES.keys()):return false
+ 	if not Pilotage.valide(lu.get("pilotage121",{})):return false
++	if not Ecole.valide(lu.get("escouade_rex121b",{})):return false
+ 	if not lu.W1 is Array or lu.W1.size()!=8 or not _vecteur(lu.W2,8,100.) or not _vecteur(lu.b1,8,100.) or not _nombre(lu.b2,-100.,100.):return false
+ 	for ligne in lu.W1:
+@@ -89,4 +92,6 @@
+ 	pilote.poids=cerveau.get("pilotage121",{})
+ 	cerveau.pilotage121=pilote.poids
++	ecole.memoire=cerveau.get("escouade_rex121b",{})
++	cerveau.escouade_rex121b=ecole.memoire
+ 	for s in cerveau.memoire:_compter(s,1)
+ 	for e in cerveau.ecarts:gain+=e
+@@ -132,5 +137,5 @@
+ 
+ func bilan() -> String:
+-	var mode:="Pilotage 121 • réseau de base 13 → 8 → 1"
++	var mode:="Pilotage 121b • réseau de base 13 → 8 → 1"
+ 	var s:="Réseau neuronal actif   •   "+mode+"\n"+origine+"   •   %d consultations   •   %d choix modifiés\n"%[consultations,changements]
+ 	s+="%d résultats appris   •   %d / %d épreuves récentes   •   gain moyen %.4f"%[observations,cerveau.ecarts.size(),EPREUVES,gain/maxi(1,cerveau.ecarts.size())]
+@@ -258,3 +263,3 @@
+ func bilan_rex121()->String:
+ 	var texte:="Rex • Progressions %d • Revers %d"%[cerveau.get("rex_progres",0),cerveau.get("rex_revers",0)]
+-	return texte+(" • "+dernier_rex if dernier_rex!="" else "")
++	return texte+(" • "+dernier_rex if dernier_rex!="" else "")+"\n"+ecole.bilan(LIBELLES)
+--- a/ovni/Autonomie107.gd
++++ b/ovni/Autonomie107.gd
+@@ -149,4 +149,12 @@
+ 	suivis108[i]=cibles108[i].is_finite()
+ 	if suivis108[i] and not observation109.ordonne:observation109.poste(self,i)
++	if suivis108[i] and groupe121.has("postes") and groupe121.postes.has(i):
++		# Compter une seule reprise quand deux soldats distincts reçoivent leur poste.
++		var recus:Dictionary=groupe121.recus
++		if not recus.has(i):
++			recus[i]=true
++			if recus.size()==2:
++				neurones120.ecole.utiliser(groupe121.ordre)
++				neurones120.modifie=true
+ 	return cibles108[i]
+ 
+@@ -211,4 +219,7 @@
+ 	plan108="couverture" if action=="repli" or vie<35. else ("flancs" if action=="assaut" else "protection")
+ 	var ecart:=formation121(plan108,ancien)
++	if groupe121.has("ordre"):
++		groupe121.postes=neurones120.ecole.repartir(groupe121.ordre,groupe108,cote,groupe121.intervalle)
++		groupe121.recus={}
+ 	for i in 5:
+ 		if not is_instance_valid(groupe108[i]):continue
+@@ -218,4 +229,11 @@
+ 		if plan108=="couverture":profondeur=3.8-absf(rang)*.35
+ 		var cible:=global_position+axe*profondeur+cote*rang*ecart
++		if groupe121.has("postes") and groupe121.postes.has(i):
++			var poste_rex:Vector2=groupe121.postes[i]
++			var essai:=global_position+axe*poste_rex.y+cote*poste_rex.x
++			if autorise(essai) and (essai.z<=27. if interieur108 else essai.z>=28.) and not op.blocked(global_position+Vector3.UP,essai+Vector3.UP):
++				cible=essai
++			else:
++				groupe121.postes.erase(i)
+ 		if not autorise(cible) or (interieur108 and cible.z>27.) or (not interieur108 and cible.z<28.):continue
+ 		cibles108[i]=placer_r(i,cible,axe)
+@@ -1228,10 +1246,23 @@
+ 	if options.has(ancienne):options[ancienne]+=.16
+ 	if options.has(precedente):options[precedente]+=.08
++	var ecole=neurones120.ecole
++	var ordre:="" if couloir or effectif108<2 else str(ecole.proposer(action,hostile(menace),autonomie,vie<35.))
++	var modele:Dictionary=ecole.memoire.get(ordre,{})
++	if ordre!="":options[ecole.PLANS[ordre]]+=.25+.48*modele.confiance
+ 	plan108=neurones120.decider("Formation",options)
++	if ordre!="" and plan108!=ecole.PLANS[ordre]:ordre=""
+ 	var feux:={"autonomes":0.}
+ 	if hostile(menace):feux.concentrer=.25 if action=="assaut" else 0.
++	var intervalles:={"serrer":0.} if couloir else {"serrer":0.,"espacer":.13 if plan108=="flancs" else 0.}
++	if ordre!="":
++		intervalles[ecole.intervalle(modele)]+=.3*modele.confiance
++		var feu:String=ecole.tir(modele)
++		if feux.has(feu):feux[feu]+=.4*absf(modele.feu)*modele.confiance
+ 	concentrer121=neurones120.decider("Tirs du groupe",feux)=="concentrer"
+-	var intervalle:String=neurones120.decider("Espacement",{"serrer":0.} if couloir else {"serrer":0.,"espacer":.13 if plan108=="flancs" else 0.})
++	var intervalle:String=neurones120.decider("Espacement",intervalles)
+ 	groupe121={"plan":neurones120.pilote.trace(plan108),"ecart":neurones120.pilote.trace(intervalle),"t":observation109.temps}
++	if ordre!="":
++		groupe121.ordre=ordre
++		groupe121.intervalle=intervalle
+ 	if couloir:return 1.35
+ 	return 1.65 if intervalle=="serrer" else (2.65 if plan108=="flancs" else 2.15)
+@@ -1259,12 +1290,22 @@
+ 	var progres:=0
+ 	var pertes:=0
++	var avances_rex:=0
++	var pertes_rex:=0
+ 	for i in 5:
+ 		var u=groupe108[i]
+ 		if not suivis108[i] or not is_instance_valid(u) or u.get_instance_id()!=eleves_r[i]:continue
++		var copie:bool=bilan.has("recus") and bilan.recus.has(i)
+ 		if u.health<sante_r[i]:
+ 			pertes+=1
++			if copie:pertes_rex+=1
+ 		elif recrutable108(u):
+ 			var fin:=plat(u.global_position-cibles108[i]).length()
+-			if fin<plat(origines_r[i]-cibles108[i]).length()-.15:progres+=1
++			if fin<plat(origines_r[i]-cibles108[i]).length()-.15:
++				progres+=1
++				if copie:avances_rex+=1
++	if bilan.has("recus") and bilan.recus.size()>=2 and (pertes_rex>0 or avances_rex>=2):
++		var modele:Dictionary=neurones120.ecole.memoire[bilan.ordre]
++		modele.confiance=lerpf(modele.confiance,-1. if pertes_rex>0 else 1.,.12)
++		neurones120.modifie=true
+ 	if pertes==0 and progres==0:return
+ 	for essai in [bilan.plan,bilan.ecart]:neurones120.resultat121(essai,pertes==0)
+@@ -1285,11 +1326,12 @@
+ # Rex reste sous son commandement d'origine. Deux vues proches dans le
+ # temps doivent concerner le même soldat, le même ordre et le même but.
+-const COMMANDES_REX121=["observe rex","observer rex","observe rex pour apprendre","observer rex pour apprendre","apprends de rex","apprends en observant rex","bilan rex"]
++const COMMANDES_REX121=["observe rex","observer rex","observe rex pour apprendre","observer rex pour apprendre","apprends de rex","apprends en observant rex","bilan rex",
++	"observe l escouade de rex","observer l escouade de rex","observe comment rex commande son escouade","apprends les tactiques de rex","bilan escouade rex"]
+ func ordre_rex121(mot:String)->String:
+ 	if not neurones120:return "Réseau neuronal indisponible."
+-	if mot=="bilan rex":return neurones120.bilan_rex121()
++	if mot in ["bilan rex","bilan escouade rex"]:return neurones120.bilan_rex121()
+ 	if vie<=0. or rendu or conclu:return "Je suis à terre. Mes actions sont arrêtées."
+ 	demander("Rex")
+-	return "J’accompagne Rex et j’observe ses manœuvres quand je le vois. "+neurones120.bilan_rex121()
++	return "J’accompagne Rex et j’observe comment ses soldats exécutent ses ordres. "+neurones120.bilan_rex121()
+ 
+ func observable121(rex)->bool:
+@@ -1309,6 +1351,12 @@
+ 	if n.pilote.entrees.is_empty():percevoir121(Vector2i.ZERO,0.)
+ 	for k in n.MANOEUVRES[ordre]:vue.traces.append(n.pilote.trace(k))
++	vue.section=n.ecole.relever(self,rex,ordre)
++	if not vue.section.is_empty():
++		vue.section.traces=[]
++		for k in [n.ecole.PLANS[ordre],"serrer","espacer","concentrer","autonomes"]:
++			vue.section.traces.append(n.pilote.trace(k))
+ 	if not vu.has("Rex"):return vue
+ 	var avant:Dictionary=vu.Rex
++	n.ecole.comparer(self,n,avant,vue)
+ 	if avant.id!=vue.id or avant.ordre!=ordre or avant.traces.is_empty() or avant.but.distance_to(but)>4.:return vue
+ 	var dt:float=t-avant.temps

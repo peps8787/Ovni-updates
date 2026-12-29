@@ -65,4 +65,5 @@ func run():
 	assert(is_equal_approx(relu.pilote.poids.flancs[0],n.pilote.poids.flancs[0]))
 	print("REX_OK ",c.ordre107("bilan rex",""))
 	d.urgence()
+	for i in 6:await process_frame
 	quit()

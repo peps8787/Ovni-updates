@@ -3,8 +3,10 @@ func _initialize():run.call_deferred()
 
 func run():
 	await process_frame
+	var args:=OS.get_cmdline_user_args()
+	var version:=args[0] if not args.is_empty() else "121"
 	var d=root.get_node("DiagnosticTemple47")
-	assert(d.integre() and d.get_script().source_code.contains("CHRONOS   /   121"))
+	assert(d.integre() and d.get_script().source_code.contains('CHRONOS   /   '+version+'"'))
 	var secours=root.get_node("SecoursAtelier109k")
 	var recherches=root.get_node("SecoursRecherche109g")
 	var controle=root.get_node("SecoursAlina109")
@@ -29,5 +31,5 @@ func run():
 	assert(d.poste114.visible and d.poste114.tank.disabled and not paused)
 	d.urgence()
 	assert(not d.poste114.visible and not d.ouvert60())
-	print("RELANCE_121_OK")
+	print("RELANCE_",version,"_OK")
 	quit()
