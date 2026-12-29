@@ -1,3 +1,5 @@
+> **Prochaine reprise après la 121j** · Lire la [passation 121k](docs/Passation121k.md) pour le bilan du char, la fin de mission au hangar et l’entraide pendant les vagues V188. Le chantier reste à implémenter. La [121j](docs/Alina121j.md) reste la base de cette passation.
+
 > **121i** · Commencer par [la connexion automatique et les essais](docs/Alina121i.md). La passation de développement ci-dessous est historique. La version distribuée est celle de `correctifs/` sur `main` après réussite du workflow de publication.
 
 
