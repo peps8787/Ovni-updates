@@ -1,0 +1,360 @@
+--- a/ovni/Atelier109.gd
++++ b/ovni/Atelier109.gd
+@@ -58,4 +58,5 @@
+ func configurer(g: Callable, libre: Callable, sonde: Callable, stop: Callable, retour: Callable, recherche: Callable, entre_parties: Callable) -> void:
+ 	verifier=g
++	if neurones120:neurones120.experience.relire(memoire.d.combats)
+ 	disponible=libre
+ 	thermique=sonde
+@@ -77,5 +78,5 @@
+ 	colonne.add_child(haut)
+ 	var nom := label(haut,29,"66e4c4")
+-	nom.text="ALINA     /     Laboratoire 121b"
++	nom.text="ALINA     /     Laboratoire 121c"
+ 	nom.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ 	retour109=bouton(haut,"Retour",fermer)
+@@ -229,4 +230,5 @@
+ 	var anciens: Array = memoire.d.combats.duplicate()
+ 	var ok: bool = memoire.ajouter(b)
++	if ok and neurones120:neurones120.experience.relire(memoire.d.combats)
+ 	if journal_s:
+ 		journal_s.vider(true,FICHE.resumer(b) if ok else {})
+@@ -337,4 +339,5 @@
+ 	if page==PROGRAMMATION:stats.text="École d’Alina    /    Cinq postes • Exercices locaux et corrections du combat"
+ 	if page==GENERALE: stats.text="Du plus récent au plus ancien   •   Pour valider ou retirer une ligne, ouvre « Mes corrections »."
++	if memoire.bloque:stats.text="Mémoire indisponible • compteurs inconnus"
+ 	etat.text=memoire.alerte if memoire.alerte!="" else (statut if statut!="" else "Local   •   Guardian actif   •   Aucune intégration automatique")
+ 
+@@ -383,4 +386,5 @@
+ 
+ func progression() -> String:
++	if memoire.bloque:return memoire.alerte+"\n\nOuvre « Exporter mon travail » pour copier les fichiers d’origine."
+ 	var d: Dictionary = memoire.d
+ 	var acceptes := 0
+@@ -425,4 +429,5 @@
+ 		0:
+ 			texte.text=progression()
++			bouton(actions,MENU[14],afficher.bind(14),"09685e")
+ 			bouton(actions,"Mes corrections",afficher.bind(15),"09685e")
+ 			bouton(actions,MENU[GENERALE],afficher.bind(GENERALE))
+@@ -497,7 +502,11 @@
+ 			if not actif: bouton(actions,"Confirmer la restauration",agir.bind("restaurer"))
+ 		14:
+-			texte.text="Importer sur le téléphone crée une copie datée dans Téléchargements. Elle contient la mémoire, les combats, les corrections, les simulations, les incidents disponibles et les données du soldat et du droïde. Garde ce fichier personnel. Aucun envoi automatique."
+-			bouton(actions,"Importer sur le téléphone",importer_tel,"09685e")
+-			bouton(actions,"Exporter localement",agir.bind("export"))
++			if memoire.bloque:
++				texte.text="La mémoire n’a pas pu être lue. La copie de secours conserve les fichiers disponibles sans les modifier. Garde ce JSON privé."
++				bouton(actions,"Exporter une copie de secours",importer_tel,"09685e")
++			else:
++				texte.text="Le JSON contient les combats, le réseau neuronal, les leçons de Rex, les corrections, les simulations, les incidents et les annexes disponibles. Garde ce fichier personnel. Aucun envoi automatique."
++				bouton(actions,"Exporter sur le téléphone",importer_tel,"09685e")
++				bouton(actions,"Exporter localement",agir.bind("export"))
+ 	actualiser()
+ 
+@@ -537,5 +546,6 @@
+ 			var copie := proposition.duplicate(true)
+ 			copie.erase("references")
+-			statut="Export enregistré • "+memoire.EXPORT if memoire.exporter(copie,CAT.bibliotheque(memoire.d)) else "Échec de l’export."
++			var cerveau:Dictionary=neurones120.exporter121c() if neurones120 else {}
++			statut="Export enregistré • "+memoire.EXPORT if memoire.exporter(copie,CAT.bibliotheque(memoire.d),cerveau) else "Échec de l’export."
+ 	afficher(page)
+ 
+@@ -777,7 +787,7 @@
+ func prudence_q(f:Dictionary)->String:
+ 	match int(f.ligne):
+-		419:return "Sortie de fatigue • une faible progression ne suffit pas à prouver un épuisement."
+-		577:return "Rangement du sabre • avec les réglages d’origine, une frappe à 13 laisse 4 points. Le seuil de 5 peut interrompre le geste."
+-		590:return "Départ du geste • au-delà de 2,10 m, la cible doit se rapprocher avant le contact si la limite d’origine est active."
++		437:return "Sortie de fatigue • une faible progression ne suffit pas à prouver un épuisement."
++		595:return "Rangement du sabre • avec les réglages d’origine, une frappe à 13 laisse 4 points. Le seuil de 5 peut interrompre le geste."
++		608:return "Départ du geste • au-delà de 2,10 m, la cible doit se rapprocher avant le contact si la limite d’origine est active."
+ 	return ""
+ 
+@@ -1914,5 +1924,5 @@
+ 	var ensemble:=motif+" "+risque.to_lower()
+ 	if motif.is_empty() or risque.strip_edges().is_empty() or motif==risque.strip_edges().to_lower():return "hypothèse ou risque manquant"
+-	if int(f.ligne) in [419,577] and (" pv" in " "+ensemble or "points de vie" in ensemble or "santé" in ensemble):return "les PV ne justifient pas un seuil d’énergie"
++	if int(f.ligne) in [437,595] and (" pv" in " "+ensemble or "points de vie" in ensemble or "santé" in ensemble):return "les PV ne justifient pas un seuil d’énergie"
+ 	if IA.regex("[0-9]").search(ensemble):return "valeurs ou statistiques non vérifiées dans le commentaire"
+ 	if ("une hausse du seuil" in motif and pct<0) or ("une baisse du seuil" in motif and pct>0):return "sens de variation inversé"
+@@ -2039,5 +2049,31 @@
+ 	return base
+ 
++func joindre_secours121c(contenu:Dictionary) -> String:
++	var fichiers:={}
++	var exclus:=[]
++	for path in [memoire.FICHIER,memoire.FICHIER+".bak",memoire.FICHIER+".tmp",memoire.FICHIER+".bak.tmp","user://neurones_alina.json"]:
++		if not FileAccess.file_exists(path):continue
++		var f:=FileAccess.open(path,FileAccess.READ)
++		if not f or f.get_length()>2097152:
++			exclus.append(path.get_file())
++			continue
++		var taille:=f.get_length()
++		var octets:=f.get_buffer(taille)
++		f.close()
++		if octets.size()!=taille:
++			exclus.append(path.get_file())
++			continue
++		fichiers[path.get_file()]=Marshalls.raw_to_base64(octets)
++	contenu.secours={"motif":memoire.alerte,"fichiers_base64":fichiers,"non_copies":exclus}
++	if not fichiers.is_empty():return "Copie de secours • %d fichiers"%fichiers.size()+(" • omis : "+", ".join(exclus) if exclus else "")
++	return ""
++
++var message_secours121c:=""
+ func donnees_tel()->String:
++	message_secours121c=""
++	if memoire.bloque:
++		var secours:={"format":"Alina-Secours-121c","date":Time.get_datetime_string_from_system(false,true)}
++		message_secours121c=joindre_secours121c(secours)
++		return "" if message_secours121c=="" else JSON.stringify(secours)
+ 	var p:=proposition.duplicate(true)
+ 	p.erase("references")
+@@ -2047,6 +2083,10 @@
+ 		"memoire":memoire.d,"proposition_non_executee":p,"composants":CAT.bibliotheque(memoire.d),
+ 		"incidents":r.extraire(),"moteur":Engine.get_version_info().string,"annexes":{}}
+-	if neurones120:contenu["neurones120"]=neurones120.bilan()
+-	for nom in ["alina-retours115.json","soldat113-actif.json","soldat113-essai.json","alina-b2-109t.json"]:
++	if neurones120:
++		contenu["cerveau121c"]=neurones120.exporter121c()
++		contenu["neurones120"]=neurones120.bilan()
++	if memoire.recuperation or (neurones120 and neurones120.lecture_seule):
++		message_secours121c=joindre_secours121c(contenu)
++	for nom in ["alina107.json","alina-retours115.json","soldat113-actif.json","soldat113-essai.json","alina-b2-109t.json"]:
+ 		var src:String="user://"+nom
+ 		if FileAccess.file_exists(src):
+@@ -2062,5 +2102,5 @@
+ func enregistrer_tel(dossier:String,brut:String)->String:
+ 	if not dossier.is_absolute_path() or not DirAccess.dir_exists_absolute(dossier):return ""
+-	var nom:="Alina_"+Time.get_datetime_string_from_system(false).replace(":","-")
++	var nom:=("Alina_Secours_" if memoire.bloque else "Alina_")+Time.get_datetime_string_from_system(false).replace(":","-")
+ 	var cible:=dossier.path_join(nom+".json")
+ 	var n:=1
+@@ -2082,17 +2122,23 @@
+ func importer_tel():
+ 	if page!=14 or ferme or not visible or not verifier.call():return
+-	if memoire.bloque:
+-		texte.text="Mémoire indisponible. Aucune copie créée."
+-		return
++	exporter_vers121c(dossier_tel())
++
++func exporter_vers121c(rep:String):
+ 	var brut:=donnees_tel()
+-	var chemin:=enregistrer_tel(dossier_tel(),brut)
++	if brut.is_empty():
++		texte.text="Aucun fichier lisible à copier. Les originaux restent en place."
++		return
++	var chemin:=enregistrer_tel(rep,brut)
+ 	if chemin!="":
+ 		statut="Copie vérifiée • "+chemin.get_file()
+-		texte.text="Enregistré dans Téléchargements\n\n"+chemin+"\n\n%d combats • %d simulations. Dans ChatGPT, touche + puis Fichiers et sélectionne ce JSON."%[memoire.d.nombre,memoire.d.essais]
++		texte.text="Copie vérifiée\n"+chemin+"\n\n"
++		if not memoire.bloque:
++			texte.text+="%d combats • %d simulations\n"%[memoire.d.nombre,memoire.d.essais]
++		texte.text+=message_secours121c
+ 	else:
+-		statut="Téléchargements inaccessible"
++		statut="Dossier inaccessible"
+ 		if not actions.has_node("AutreDossier"):
+ 			bouton(actions,"Choisir un dossier",choix_tel).name="AutreDossier"
+-		texte.text="Aucune copie dans Téléchargements. Vérifie l’espace libre et l’autorisation d’accès aux fichiers de Godot. La mémoire reste intacte."
++		texte.text="Aucune copie. Vérifie l’espace libre et l’autorisation d’accès aux fichiers de Godot. La mémoire reste intacte."
+ 	actualiser()
+ 
+@@ -2105,9 +2151,6 @@
+ 	fen.current_dir=dossier_tel()
+ 	fen.dir_selected.connect(func(rep:String):
+-		if page!=14 or ferme or not visible or not verifier.call() or memoire.bloque:return
+-		var chemin:=enregistrer_tel(rep,donnees_tel())
+-		statut="Copie vérifiée" if chemin!="" else "Écriture impossible"
+-		texte.text=chemin if chemin!="" else "Choisis un dossier accessible en écriture."
+-		actualiser())
++		if page!=14 or ferme or not visible or not verifier.call():return
++		exporter_vers121c(rep))
+ 	fen.visibility_changed.connect(func():
+ 		if not fen.visible:fen.queue_free())
+--- a/ovni/Memoire109.gd
++++ b/ovni/Memoire109.gd
+@@ -6,4 +6,5 @@
+ const EXPORT := "user://relais_alina109.json"
+ const MAX_OCTETS := 524288
++const MAX_RELAIS := 3145728
+ const VERSION := 4
+ const SUIVI := preload("res://ovni/Suivi109b.gd")
+@@ -180,4 +181,37 @@
+ 	return true
+ 
++# Positions calculées à la construction sur les scripts officiels 121 et
++# 121b. La table exclut les lignes modifiées et les changements de fonction.
++const SOURCE_121B := "__SOURCE_121B__"
++const LIGNES_121 := __LIGNES_121__
++
++func recaler_121(x:Dictionary) -> void:
++	if REV.EMPREINTE!=SOURCE_121B or not liste(x.get("journal"),SUIVI.MAX_FICHES):return
++	if x.journal.is_empty() and not x.get("pistes"):return
++	var src:=IA.lignes()
++	if src.is_empty():return
++	for f in x.journal:
++		if not f is Dictionary or not f.has_all(["ligne","id","cle","original","propose"]):continue
++		if not nombre(f.ligne) or not f.original is String or not f.propose is String:continue
++		var ancien:=int(f.ligne)
++		if not LIGNES_121.has(ancien):continue
++		var cible:int=LIGNES_121[ancien]
++		if f.has("raison"):
++			if IA.conforme(f,src) or not src.has(cible) or not REV.PISTES.has(f.cle):continue
++			if src[cible][0]!=REV.PISTES[f.cle][0] or not IA.conforme(f,{ancien:src[cible]}):continue
++			f.ligne=cible
++			f.id=IA.identifiant(f)
++		else:
++			recaler_modele_121(f,f.id)
++	if x.get("pistes") is Dictionary:
++		for id in x.pistes:
++			if x.pistes[id] is Dictionary:recaler_modele_121(x.pistes[id],id)
++
++func recaler_modele_121(f:Dictionary,id) -> void:
++	if not nombre(f.get("ligne")) or not LIGNES_121.has(int(f.ligne)):return
++	var modele:=REV.modele(str(f.get("cle","")))
++	if modele.is_empty() or modele.id!=id or modele.ligne!=LIGNES_121[int(f.ligne)]:return
++	if f.get("original")==modele.original and f.get("propose")==modele.propose:f.ligne=modele.ligne
++
+ func lire(chemin: String) -> Dictionary:
+ 	if not FileAccess.file_exists(chemin): return {}
+@@ -202,9 +236,11 @@
+ 		if chemin==FICHIER: incompatible=true
+ 		return {}
++	if json.data is Dictionary:recaler_121(json.data)
+ 	if not valide(json.data): return {}
+ 	return json.data
+ 
+ func ecrire(chemin: String, texte: String) -> bool:
+-	if bloque or texte.to_utf8_buffer().size()>MAX_OCTETS: return false
++	var relais:=chemin==EXPORT or (chemin.begins_with(EXPORT+".") and chemin.ends_with(".bak"))
++	if bloque or texte.to_utf8_buffer().size()>(MAX_RELAIS if relais else MAX_OCTETS): return false
+ 	var tmp := chemin+".tmp"
+ 	var f := FileAccess.open(tmp,FileAccess.WRITE)
+@@ -226,6 +262,8 @@
+ 			ok = false
+ 		else:
+-			var brut := JSON.stringify(ancien)
+-			ok = ecrire(FICHIER+".bak",brut.sha256_text()+"\n"+brut)
++			# La copie de secours doit conserver les positions et identifiants
++			# d'origine jusqu'à la prochaine sauvegarde réussie.
++			var brut := FileAccess.get_file_as_string(FICHIER)
++			ok = brut.length()>=65 and brut.substr(65).sha256_text()==brut.left(64) and ecrire(FICHIER+".bak",brut)
+ 	if ok: ok = ecrire(FICHIER,texte.sha256_text()+"\n"+texte)
+ 	if ok:
+@@ -322,12 +360,15 @@
+ 	return ""
+ 
+-func exporter(proposition: Dictionary, composants: Array) -> bool:
++func exporter(proposition: Dictionary, composants: Array, cerveau: Dictionary = {}) -> bool:
++	if bloque:return false
+ 	var relais := {"memoire":d,"proposition_non_executee":proposition,"composants":composants,
+ 		"moteur":Engine.get_version_info().string,"suite":"Comparer les combats avant et après dans memoire.journal. Les avis pour examen restent séparés."}
++	if cerveau:relais.cerveau121c=cerveau
+ 	if FileAccess.file_exists(EXPORT):
+ 		var chemin:=EXPORT+"."+FileAccess.get_sha256(EXPORT)+".bak"
+ 		if not FileAccess.file_exists(chemin) and not ecrire(chemin,FileAccess.get_file_as_string(EXPORT)):return false
+ 		if FileAccess.get_sha256(chemin)!=FileAccess.get_sha256(EXPORT):return false
+-	return ecrire(EXPORT,JSON.stringify(relais))
++	var texte:=JSON.stringify(relais,"",true,true)
++	return ecrire(EXPORT,texte) and FileAccess.get_sha256(EXPORT)==texte.sha256_text()
+ 
+ func brouillon(f:Dictionary)->String:
+--- a/ovni/NeuronesAlina.gd
++++ b/ovni/NeuronesAlina.gd
+@@ -6,4 +6,5 @@
+ const Pilotage = preload("res://ovni/Pilotage121.gd")
+ var pilote=Pilotage.new()
++var experience=preload("res://ovni/Experience121c.gd").new()
+ const Ecole = preload("res://ovni/EcoleRex121b.gd")
+ var ecole=Ecole.new()
+@@ -137,9 +138,9 @@
+ 
+ func bilan() -> String:
+-	var mode:="Pilotage 121b • réseau de base 13 → 8 → 1"
++	var mode:="Pilotage 121c • réseau 13 → 8 → 1 et expérience locale"
+ 	var s:="Réseau neuronal actif   •   "+mode+"\n"+origine+"   •   %d consultations   •   %d choix modifiés\n"%[consultations,changements]
+-	s+="%d résultats appris   •   %d / %d épreuves récentes   •   gain moyen %.4f"%[observations,cerveau.ecarts.size(),EPREUVES,gain/maxi(1,cerveau.ecarts.size())]
++	s+="%d résultats appris en direct   •   %d / %d épreuves récentes   •   gain moyen %.4f"%[observations,cerveau.ecarts.size(),EPREUVES,gain/maxi(1,cerveau.ecarts.size())]
+ 	if dernier!="":s+="\n"+dernier
+-	s+="\n"+bilan_rex121()+"\n"+pilote.bilan()
++	s+="\n"+experience.bilan()+"\n"+bilan_rex121()+"\n"+pilote.bilan()
+ 	if alerte!="":s+="\n"+alerte
+ 	return s
+@@ -174,5 +175,15 @@
+ 	return 1.0 / (1.0 + exp(-z))
+ 
++func exporter121c() -> Dictionary:
++	vider()
++	var etat:=cerveau.duplicate(true)
++	etat.merge({"version120":1,"consultations":consultations,"changements":changements,
++		"observations":observations,"generation":generation},true)
++	return {"reseau":etat,"experience":experience.exporter(),"origine":origine,"lecture_seule":lecture_seule}
++
+ func risque(situation: Dictionary, action: String) -> float:
++	return experience.ajuster(situation,action,risque_direct(situation,action))
++
++func risque_direct(situation: Dictionary, action: String) -> float:
+ 	return _sortie(_caches(_entree(situation, action)))
+ 
+@@ -185,5 +196,5 @@
+ 	if prevue not in COMPARABLES or not fiable():return prevue
+ 	var autre:="garde" if prevue=="assaut" else "assaut"
+-	return autre if risque(situation,autre)+MARGE<risque(situation,prevue) else prevue
++	return autre if risque_direct(situation,autre)+MARGE<risque_direct(situation,prevue) else prevue
+ 
+ func decider(domaine:String,options:Dictionary)->String:
+--- a/ovni/Recherche109c.gd
++++ b/ovni/Recherche109c.gd
+@@ -38,5 +38,5 @@
+ 	var simple:=b
+ 	var apres:=nombre.search_all(b)
+-	# Modifier un seuil initial déjà suivi de « and » (ex. L423) ne crée
++	# Modifier un seuil initial déjà suivi de « and » (ex. L441) ne crée
+ 	# pas une nouvelle condition. Ne retirer que la garde additionnelle.
+ 	if apres.size()==avant.size()+1:
+@@ -140,5 +140,5 @@
+ 	var choix:=cibles(source,incidents)
+ 	# Plusieurs incidents partagent choisir(). Un déplacement ne justifie
+-	# ni une nouvelle limite de PV (L423), ni une sortie de fatigue (L419).
++	# ni une nouvelle limite de PV (L441), ni une sortie de fatigue (L437).
+ 	var autorises:=selection_q(d).values()
+ 	for nom in choix:
+@@ -232,20 +232,20 @@
+ # jamais de code fourni par le modèle. La table est croisée avec la source.
+ const SEUILS_Q := {
+-	"approche":["trajet",473,1.53,"distance d’arrêt au sabre"],
+-	"suivi":["trajet",498,4.0,"rayon de suivi libre"],
+-	"patrouille":["trajet",491,5.0,"durée du détour en patrouille"],
+-	"angle":["frappe",590,0.72,"alignement minimal du sabre"],
+-	"portée":["frappe",590,1.93,"distance de déclenchement"],
+-	"contact":["frappe",606,0.52,"distance de contact de la lame"],
+-	"visée":["pistolet",700,0.65,"alignement minimal avant tir"],
+-	"réserve":["pistolet",709,10.0,"énergie minimale du tir"],
+-	"repli":["attaque",423,22.0,"seuil de repli en PV"],
+-	"assaut":["attaque",430,2.0,"distance d’assaut en économie"],
+-	"obstacle":["blocage",545,0.48,"temps avant de changer de côté"],
+-	"paroi":["blocage",553,0.8,"angle de contournement"],
+-	"formation":["ordre",163,1.5,"attente avant de former le groupe"],
+-	"renforts":["ordre",190,576.0,"rayon de recrutement au carré"],
+-	"parade":["defense",752,0.37,"distance de parade en garde"],
+-	"garde":["defense",749,8.0,"réserve pour parer en garde"]
++	"approche":["trajet",491,1.53,"distance d’arrêt au sabre"],
++	"suivi":["trajet",516,4.0,"rayon de suivi libre"],
++	"patrouille":["trajet",509,5.0,"durée du détour en patrouille"],
++	"angle":["frappe",608,0.72,"alignement minimal du sabre"],
++	"portée":["frappe",608,1.93,"distance de déclenchement"],
++	"contact":["frappe",624,0.52,"distance de contact de la lame"],
++	"visée":["pistolet",718,0.65,"alignement minimal avant tir"],
++	"réserve":["pistolet",727,10.0,"énergie minimale du tir"],
++	"repli":["attaque",441,22.0,"seuil de repli en PV"],
++	"assaut":["attaque",448,2.0,"distance d’assaut en économie"],
++	"obstacle":["blocage",563,0.48,"temps avant de changer de côté"],
++	"paroi":["blocage",571,0.8,"angle de contournement"],
++	"formation":["ordre",171,1.5,"attente avant de former le groupe"],
++	"renforts":["ordre",198,576.0,"rayon de recrutement au carré"],
++	"parade":["defense",770,0.37,"distance de parade en garde"],
++	"garde":["defense",767,8.0,"réserve pour parer en garde"]
+ }
+ const OBJECTIFS_Q := {

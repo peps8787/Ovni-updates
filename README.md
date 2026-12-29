@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[Alina 121c · Retrouver ses combats et exporter son travail](docs/Alina121c.md)** · Lance **Mise facile**, puis ferme et rouvre le projet sans enregistrer les anciens scripts. Ouvre **Laboratoire → Mes progrès → Exporter mon travail → Exporter sur le téléphone**. Le réseau utilise aussi les expériences des combats précédents.
+
 **[Alina 121b · Apprendre à commander avec Rex](docs/Alina121b.md)** · Lance **Mise facile**, puis rouvre le projet sans enregistrer les anciens scripts. En combat avec **Menu IA ON**, écris **Observe l’escouade de Rex**. **Bilan Rex** indique les tactiques qu’Alina a reprises avec ses soldats.
 
 **[Alina 121 · Pilotage neuronal et apprentissage auprès de Rex](docs/Alina121.md)** · Depuis la 120, lance **Mise facile**, ferme et rouvre le projet sans enregistrer les anciens scripts. Vérifie **Menu IA ON**. En combat, dis **Observer Rex pour apprendre**, puis **Bilan Rex**.
