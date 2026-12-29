@@ -73,6 +73,7 @@ func garde121i()->String:
 	return ""
 
 func suivre121i(c):
+	if not parcours.acteur or parcours.acteur.get_ref()!=c:return
 	if not c.neurones120 or c.jeu.manual.frozen or c.suspendue or c.jeu.duo.actif:
 		pause121i()
 		return
