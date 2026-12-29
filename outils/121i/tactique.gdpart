@@ -151,6 +151,10 @@ func reponse121i(resultat,http,headers,body,req,numero:int):
 		return
 	var e:=tentative121i
 	var a:Dictionary=parcours.courant
+	var acteur=parcours.acteur.get_ref() if parcours.acteur else null
+	if not acteur or parcours.identite(acteur)!=e.cible or acteur.autonomie!=e.ordre or acteur.jeu.manual.stage!=e.objectif:
+		echec121i("avis périmé")
+		return
 	if not a or a.s.zone!=e.zone or a.action!=e.action or a.ordre!=e.ordre or a.cible!=e.cible or a.objectif!=e.objectif or a.danger!=e.danger or absf(a.s.pv-e.pv)>10 or parcours.bataille.ms-e.ms>5000:
 		echec121i("avis périmé")
 		return

@@ -1,3 +1,5 @@
+> Note de développement antérieure au correctif de connexion. Voir [la fiche 121i](Alina121i.md) pour l'utilisation et les essais de la version finale.
+
 # Alina 121i · Reprise après aa3dd6c
 
 Repartir de la tête de codex/alina-121i. La branche main reste en 121h. Le [ZIP de test](../essais/121i/121i-Alina.zip) est hors diffusion. Lire [les objectifs](Passation121i.md) et [les limites du laboratoire](Reprise121i.md).

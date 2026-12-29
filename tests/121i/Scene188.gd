@@ -42,6 +42,24 @@ func run():
 		print("PARCOURS ",a.parcours.profil.episodes.size()," choix, ",a.parcours.profil.episodes.filter(func(e):return e.apprentissage).size()," suivis, ",a.neurones120.direct121e())
 		var donnees=JSON.parse_string(a.donnees_tel())
 		assert(donnees.cerveau121c.observation121i.compte.echantillons==o.compte.echantillons)
+		# Deux conséquences dans la même image sur la copie jetable.
+		# Vérifier le point de mesure sans compter ces cas dans les chiffres ci-dessus.
+		var cerveau=a.neurones120
+		cerveau.vider()
+		var lot=[]
+		for i in 2:
+			var exemple=suivis.front().duplicate(true)
+			exemple.id="test"+str(i)
+			exemple.apprentissage=false
+			exemple.resultat="inconnu"
+			lot.append(exemple)
+			a.parcours.liens.append(exemple)
+			cerveau.programmer(exemple.s,exemple.action,i==1)
+		assert(cerveau.en_attente.size()==2)
+		cerveau.vider()
+		assert(lot[0].apprentissage and lot[1].apprentissage)
+		assert(lot[0].poids_apres==lot[1].poids_avant and lot[1].poids_apres==cerveau.empreinte121e())
+		print("FILE_DIFFEREE_OK")
 		jeu.manual.finished=true
 		d.corps70.conclure107()
 		assert(o.session=="" and not o.actif_en_jeu and o.generation>0)

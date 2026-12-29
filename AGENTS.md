@@ -1,10 +1,11 @@
-> **121i** · Commencer par [la dernière passation](docs/Suite121i.md).
+> **121i** · Commencer par [la connexion automatique et les essais](docs/Alina121i.md). La passation de développement ci-dessous est historique. La version distribuée est celle de `correctifs/` sur `main` après réussite du workflow de publication.
+
 
 # Consignes pour les prochaines IA — ALINA et CHRONOS
 
 Objectif du joueur : choisir son serveur une fois, puis laisser ALINA analyser les combats, tester ses corrections, conserver les améliorations vérifiées et revenir en arrière en cas de régression. Préserver la déconnexion volontaire, STOP, Guardian et les sauvegardes. Éviter les validations répétitives. Distinguer reconnexion, analyse, brouillon et application effective. Ne pas annoncer une capacité sans test.
 
-## Branche de travail 121i
+## Historique de la branche de travail 121i
 
 Lire [la reprise et les résultats](docs/Reprise121i.md) avant de poursuivre le [JTOP initial](docs/Passation121i.md). La branche `codex/alina-121i` contient déjà un premier observateur, les deux exports et les essais sur copies. La 121h reste la base publiée. Le constructeur place les essais hors de `correctifs/` pour éviter une diffusion involontaire sur `main`.
 

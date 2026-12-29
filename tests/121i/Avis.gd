@@ -31,6 +31,17 @@ func run():
 		if p.bataille.reactions and not a.requete121i:break
 	print("Tactique · ",p.etat," · ",p.bataille.motifs)
 	assert(p.etat=="prêt" and p.bataille.reactions.back().avis=="garde")
+	# La décision mémorisée est encore la même, la cible réelle a déjà changé.
+	var c=d.corps70
+	var avant=c.menace
+	c.menace=d
+	a.tentative121i=p.bataille.reactions.back().duplicate()
+	a.requete121i=a.requete_i(a)
+	var recu={"choices":[{"message":{"content":JSON.stringify({"avis":"repli","raison":"danger"})}}]}
+	a.reponse121i(OK,200,[],JSON.stringify(recu).to_utf8_buffer(),a.requete121i,2)
+	c.menace=avant
+	assert(p.etat=="avis périmé" and p.avis=="" and not a.requete121i)
+	print("CIBLE_REMPLACEE_OK")
 	d.reflechir121i()
 	assert(not p.actif and not a.notification121i.visible)
 	a.thermique=func():return 3

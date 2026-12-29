@@ -217,10 +217,10 @@ func decision(n,options:Dictionary,choix:String):
 		profil.retires+=1
 	if actif and not cible:cible=e
 
-func avant(n,s:Dictionary,action:String,echec:bool)->Dictionary:
+func reserver(s:Dictionary,action:String,echec:bool)->Dictionary:
 	for i in range(liens.size()-1,-1,-1):
 		var e:Dictionary=liens[i]
-		if not is_same(e.s,s) or e.action!=action or e.apprentissage:continue
+		if not is_same(e.s,s) or e.action!=action or e.resultat!="inconnu":continue
 		var c=acteur.get_ref()
 		if not c:return {}
 		e.delai_ms=roundi(c.observation109.temps*1000)-e.ms
@@ -228,10 +228,14 @@ func avant(n,s:Dictionary,action:String,echec:bool)->Dictionary:
 		e.resultat="échec" if echec else "succès"
 		e.qualification="étayé"
 		e.motif="Résultat local contrôlé par issue120"
-		e.poids_avant=n.empreinte121e()
-		e.avant=rejouer(n,e)
 		return e
 	return {}
+
+# Relever les poids au dépilage. Les entrées précédentes ont pu les modifier.
+func avant(n,e:Dictionary):
+	if not e:return
+	e.poids_avant=n.empreinte121e()
+	e.avant=rejouer(n,e)
 
 func rejouer(n,e:Dictionary)->Dictionary:
 	# La copie du pilote ne modifie ni les compteurs ni l’action exécutée.

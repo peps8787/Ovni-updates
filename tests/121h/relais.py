@@ -24,7 +24,9 @@ class Local(BaseHTTPRequestHandler):
         self.wfile.write(body)
     def do_GET(self):
         if self.path=="/health":
-            self.reply({"status":"ok"},self.server.health)
+            self.server.checks+=1
+            status=self.server.health
+            self.reply({"status":"ok"},status.pop(0) if isinstance(status,list) else status)
         else:
             self.reply({"default_generation_settings":{"n_ctx":8192}})
     def do_POST(self):
@@ -57,15 +59,16 @@ class Local(BaseHTTPRequestHandler):
 def http(port,health=200):
     with ThreadingHTTPServer(('127.0.0.1',port),Local) as srv:
         srv.health=health
+        srv.checks=0
         threading.Thread(target=srv.serve_forever,daemon=True).start()
-        try:yield
+        try:yield srv
         finally:srv.shutdown()
 
 def environnement(home):
     return {**os.environ,'HOME':str(home),'XDG_DATA_HOME':str(home/'data'),'ALINA_TEST':key}
 
-def essai(mode,home):
-    p=subprocess.Popen([version,'--headless','-s','Reconnexion.gd','--',mode],cwd=game,env=environnement(home),
+def essai(mode,home,script="Reconnexion.gd"):
+    p=subprocess.Popen([version,'--headless','-s',script,'--',mode],cwd=game,env=environnement(home),
         stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
     timer=threading.Timer(60,p.terminate)
     timer.start()
@@ -100,6 +103,27 @@ def relais(nom,home):
 
 with tempfile.TemporaryDirectory() as dossier:
     tmp=Path(dossier)
+    if "auto" in sys.argv:
+        shutil.copy(here.parent / "121i/Auto.gd",game)
+        with http(18770,[503,200,200,200]) as model,relais("alina121h.sh",tmp/"h"):
+            essai("121h",tmp/"mobile","Auto.gd")
+            assert model.checks==4 and not calls
+        with http(18770) as model,relais("alina121g.sh",tmp/"g"):
+            p=subprocess.run(["bash",docs/"alina121h.sh"],env=environnement(tmp/"g"),text=True,capture_output=True,timeout=8)
+            assert not p.returncode and "déjà actif" in p.stdout and key not in p.stdout
+            essai("121g",tmp/"analyse","Auto.gd")
+            assert calls==["analyse"] and model.checks==1
+            original=key
+            key=("1" if original[0]!="1" else "2")+original[1:]
+            essai("refus",tmp/"refus","Auto.gd")
+            assert model.checks==1
+            key=original
+        for mode in ("annulation","guardian"):
+            with http(18770,503) as model,relais("alina121h.sh",tmp/mode):
+                essai(mode,tmp/mode,"Auto.gd")
+                assert model.checks==1
+        print("AUTO_121I_OK")
+        sys.exit(0)
     for mode,script in [('ancien','alina109q.sh'),('complet','alina121h.sh')]:
         calls.clear()
         home=tmp/mode

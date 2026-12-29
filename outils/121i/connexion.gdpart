@@ -1,0 +1,213 @@
+# La vérification est indépendante des séries, du B2 et de la réflexion en bataille.
+# Un seul minuteur par laboratoire. Il disparaît avec celui-ci (STOP / Guardian).
+const DELAIS121I:=[2,4,8,16,30]
+var rappel121i:Timer
+var essais121i:=0
+var etat_lien121i:="à associer"
+var source121i:=""
+var auto121i:=false
+var fond121i:=false
+var direct_confirme121i:=false
+
+func configurer121h():
+	if not rappel121i:
+		rappel121i=Timer.new()
+		rappel121i.process_mode=Node.PROCESS_MODE_ALWAYS
+		rappel121i.one_shot=true
+		add_child(rappel121i)
+		rappel121i.timeout.connect(restaurer121h)
+	# Migration des associations 121g et 121h sans « Réactiver tout ».
+	auto121i=cle_i!="" and (not FileAccess.file_exists(PREF121H) or lire_i(PREF121H,16)=="termux")
+	if not auto121i:
+		if cle_i!="":
+			duo117.attendre121h=true
+			lien121i("auto OFF")
+		return
+	duo117.attendre121h=true
+	essais121i=0
+	lien121i("connexion…")
+	restaurer121h.call_deferred()
+
+func lien121i(libelle:String):
+	etat_lien121i=libelle
+	var d=get_parent()
+	if is_instance_valid(d) and d.has_method("actualiser121i"):d.actualiser121i()
+
+func interrompre_lien121i():
+	if rappel121i:rappel121i.stop()
+	if is_instance_valid(association_i):
+		association_i.cancel_request()
+		association_i.queue_free()
+		association_i=null
+	suite121h=false
+	reprise121h=false
+
+func sommeil121i(oui:bool):
+	if ferme or fond121i==oui:return
+	fond121i=oui
+	if oui:
+		interrompre_lien121i()
+		if auto121i:
+			termux121h=false
+			duo117.attendre121h=true
+			lien121i("pause")
+	elif auto121i:
+		essais121i=0
+		restaurer121h.call_deferred()
+
+func differer121i(libelle:String,message:String,transitoire:bool):
+	termux121h=false
+	if auto121i:duo117.attendre121h=true
+	if transitoire and auto121i and not fond121i and essais121i<DELAIS121I.size():
+		var delai:int=DELAIS121I[essais121i]
+		essais121i+=1
+		rappel121i.start(delai)
+		message+="\nNouvel essai automatique dans %d s."%delai
+		libelle+=" · reprise dans %d s"%delai
+	lien121i(libelle)
+	signaler121h(message)
+
+func restaurer121h():
+	if ferme or fond121i or not auto121i or cle_i=="" or association_i:return
+	var d=get_parent()
+	if not d.ouvert60() or not verifier.call():return
+	if visible and page==16 and is_instance_valid(saisie_i) and saisie_i.text!="":
+		lien121i("saisie en cours")
+		return
+	if d.prive79 or (d.choix71 and d.profil70==0) or d.chat75!=null or d.charge75:
+		lien121i("choix local conservé")
+		return
+	if surchauffe() or duo117.en_veille or actif or demande_c or is_instance_valid(duo117.requete) or is_instance_valid(d.demande70) or is_instance_valid(requete121i) or duo117.b2_occupe121h():
+		differer121i("en attente","Attente de refroidissement ou de la fin de la demande.",true)
+		return
+	reprise121h=true
+	lancer121g(cle_i,true)
+
+func oublier121h():
+	interrompre_lien121i()
+	auto121i=false
+	mode121i(false)
+	if is_instance_valid(get_parent().studio77):get_parent().studio77.online.set_pressed_no_signal(false)
+	termux121h=false
+	duo117.attendre121h=false
+	direct_confirme121i=false
+	duo117.direct121h=false
+	duo117.reste121h=0
+	if FileAccess.file_exists(PREF121H):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(PREF121H))
+	lien121i("à associer")
+
+func local121i():
+	interrompre_lien121i()
+	auto121i=false
+	mode121i(false)
+	termux121h=false
+	duo117.attendre121h=true
+	if is_instance_valid(get_parent().studio77):get_parent().studio77.online.set_pressed_no_signal(false)
+	lien121i("auto OFF")
+	signaler121h("Reconnexion désactivée. Code conservé." if memoire.ecrire(PREF121H,"local") else "Auto OFF pour cette session seulement. Stockage indisponible.")
+
+func bascule_lien121i():
+	if ferme or page!=16 or cle_i=="" or not verifier.call():return
+	if auto121i:
+		local121i()
+	elif memoire.ecrire(PREF121H,"termux"):
+		configurer121h()
+	else:
+		signaler121h("Connexion automatique non enregistrée. Vérifie le stockage.")
+
+func signaler121h(message:String):
+	reprise121h=false
+	statut=message.get_slice("\n",0)
+	etat_relais121g=message
+	if visible and page==16:afficher(16)
+	elif visible:actualiser()
+
+func associer_i():
+	if ferme or page!=16 or demande_c or association_i or not verifier.call():return
+	var saisie:=saisie_i.text.strip_edges()
+	lancer121g(cle_i if saisie=="" else saisie,false)
+
+func lancer121g(code_local:String,tout:bool):
+	if not code_valide_i(code_local):
+		signaler121h("Saisis les 12 chiffres privés affichés dans Termux.")
+		return
+	if (not reprise121h and not hors_combat.call()) or actif or is_instance_valid(duo117.requete):
+		signaler121h("Attends la fin du combat ou de la demande.")
+		return
+	if not reprise121h:
+		rappel121i.stop()
+		essais121i=0
+	if is_instance_valid(saisie_i):saisie_i.clear()
+	var s:=JSON.stringify({"action":"test","nonce":Crypto.new().generate_random_bytes(16).hex_encode()})
+	association_i=requete_i(self)
+	association_i.request_completed.connect(associe_i.bind(s,code_local,association_i,tout),CONNECT_ONE_SHOT)
+	lien121i("vérification 18771…")
+	etat_relais121g="Vérification du relais 18771…"
+	if visible and page==16:afficher(16)
+	if envoyer_i(association_i,s,code_local)!=OK:associe_i(-1,0,[],PackedByteArray(),s,code_local,association_i,tout)
+
+func retour121h(req)->bool:
+	if not is_instance_valid(req) or req!=association_i:return false
+	association_i=null
+	req.queue_free()
+	if ferme or fond121i or not verifier.call():return false
+	if get_parent().prive79 or (not reprise121h and (not hors_combat.call() or not visible or page!=16)):
+		differer121i("interrompu","Vérification interrompue.",false)
+		return false
+	return true
+
+func associe_i(resultat,http,headers,body,s,cle,req,tout:=false):
+	if not retour121h(req):return
+	var rep:Dictionary=verifier_i(headers,body,s,cle) if resultat==OK and http==200 else {}
+	if rep.get("etat")!="pret":
+		var temporaire:bool=resultat!=OK or http in [0,502,503,504]
+		differer121i("18771 indisponible" if temporaire else "relais non vérifié",erreur_relais121g(resultat,http),temporaire and cle==cle_i)
+		return
+	if cle_i!=cle:
+		if not memoire.ecrire(CLE_I,cle) or lire_i(CLE_I,12)!=cle:
+			differer121i("stockage indisponible","Code non enregistré. Vérifie le stockage.",false)
+			return
+		oublier121h()
+		cle_i=cle
+		auto121i=true
+	var ancien:bool=rep.get("duo")!=117
+	source121i=str(rep.get("version","")) if rep.get("version") in ["121g","121h"] else ("ancien" if ancien else "compatible")
+	duo117.ancien_relais=ancien
+	if not tout and auto121i:
+		# Associer et Vérifier établissent la liaison sans modifier les files en pause.
+		tout=true
+		reprise121h=true
+	if tout and not termux121h:duo117.attendre121h=true
+	association_i=requete_i(self)
+	association_i.body_size_limit=8192
+	association_i.request_completed.connect(modele121h.bind(association_i,tout,ancien),CONNECT_ONE_SHOT)
+	lien121i("relais "+source121i+" vérifié · contrôle 18770…")
+	etat_relais121g="Relais vérifié. Contrôle du modèle Termux 18770…"
+	if visible and page==16:afficher(16)
+	if association_i.request("http://127.0.0.1:18770/health")!=OK:
+		modele121h(-1,0,[],PackedByteArray(),association_i,tout,ancien)
+
+func modele121h(resultat,http,_headers,body,req,tout:bool,ancien:bool):
+	if not retour121h(req):return
+	var j:=JSON.new()
+	if resultat!=OK or http!=200 or j.parse(body.get_string_from_utf8())!=OK or not j.data is Dictionary or j.data.get("status")!="ok":
+		var msg:="Modèle 18770 en chargement." if http==503 else "Modèle 18770 indisponible. Vérifie la session de Chronos ou lance bash ~/chronos70.sh dans une autre session."
+		differer121i("18770 en chargement" if http==503 else "18770 indisponible","Relais vérifié. "+msg,resultat!=OK or http in [0,502,503,504])
+		return
+	var menu=get_parent()
+	var duo=duo117
+	var info:="Relais vérifié • modèle Termux prêt."
+	if not tout:
+		lien121i("vérifié · auto OFF")
+		signaler121h(info+" Auto OFF. Touche Connexion auto pour reprendre.")
+		return
+	if menu.choix71 and menu.profil70==0:
+		differer121i("Sans modèle",info+" Le mode Sans modèle est volontaire. Choisis Dialogue IA puis réessaie.",false)
+		return
+	if surchauffe() or actif or duo.en_veille or is_instance_valid(duo.requete) or menu.charge75 or is_instance_valid(menu.demande70) or (reprise121h and menu.chat75!=null):
+		differer121i("en attente",info+" En attente de refroidissement ou de la fin de la demande en cours.",true)
+		return
+	essais121i=0
+	auto121i=true
+	lien121i("connecté · "+source121i+" + modèle prêt")

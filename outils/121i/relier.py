@@ -16,9 +16,9 @@ def neurones(base,packs,swap):
     s=swap(s,"lectures121e+=1","lectures121e+=1\n\tif parcours121i:parcours121i.contexte=[s,distance,danger,degats]")
     s=swap(s,'var choix:String=pilote.choisir(domaine,options)','''var choix:String=pilote.choisir(domaine,options)
 	if parcours121i and domaine=="Action" and choix!="":parcours121i.decision(self,options,choix)''')
-    s=swap(s,'en_attente.append([situation,action,echec])','''var suivi:Dictionary=parcours121i.avant(self,situation,action,echec) if parcours121i else {}
+    s=swap(s,'en_attente.append([situation,action,echec])','''var suivi:Dictionary=parcours121i.reserver(situation,action,echec) if parcours121i else {}
 	en_attente.append([situation,action,echec,suivi])''')
-    s=swap(s,'apprendre(s[0],s[1],s[2])','apprendre(s[0],s[1],s[2])\n\t\tif parcours121i:parcours121i.apres(self,s[3])')
+    s=swap(s,'apprendre(s[0],s[1],s[2])','if parcours121i:parcours121i.avant(self,s[3])\n\t\tapprendre(s[0],s[1],s[2])\n\t\tif parcours121i:parcours121i.apres(self,s[3])')
     # Ne pas multiplier un succès par huit dans un historique presque unicolore.
     s=swap(s,'for j in mini(7,cerveau.memoire.size()-1):','''var revisions:=mini(7,cerveau.memoire.size()-1)
 	var negatifs:int=echecs.reduce(func(a,b):return a+b,0)
@@ -46,7 +46,7 @@ def labo(s,swap,local):
     s=swap(s,"func arreter(pause_mobile:=false) -> void:",'func arreter(pause_mobile:=false) -> void:\n\tfin_parcours121i({})')
     s=swap(s,"if observation121i:bilan.observation121i=observation121i.exporter()",'''bilan.merge(parcours.exporter(inclure121i))
 	if observation121i:bilan.observation121i=observation121i.exporter()''')
-    s=swap(s,"func oublier121h():","func oublier121h():\n\tmode121i(false)")
+
     return (s+"\nclass Parcours121i:\n"+indent(local("parcours.gdpart")+local("didactique.gdpart"),"\t")+"\n"+local("tactique.gdpart")+local("questions.gdpart")).encode()
 
 def menu(s,swap,local):

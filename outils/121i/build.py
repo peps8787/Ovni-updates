@@ -2,6 +2,7 @@
 import json
 import sys
 import relier
+import liaison
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -170,12 +171,12 @@ def build(dest):
     if PACKS.resolve() in dest.resolve().parents:
         raise ValueError("Construire le candidat de test hors du répertoire de diffusion.")
     base = sources()
-    out = {relier.NEU:relier.neurones(base,PACKS,swap), LAB: relier.labo(labo(base[LAB].decode()),swap,local), OBS: local("Observation121i.gd").encode()}
-    out[DIAG] = relier.menu(diagnostic(base[DIAG].decode(), base, out),swap,local).encode()
+    out = {relier.NEU:relier.neurones(base,PACKS,swap), LAB: relier.labo(liaison.labo(labo(base[LAB].decode()),swap,local),swap,local), OBS: local("Observation121i.gd").encode()}
+    out[DIAG] = relier.menu(liaison.diagnostic(diagnostic(base[DIAG].decode(), base, out),swap),swap,local).encode()
     uid = "121i-observation-" + digest(out[DIAG])[:12]
     secours(base, out, uid)
-    manifest = dict(id=uid, requires=[BASE], title="121i • Observations, décisions et leçons • essai",
-                    summary="Copie de test uniquement. Ferme et rouvre le projet sans enregistrer.",
+    manifest = dict(id=uid, requires=[BASE], title="121i • Alina et Termux • Connexion automatique",
+                    summary="Rouvre le projet sans enregistrer. CHRONOS ON vérifie le relais déjà associé. Observations, leçons et avis en bataille facultatifs.",
                     entries=signaux())
     dest.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(dest, "w") as z:

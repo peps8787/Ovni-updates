@@ -39,8 +39,11 @@ func go():
 		a.saisie_i.text=code
 		a.associer_i()
 		await attendre(a)
-		assert(a.cle_i==code and not duo.carnet.etat.libre and not a.termux121h)
-		assert(d.profil70==0)
+		assert(a.cle_i==code and not duo.carnet.etat.libre)
+		if a.has_method("lien121i"):
+			assert(d.profil70==1 and a.termux121h and not a.parcours.actif)
+		else:
+			assert(d.profil70==0 and not a.termux121h)
 		await combat(a)
 		var attente=a.ticket_disque_i().id
 		if mode=="ancien":
@@ -73,6 +76,11 @@ func go():
 		a.tester121g(true)
 		await attendre(a)
 		assert("403" in a.statut and a.cle_i==code and a.lire_i(a.CLE_I,12)==code)
+		if a.has_method("lien121i"):
+			assert(a.rappel121i.is_stopped())
+			a.tester121g(false)
+			await attendre(a)
+			assert(a.termux121h)
 		a.fermer()
 		d.ouvrir69()
 		assert(d.profil70==1 and not d.chat75)

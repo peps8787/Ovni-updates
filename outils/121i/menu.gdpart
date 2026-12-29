@@ -4,6 +4,8 @@ func actualiser121i():
 	if not is_instance_valid(bouton_tactique121i):return
 	var dispo:=ouvert60() and is_instance_valid(atelier109) and not prive79
 	bouton_tactique121i.disabled=not dispo
+	if is_instance_valid(acces109):
+		acces109.text="Alina   /   Apprentissage et ingénierie"+("   •   Termux "+atelier109.etat_lien121i if dispo else "")
 	var etude=atelier109.parcours if dispo else null
 	bouton_tactique121i.text="Réflexion Termux · "+("ON · "+etude.etat if etude and etude.actif else "OFF")
 
