@@ -92,6 +92,7 @@ def tester(source, rep):
     essai("Relance", "RELANCE_121i_OK", "transition", "121i")
     assert "TEMOIN_OK "+trace in essai("Physique", "PHYSIQUE_OK", "mesures")
     essai("Cas", "CAS_OK", "cas")
+    essai("Murs", "MURS_OK", "murs")
     essai("Relecture", "RELECTURE_OK", "mesures", "--copie-jetable")
     essai("Memoire", "MEMOIRE_OK", "lecons", "init")
     essai("Memoire", "MEMOIRE_OK", "lecons")

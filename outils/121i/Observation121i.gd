@@ -38,6 +38,10 @@ var tour:=0
 var delai:=0.
 var releves:={}
 var poses_ecartees:={}
+var references:={}
+var segments:={}
+var sondes:={"testes":0,"ecartes":0,"rayons":0,"pic_memoire_mio":0}
+var prochain_rayon:=0.
 var au_sol:={}
 var pas:={}
 var contacts:={}
@@ -66,6 +70,7 @@ func _init():
 		generation=int(d.generation)
 		actif=d.actif
 		fiches=d.fiches
+		references=d.get("references",{})
 		for k in compte:compte[k]=int(d.compte[k])
 	if trouve and generation==0:
 		lecture_seule=true
@@ -87,6 +92,13 @@ func lire(chemin:String)->Dictionary:
 	if not d is Dictionary or d.get("version")!=VERSION or not d.get("actif") is bool:return {}
 	if not d.get("generation") is float or d.generation<1 or d.generation>1e12 or int(d.generation)!=d.generation:return {}
 	if not d.get("fiches") is Array or d.fiches.size()>MAX_FICHES or not d.get("compte") is Dictionary:return {}
+	var historiques=d.get("references",{})
+	if not historiques is Dictionary or historiques.size()>64:return {}
+	for h in historiques.values():
+		if not h is Dictionary or not h.has_all(["n","moyenne","m2","sessions","derniere"]):return {}
+		if not h.derniere is String:return {}
+		for champ in ["n","moyenne","m2","sessions"]:
+			if not h[champ] is float or not is_finite(h[champ]) or h[champ]<0:return {}
 	for k in compte:
 		if not d.compte.get(k) is float or d.compte[k]<0 or not is_finite(d.compte[k]):return {}
 	for r in d.fiches:
@@ -95,7 +107,7 @@ func lire(chemin:String)->Dictionary:
 			if not r[cle] is float or not is_finite(r[cle]):return {}
 		for cle in ["id","zone","explication"]:
 			if not r[cle] is String:return {}
-		if r.type not in ["blocage","collision","relevé","au sol"] or not r.debut_s is float or not r.fin_s is float:return {}
+		if r.type not in ["blocage","collision","relevé","au sol","traversée"] or not r.debut_s is float or not r.fin_s is float:return {}
 	return d
 
 # Deux générations indépendantes. Ne jamais écraser le dernier exemplaire relu.
@@ -104,7 +116,7 @@ func sauver()->bool:
 	if not sale:return true
 	var cible:=FICHIER+str((generation+1)%2)+".json"
 	var tmp:=cible+".tmp"
-	var texte:=JSON.stringify({"version":VERSION,"actif":actif,"generation":generation+1,"compte":compte,"fiches":fiches})
+	var texte:=JSON.stringify({"version":VERSION,"actif":actif,"generation":generation+1,"compte":compte,"fiches":fiches,"references":references})
 	alerte="Journal incomplet, enregistrement impossible."
 	var f:=FileAccess.open(tmp,FileAccess.WRITE)
 	if not f:return false
@@ -119,7 +131,7 @@ func sauver()->bool:
 
 func exporter()->Dictionary:
 	return {"version":VERSION,"actif":actif,"etat":etat,"alerte":alerte,"en_memoire":sale,
-		"consultatif":true,"reference":"Seuils provisoires du banc, données de terrain insuffisantes",
+		"consultatif":true,"references":references.duplicate(true),"sondes_session":sondes.duplicate(),"reference":"Seuils provisoires du banc, données de terrain insuffisantes",
 		"seuils":{"blocage_s":DELAI_PAS,"collision_s":DELAI_CONTACT,"penetration_m":SEUIL_EMBOITEMENT,
 			"saut_m":SEUIL_SAUT,"intervalle_max_s":MAX_INTERVALLE},
 		"limite_fiches":MAX_FICHES,"compte":compte.duplicate(),"fiches":fiches.duplicate(true)}
@@ -158,6 +170,8 @@ func couper(motif:String):
 	if motif!="Hors combat":compte.pauses+=1
 	compte.incomplets+=releves.size()
 	au_sol.clear()
+	segments.clear()
+	prochain_rayon=0.
 	pas.clear()
 	contacts.clear()
 	grille.clear()
@@ -182,6 +196,7 @@ func suivre(jeu,op,dt:float,sonde:Callable,intervention:bool):
 	seconde_sonde-=dt
 	if seconde_sonde<=0.:
 		chaud=sonde.call()
+		sondes.pic_memoire_mio=maxi(sondes.pic_memoire_mio,int(Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.))
 		seconde_sonde=1.
 	if chaud:
 		couper("Pause thermique ou sonde indisponible")
@@ -226,18 +241,21 @@ func lot(dehors:Array,dedans:Array,a):
 		tour+=1
 		compte.maximum_troupes=maxi(compte.maximum_troupes,total)
 		grille.clear()
-		for serie in [pas,contacts,au_sol]:
+		for serie in [pas,contacts,au_sol,segments]:
 			for cle in serie.keys():
 				if temps-serie[cle].fin>MAX_INTERVALLE:serie.erase(cle)
 	for i in range(curseur,mini(curseur+LOT,total)):
 		var g=dehors[i] if i<dehors.size() else dedans[i-dehors.size()]
 		if not valable(g,a):
-			if is_instance_valid(g):au_sol.erase(g.get_instance_id())
+			if is_instance_valid(g):
+				au_sol.erase(g.get_instance_id())
+				segments.erase(g.get_instance_id())
 			compte.hors_couverture+=1
 			continue
 		compte.echantillons+=1
 		var id:int=g.get_instance_id()
 		attente_sol(g,id)
+		franchissement(g,id,a)
 		if g.ragdoll or g.rising>0.:
 			pas.erase(id)
 			if poses_ecartees.has(id):
@@ -453,6 +471,9 @@ func pose(id:int,a):
 	compte.releves_mesures+=1
 	var brusque:bool=e.pic>=SEUIL_SAUT and e.intervalle<=.08
 	var rigide:bool=e.rotation>=50. and e.flexion<8.
+	if not brusque and not rigide and not e.manuel:
+		ajouter_reference(g,"durée relevé (s)",temps-e.debut)
+		ajouter_reference(g,"pic relevé (m)",e.pic)
 	if brusque or rigide:
 		noter(e,g,"relevé","Déplacement brusque d’un segment." if brusque else "Rotation avec peu de flexion.",
 			{"avant":points(e.avant),"apres":points(m),"pic_m":e.pic,"segment":e.segment,
@@ -486,3 +507,55 @@ func attente_sol(g,id:int):
 	if temps-e.debut>=1. and e.n>=5:
 		noter(e,g,"au sol","Soldat vivant encore immobile après le délai normal de relevé.",
 			{"bassin":xyz(position),"sol":sol,"repos_s":g.rest_time,"pv":g.health,"releve_programme":g.recovering,"hauteur_m":position.y-sol})
+
+# Statistique descriptive, jamais un changement automatique des seuils.
+func ajouter_reference(g,critere:String,valeur:float):
+	if not is_finite(valeur) or valeur<0.:return
+	var famille:="%s/%s/%s/%s"%[scene,"intérieur" if g.indoor else "parvis",str(g.role).left(32),critere]
+	if not references.has(famille) and references.size()>=64:return
+	var h:Dictionary=references.get(famille,{"n":0,"moyenne":0.,"m2":0.,"sessions":0,"derniere":""})
+	h.n+=1
+	var delta:float=valeur-h.moyenne
+	h.moyenne+=delta/h.n
+	h.m2=maxf(0.,h.m2+delta*(valeur-h.moyenne))
+	h.ecart_type=sqrt(h.m2/maxi(1,h.n-1))
+	if h.derniere!=session:
+		h.sessions+=1
+		h.derniere=session
+	h.etat="données insuffisantes" if h.n<20 or h.sessions<3 else "référence descriptive"
+	references[famille]=h
+
+# Échantillons voisins, même étage, marche seule, deux faces du même volume.
+# Au plus une paire de rayons par 100 ms pour l'ensemble du monde.
+func franchissement(g,id:int,a):
+	if manuel or not g.walking or g.ragdoll or g.rising>0. or g.held_until>a.age or ("stagger" in g and g.stagger>0.) or ("deseq" in g and g.deseq>0.):
+		segments.erase(id)
+		return
+	var p:Vector3=g.global_position+Vector3.UP
+	var avant:Dictionary=segments.get(id,{})
+	if not avant and segments.size()>=MAX_SUIVIS:return
+	segments[id]={"fin":temps,"p":p,"interieur":g.indoor}
+	if not avant or avant.interieur!=g.indoor:return
+	var dt:float=temps-avant.fin
+	var ecart:float=avant.p.distance_to(p)
+	if dt<=0 or dt>.25 or ecart<.18 or ecart>minf(.95,dt*11.+.05) or absf(avant.p.y-p.y)>.12:return
+	if temps<prochain_rayon or not Engine.is_in_physics_frame():
+		sondes.ecartes+=1
+		return
+	prochain_rayon=temps+.10
+	sondes.testes+=1
+	var espace=g.get_world_3d().direct_space_state
+	var x=espace.intersect_ray(PhysicsRayQueryParameters3D.create(avant.p,p,4))
+	sondes.rayons+=1
+	if not x:
+		ajouter_reference(g,"pas libre (m)",ecart)
+		return
+	if not x.collider is StaticBody3D or x.collider is AnimatableBody3D or absf(x.normal.y)>.18:return
+	if x.collider.constant_linear_velocity!=Vector3.ZERO or x.collider.constant_angular_velocity!=Vector3.ZERO:return
+	var y=espace.intersect_ray(PhysicsRayQueryParameters3D.create(p,avant.p,4))
+	sondes.rayons+=1
+	if not y or x.rid!=y.rid or x.shape!=y.shape or x.normal.dot(y.normal)>-.9:return
+	if x.position.distance_to(y.position)<.01:return
+	noter({"n":2,"debut":avant.fin,"manuel":false},g,"traversée","Deux faces opposées d’un obstacle statique entre deux positions de marche.",
+		{"depart":xyz(avant.p),"arrivee":xyz(p),"entree":xyz(x.position),"sortie":xyz(y.position),"ecart_m":ecart,
+		"obstacle":str(x.collider.get_instance_id()),"forme":x.shape,"type":"StaticBody3D","masque":4,"dt_s":dt})
