@@ -1,0 +1,71 @@
+# La dalle du hangar mesure 28 x 24 m. L'étage du Conseil la surplombe.
+func zone121k(p:Vector3)->bool:
+	return p.x>16. and p.x<44. and p.z< -20. and p.z> -44. and p.y>=5.4 and p.y<9.
+
+func temple121k()->bool:
+	return temple_v9 and not visite92 and not beach and not deck and not tour
+
+func defense121k()->Dictionary:
+	var bilan:={"pret":false,"reste":0,"but":Vector3(30,5.75,-26)}
+	if not siege93 or not siege93.zones.has("Hangar"):return bilan
+	var garnison:Array=siege93.zones["Hangar"][0]
+	if garnison.size()<12:return bilan
+	bilan.pret=true
+	var distance:=INF
+	var vus:={}
+	for u in garnison+units+game.guards:
+		if not is_instance_valid(u) or vus.has(u):continue
+		vus[u]=true
+		if u.health<=0. or u.allied or u.escaped or u.get("deserting")==true or u.has_meta("fuite93"):continue
+		if u not in garnison and not zone121k(u.position):continue
+		bilan.reste+=1
+		var m:float=game.walker.position.distance_squared_to(u.position)
+		if m<distance:
+			distance=m
+			bilan.but=u.position
+	return bilan
+
+func securise121k()->bool:
+	if finished or frozen or not entered or game.pro_hp<=0. or not zone121k(game.walker.position):return false
+	var etat:=defense121k()
+	return etat.pret and etat.reste==0
+
+func mission121k()->bool:
+	if not temple121k():return false
+	var p:Vector3=game.walker.position
+	if not zone121k(p):
+		if stage<8:return false
+		destination=Vector3(30,5.75,-26)
+		var relais:=guide(p)
+		objective="Rejoins le hangar • niveau du hall vitré"
+		marker.position=relais+Vector3.UP*2.3
+		marker.text="PASSAGE • %d m"%ceili(p.distance_to(relais))
+		return true
+	var etat:=defense121k()
+	if not entered or not etat.pret:
+		objective="Hangar • déploiement de la garnison"
+		marker.position=etat.but+Vector3.UP*2.3
+		marker.text="HANGAR"
+	elif etat.reste>0:
+		objective="Hangar • ennemis restants • %d"%etat.reste
+		marker.position=etat.but+Vector3.UP*2.3
+		marker.text="GARDE • %d m"%ceili(p.distance_to(etat.but))
+	elif not frozen and game.pro_hp>0.:
+		objective="Mission terminée • Hangar sécurisé"
+		end(true)
+	return true
+
+func enregistrer121k():
+	# Relire le profil pour conserver les autres missions, même en bataille.
+	var etat:=ConfigFile.new()
+	if FileAccess.file_exists(SAVE) and etat.load(SAVE)!=OK:
+		say("Progression illisible • sauvegarde conservée")
+		return
+	etat.set_value("missions","raid",true)
+	etat.set_value("missions","hangars121k",int(etat.get_value("missions","hangars121k",0))+1)
+	var corps=game.get_node_or_null("CorpsChronos70")
+	var issue:="absente"
+	if is_instance_valid(corps) and not corps.rendu:issue="en vie" if corps.vie>0. else "à terre"
+	etat.set_value("missions","alina121k",issue)
+	if etat.save(SAVE+".tmp121k")==OK and DirAccess.rename_absolute(SAVE+".tmp121k",SAVE)==OK:progress=etat
+	else:say("Sauvegarde impossible")
