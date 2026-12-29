@@ -14,7 +14,6 @@ func reflechir121i():
 
 func questions121i():
 	if not ouvert60() or prive79 or not is_instance_valid(atelier109) or not verifier68():return
-	quitter70()
-	salon69.hide()
+	fermer69(false)
 	ouvrir109()
 	atelier109.afficher(24)

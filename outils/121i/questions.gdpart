@@ -1,4 +1,136 @@
+var theme121i:=""
+var edition121i:=false
+
+func resume121i()->String:
+	var p:Dictionary=parcours.profil
+	var r:="Suivi local  •  %d batailles  •  %d épisodes récents  •  %d sujets"%[p.batailles.size(),p.episodes.size(),p.questions.size()]
+	if parcours.alerte!="":r+="\n"+parcours.alerte
+	return r
+
 func comparer121i():
-	texte.text=resume121i()
-func resume121i()->String:return parcours.alerte
-func questions121i():pass
+	var liste_b:=[]
+	for b in parcours.profil.batailles:
+		if b.issue!="interrompue" and b.ms>0:liste_b.append(b)
+	texte.text=resume121i()+"\n"
+	if not liste_b:
+		texte.text+="La première bataille terminée servira de référence."
+		return
+	var paire:=liste_b.slice(maxi(0,liste_b.size()-2))
+	var valeurs:=[]
+	for b in paire:
+		var mode:="mixte" if b.periodes.size()>1 else ("ON" if b.periodes[0].demande else "OFF")
+		texte.text+="\nCombat %d · %s · %s · %s · %.1f s\n"%[b.combat,b.scene,b.issue,mode,b.ms/1000.]
+		for t in b.periodes:texte.text+="%.1f s  %s    "%[t.ms/1000.,"ON" if t.demande else "OFF"]
+		texte.text+="\n%s · état prêt %.1f s · %d demandes conservées\n"%[b.modele,b.service_ms/1000.,b.reactions.size()]
+		for k in b.motifs:texte.text+="%s × %d   "%[k,b.motifs[k]]
+		if b.reactions:
+			var r:Dictionary=b.reactions.back()
+			texte.text+="\nDernier choix local · "+str(r.action)+"    Avis · "+str(r.get("avis",r.motif))+"   "+str(r.get("raison",""))
+		var d:Dictionary=b.direct
+		var m:=60000./float(b.ms)
+		valeurs.append({"Évaluations / min":d.get("evaluations",0)*m,"Écarts / min":d.get("influences",0)*m,
+			"Apprentissages / min":d.get("apprentissages",0)*m,"Replis / min":b.replis*m,"Dégâts / min":b.degats*m,"Pertes / min":b.pertes*m,
+			"Objectifs franchis":b.objectifs,"Leçons Rex apprises":b.get("rex_appris",0),"Leçons Rex reprises":b.get("rex_repris",0),
+			"Leçons retrouvées":b.lecons_retrouvees,"FPS":b.fps,"Physique (ms)":b.phys_us/1000.,"Pauses":b.pauses})
+		texte.text+="\n"
+	if paire.size()==1:texte.text+="\nRéférence • une seconde bataille permettra la comparaison."
+	else:
+		if paire[0].scene!=paire[1].scene:texte.text+="\nScènes différentes • comparaison fragile."
+		texte.text+="\nMesure    •    combat %d    /    combat %d    /    écart"%[paire[0].combat,paire[1].combat]
+	for k in valeurs[0]:
+		texte.text+="\n%s     %.2f"%[k,valeurs[0][k]]
+		if valeurs.size()==2:texte.text+="    /    %.2f    /    %+.2f"%[valeurs[1][k],valeurs[1][k]-valeurs[0][k]]
+	texte.text+="\n\nLes écarts ne prouvent aucun effet de Termux. Les conseils ne pilotent jamais Alina."
+
+func changer121i(k:String,ecrire:=false):
+	theme121i=k
+	edition121i=ecrire
+	afficher(24)
+
+func consigner121i(k:String,nouvel_etat:String,champ=null,m=null,r=null):
+	if ferme or not visible or page!=24 or not verifier.call() or get_parent().prive79:return
+	var contenu:String=champ.text.strip_edges() if champ else ""
+	var chiffre:=RegEx.new()
+	chiffre.compile("([0-9][ -]?){12}")
+	if get_parent().secret84(contenu) or chiffre.search(contenu) or contenu.length()>1200:
+		statut="Leçon refusée • secret possible ou texte trop long."
+		actualiser()
+		return
+	if not parcours.modifier(k,nouvel_etat,contenu,m.selected if m else 0,r.selected if r else 0):
+		statut="Écriture refusée • vérifier le texte, la version et le stockage."
+		actualiser()
+		return
+	statut="Question • "+nouvel_etat+"   "+parcours.alerte
+	changer121i(k if nouvel_etat=="enseignée" else "")
+
+func essai121i(k:String,lot:int):
+	if ferme or not visible or page!=24 or not verifier.call():return
+	statut="Exercice terminé" if parcours.tester(k,lot) else "Exercice indisponible ou déjà compté"
+	changer121i(k)
+
+func selection121i(noms:Array,indice:int)->OptionButton:
+	var choix:=OptionButton.new()
+	fiche_code.add_child(choix)
+	for nom in noms:choix.add_item(nom)
+	choix.select(indice)
+	choix.custom_minimum_size.y=50
+	return choix
+
+func questions121i():
+	var p=parcours
+	for b in memoire.d.combats:p.difficultes(b)
+	p.robot(B2J121H.lire(B2J121H.FICHIER).get("fiches",[]))
+	var ordre:Array=p.ordre()
+	if not ordre:
+		detail(fiche_code,"Aucune difficulté documentée pour le moment.",22,"bcd5e0")
+		return
+	if theme121i not in ordre:theme121i=ordre[0]
+	var k:=theme121i
+	var q:Dictionary=p.profil.questions[k]
+	var sujet:Array=p.SUJETS[k]
+	var barre:=HFlowContainer.new()
+	fiche_code.add_child(barre)
+	for cle in ordre:bouton(barre,p.SUJETS[cle][0],changer121i.bind(cle),"09685e" if cle==k else "1c354c")
+	detail(fiche_code,"Ce que j’ai observé  •  "+q.id+"  ·  "+q.etat,22,"77e9c2")
+	for x in q.exemples.slice(maxi(0,q.exemples.size()-3)):
+		detail(fiche_code,"%s  ·  %d%s  %s"%[x.source,x.nombre," / %d"%x.occasions if x.occasions>=0 else "",x.detail],18,"c4d7e5")
+	detail(fiche_code,"Ce que je ne comprends pas  •  "+sujet[1]+"\nMa question  •  "+sujet[2],21,"ffdda2")
+	detail(fiche_code,"A  ·  "+sujet[3]+"      B  ·  "+sujet[4]+"\nBut du banc • détecter le cas où les deux indices sont réunis, sans fausse alerte.",18,"bcd5e0")
+	detail(fiche_code,"Suggestion  •  "+p.METHODES[q.suivante]+"  ·  "+q.raison,18,"bcd5e0")
+	if edition121i:
+		var champ:=TextEdit.new()
+		fiche_code.add_child(champ)
+		champ.custom_minimum_size.y=140
+		champ.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
+		champ.placeholder_text="Explication ou code local • 1 200 caractères maximum"
+		champ.text=q.get("texte","")
+		var m:=selection121i(p.METHODES,q.suivante)
+		detail(fiche_code,"Choisis la règle que je dois tester. Le texte reste une note, aucun code n’est exécuté.",18,"ffdda2")
+		var r:=selection121i(p.LOGIQUES,q.regle)
+		bouton(actions,"Enregistrer",consigner121i.bind(k,"enseignée",champ,m,r),"09685e")
+		bouton(actions,"Annuler",changer121i.bind(k))
+		return
+	if q.etat=="enseignée":
+		detail(fiche_code,"Version %d  ·  retrouvée %d fois  ·  %s\n%s"%[q.version,q.retrouvees,q.revoir,q.texte],19,"e3edf6")
+		detail(fiche_code,"J’ai retenu la règle « "+p.LOGIQUES[q.regle]+" ». Elle sert uniquement aux exercices.",19,"77e9c2")
+		var lot:=0
+		for e in q.essais:
+			if e.version!=q.version:continue
+			lot+=1
+			detail(fiche_code,"%s  ·  %d → %d sur %d  ·  %s"%[["Initial","Transfert","Rétention"][e.lot],e.avant.bons,e.apres.bons,e.apres.total,e.verdict],18,"bcd5e0")
+		if lot==0:detail(fiche_code,"Aucun essai. Départ • %d / %d"%[q.depart.bons,q.depart.total],18,"ffdda2")
+		if lot<2 or (lot==2 and p.chargees.get(q.id)==q.version):
+			bouton(actions,["Tester","Tester le transfert","Vérifier après relance"][lot],essai121i.bind(k,lot),"09685e")
+		bouton(actions,"Modifier",changer121i.bind(k,true))
+		bouton(actions,"Retirer",consigner121i.bind(k,"retirée"),"923f4e")
+	elif q.etat in ["ouverte","différée"]:
+		bouton(actions,"Donner une leçon",changer121i.bind(k,true),"09685e")
+		if q.etat=="ouverte":bouton(actions,"Plus tard",consigner121i.bind(k,"différée"))
+		bouton(actions,"Diagnostic incorrect",consigner121i.bind(k,"diagnostic contesté"))
+		bouton(actions,"Écarter",consigner121i.bind(k,"écartée"))
+	else:bouton(actions,"Rouvrir",consigner121i.bind(k,"ouverte"))
+	var accord:=CheckBox.new()
+	accord.text="Inclure les textes de toutes mes leçons dans les exports de cette session"
+	accord.button_pressed=inclure121i
+	accord.toggled.connect(func(on):inclure121i=on)
+	fiche_code.add_child(accord)

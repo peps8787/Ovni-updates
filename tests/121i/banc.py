@@ -95,6 +95,8 @@ def tester(source, rep):
     essai("Relecture", "RELECTURE_OK", "mesures", "--copie-jetable")
     essai("Memoire", "MEMOIRE_OK", "lecons", "init")
     essai("Memoire", "MEMOIRE_OK", "lecons")
+    essai("Etude", "ETUDE_OK", "didactique", "init")
+    essai("Etude", "ETUDE_OK", "didactique")
     if "--test188" in sys.argv:
         essai("Scene188", "TEST188_OK", "test188", "121i")
     essai("SecoursG", "SECOURS_OK", "secoursG", "--copie-jetable")

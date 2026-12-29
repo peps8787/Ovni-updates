@@ -35,6 +35,11 @@ func run():
 		for i in 15:await physics_frame
 		assert(o.actif_en_jeu and n<o.compte.echantillons and session==o.session)
 		print("OBSERVATION188 ",o.compte," fiches=",o.fiches.size())
+		var suivis=a.parcours.profil.episodes.filter(func(e):return e.apprentissage)
+		assert(not suivis.is_empty() and suivis.size()<=a.neurones120.direct121e().apprentissages)
+		for e in suivis:
+			assert(e.poids_avant!=e.poids_apres and e.avant.risques.has(e.action) and e.apres.risques.has(e.action))
+		print("PARCOURS ",a.parcours.profil.episodes.size()," choix, ",a.parcours.profil.episodes.filter(func(e):return e.apprentissage).size()," suivis, ",a.neurones120.direct121e())
 		var donnees=JSON.parse_string(a.donnees_tel())
 		assert(donnees.cerveau121c.observation121i.compte.echantillons==o.compte.echantillons)
 		jeu.manual.finished=true

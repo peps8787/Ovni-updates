@@ -1,1 +1,145 @@
-func difficultes(_b):pass
+
+# Les deux signaux sont des observations. La cible de chaque cas est fixée
+# indépendamment de la règle choisie. Aucun interpréteur de texte ou de code.
+const SUJETS={
+	"trajet":["Déplacement","Je n’avance pas. L’ordre a-t-il été annulé ?","Quand signaler une paroi probable ?","ordre de marche maintenu","contact avec le mur",2],
+	"tir":["Tir bloqué","Une ligne fermée ne suffit pas à prouver un raté.","Quand autoriser un tir dans cet exercice ?","ligne dégagée","cible hostile",1],
+	"attaque":["Assaut","Un impact isolé ne prouve pas une erreur de timing.","Quand suspecter un départ trop tôt ?","impact dans les 2 s","aucune touche préalable",3],
+	"b2":["Programmation B2","Le programme a échoué. Un arrêt peut être volontaire.","Quand demander au B2 de suivre Alina ?","distance supérieure au seuil","ordre de suivi actif",2]}
+const METHODES=["Explication","Exemple","Contre-exemple","Exercice"]
+const LOGIQUES=["A seul","B seul","A ou B","A et B","Jamais"]
+const LOTS=[
+	[[1,0,0],[1,1,1],[0,0,0],[0,1,0]],
+	[[0,1,0],[1,1,1],[1,0,0],[1,1,1],[0,0,0]],
+	[[0,0,0],[1,0,0],[0,1,0],[1,1,1],[1,0,0],[0,1,0]]]
+
+func noter(k:String,source:String,n:int,occasions:int,precision:String):
+	if n<=0 and not profil.questions.has(k):return
+	var q:Dictionary=profil.questions.get(k,{"id":"Q-"+k,"etat":"ouverte","version":0,"exemples":[],"essais":[],"resultats":[],"methodes":{},
+		"retrouvees":0,"regle":0,"methode":0,"suivante":0,"raison":"Premier diagnostic à confirmer","revoir":"Après une leçon","archives":[]})
+	for x in q.exemples:
+		if x.source==source:return
+	var preuve:={"source":source,"nombre":n,"occasions":occasions,"detail":precision,"version":0}
+	if q.etat=="enseignée":
+		preuve.version=q.version
+		q.retrouvees+=1
+		if bataille and source=="Combat %d"%bataille.combat:
+			bataille.lecons_retrouvees+=1
+			if courant:preuve.dernier_episode=courant.id
+	q.exemples.append(preuve)
+	if q.exemples.size()>32:q.exemples.pop_front()
+	profil.questions[k]=q
+	if bataille and source=="Combat %d"%bataille.combat and n>0:bataille.questions+=1
+
+func difficultes(b:Dictionary):
+	var source:="Combat %d"%b.id
+	var c:Dictionary=b.compte
+	var tirs:=int(c.get("tir_bloque",0))
+	if tirs or c.get("pistolet_ok",0) or c.get("rate_prevu",0):
+		noter("tir",source,tirs,tirs+int(c.get("pistolet_ok",0))+int(c.get("rate_prevu",0)),"blocages parmi les événements de tir")
+	for k in ["trajet","attaque"]:
+		if c.get(k,0)>0:noter(k,source,c[k],-1,"signalements en %.1f s • occasions inconnues"%(b.ms/1000.))
+
+func robot(fiches:Array):
+	for i in range(maxi(0,fiches.size()-32),fiches.size()):
+		var f:Dictionary=fiches[i]
+		var m:Dictionary=f.mesure
+		if f.mission==3 or not m.has("reussi"):continue
+		noter("b2","B2 #%d · mission %d"%[i,f.mission],int(not m.reussi),1,"échec • trajet %.1f, %d tirs"%[m.trajet,m.tirs] if not m.reussi else "essai réussi")
+
+func priorite(k:String)->int:
+	var q:Dictionary=profil.questions[k]
+	var points:=0
+	for x in q.exemples:
+		points+=mini(5,x.nombre)*int(SUJETS[k][5])*(2 if x.occasions>=0 else 1)
+	return points+{"ouverte":5000,"enseignée":3000,"différée":2000}.get(q.etat,0)
+
+func ordre()->Array:
+	var cles:Array=profil.questions.keys()
+	cles.sort_custom(func(a,b):return priorite(a)>priorite(b))
+	return cles
+
+func evaluer(regle:int,lot:int)->Dictionary:
+	var r:={"lot":lot,"bons":0,"total":LOTS[lot].size(),"faux_positifs":0,"oublis":0,"erreurs":[]}
+	for i in LOTS[lot].size():
+		var cas:Array=LOTS[lot][i]
+		var a:=bool(cas[0])
+		var b:=bool(cas[1])
+		var oui:bool=[a,b,a or b,a and b,false][regle]
+		if oui==bool(cas[2]):r.bons+=1
+		else:
+			r.erreurs.append(i)
+			if oui:r.faux_positifs+=1
+			else:r.oublis+=1
+	return r
+
+func modifier(k:String,etat_q:String,texte_q:="",methode:=0,regle:=0)->bool:
+	if lecture_seule or not profil.questions.has(k) or etat_q not in ["ouverte","différée","écartée","retirée","enseignée","diagnostic contesté"]:return false
+	var q:Dictionary=profil.questions[k].duplicate(true)
+	var initial:Dictionary=profil.questions[k]
+	var v:int=profil.versions
+	if etat_q=="enseignée":
+		if texte_q.strip_edges()=="" or texte_q.length()>1200 or methode<0 or methode>=METHODES.size() or regle<0 or regle>=LOGIQUES.size():return false
+		if texte_q==q.get("texte") and regle==q.regle and methode==q.methode:return false
+		profil.versions+=1
+		q.version=profil.versions
+		q.texte=texte_q
+		q.methode=methode
+		q.precedente=q.regle
+		q.regle=regle
+		q.depart=evaluer(q.precedente,0)
+		q.borne=q.exemples.back().source
+		q.revoir="Tester la règle sur le banc"
+	else:
+		if q.etat=="enseignée" and etat_q!="retirée":return false
+		q.erase("texte")
+		q.regle=0
+		q.version=0
+	q.etat=etat_q
+	q.archives.append({"version":q.version,"etat":etat_q,"regle":q.regle,"methode":q.methode})
+	if q.archives.size()>16:q.archives.pop_front()
+	profil.questions[k]=q
+	if not sauver():
+		profil.questions[k]=initial
+		profil.versions=v
+		return false
+	# Ne pas réintroduire un texte retiré via la génération de secours.
+	if initial.has("texte") and not sauver():alerte="Ancienne copie locale à vérifier."
+	return true
+
+func tester(k:String,lot:int)->bool:
+	if lecture_seule or not profil.questions.has(k) or lot<0 or lot>2:return false
+	var initial:Dictionary=profil.questions[k]
+	var q:Dictionary=initial.duplicate(true)
+	if q.etat!="enseignée" or (lot==2 and chargees.get(q.id)!=q.version):return false
+	var attendu:=0
+	var inedit:=true
+	for x in q.essais:
+		if x.lot==lot:inedit=false
+		if x.version==q.version:attendu+=1
+	if attendu!=lot:return false
+	var avant:=evaluer(q.precedente,lot)
+	var apres:=evaluer(q.regle,lot)
+	var verdict:="stable"
+	if apres.bons>avant.bons:verdict="progrès sur le banc"
+	elif apres.bons<avant.bons:verdict="régression sur le banc"
+	q.essais.append({"version":q.version,"lot":lot,"inedit":inedit,"avant":avant,"apres":apres,"verdict":verdict})
+	if q.essais.size()>24:q.essais.pop_front()
+	var cle:String=METHODES[q.methode]
+	var bilan:Dictionary=q.methodes.get(cle,{"complets":0,"essais":0})
+	bilan.essais+=1
+	bilan.complets+=int(apres.bons==apres.total)
+	q.methodes[cle]=bilan
+	q.suivante=q.methode
+	q.raison="%s • %d lots sans erreur sur %d"%( [cle,bilan.complets,bilan.essais] )
+	q.revoir=["Variante de transfert","Rétention après relance","Après trois occasions comparables"][lot]
+	if apres.bons!=apres.total:
+		q.suivante=2 if q.methode!=2 else 3
+		q.raison+=" • %d fausses alertes et %d oublis"%[apres.faux_positifs,apres.oublis]
+		q.revoir="Réviser dès maintenant"
+	q.resultats.append({"version":q.version,"lot":lot,"suivante":q.suivante,"motif":q.raison,"revision":q.revoir})
+	if q.resultats.size()>24:q.resultats.pop_front()
+	profil.questions[k]=q
+	if sauver():return true
+	profil.questions[k]=initial
+	return false
