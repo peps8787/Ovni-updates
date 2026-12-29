@@ -1,0 +1,212 @@
+
+# 121j • Contrôle sur la piste locale. Aucune écriture avant la décision.
+var lot121j:=[]
+var lecture121j:=false
+var mesure121j:={}
+var disque121j:=""
+var preuve121j:=""
+var groupe121j:={}
+
+func oublier121j():
+	lot121j.clear()
+	groupe121j={}
+	preuve121j=""
+	lecture121j=false
+
+func disponible121j()->bool:
+	return not req and not piste.en_cours and piste.animation and piste.squelette and autorise()
+
+func rejouer121j(regles:Array,mission:int)->Dictionary:
+	# La piste utilise 240 pas fixes. Ne pas déclencher bilan → révision Termux.
+	lecture121j=true
+	mesure121j={}
+	piste.lancer(regles,mission)
+	for n in 32:piste._process(0.25)
+	lecture121j=false
+	if piste.en_cours:
+		piste.en_cours=false
+		return {}
+	return mesure121j
+
+func admissible121j(p:Dictionary,i:int)->bool:
+	if not R.correspond(p):return false
+	if piste.squelette.find_bone("CC_Base_"+p.os_B2)<0:return false
+	if i==0:return p.si=="distance_alina" and p.action=="avancer" and p.vers=="alina" and p.comparaison==">" and p.seuil==1
+	return i==1 and p.si=="distance_cible" and p.action=="tirer" and p.vers=="cible" and p.comparaison=="<=" and p.seuil==5
+
+func reparable121j(f:Dictionary,p:Dictionary)->bool:
+	if not R.correspond(p) or f.get("erreur","")!="" or f.mesure.get("reussi",true):return false
+	if f.mission==0:
+		return f.mesure.trajet==0 and p.si=="distance_alina" and p.comparaison in ["<","<="] and p.seuil==1 and p.vers=="alina" and p.action=="avancer"
+	return f.mission==1 and f.mesure.tirs==0 and p.si=="distance_cible" and p.vers=="cible" and p.action in ["attendre","observer","tirer"] and p.comparaison in ["<","<="] and p.seuil<=5
+
+func corriger121j(id:int,p:Dictionary)->Dictionary:
+	var i:int=donnees.fiches[id].mission
+	var q:=p.duplicate(true)
+	var e:={"source":1}
+	if i==0:
+		q.comparaison=">"
+		q.risque="Une accélération de l’alliée peut creuser l’écart."
+		q.test="Comparer la marche, la pause et la reprise."
+		e.manque="Pourquoi le robot reste-t-il immobile dès le départ ?"
+		e.retenu="Le robot démarre au-delà de la distance souhaitée."
+		e.adaptation="Avancer seulement au-delà du seuil tant que le suivi est demandé."
+		e.idee="Réduire l’écart avec Alina puis suspendre le mouvement à proximité."
+	else:
+		q.action="tirer"
+		q.comparaison="<="
+		q.seuil=5
+		q.risque="La cible de la piste est fixe et sans obstacle."
+		q.test="Compter les impacts sur la cible sans déplacer le robot."
+		e.manque="Pourquoi la cible reste-t-elle intacte ?"
+		e.retenu="La cible rouge doit être à portée depuis le départ."
+		e.adaptation="Inclure la limite de cinq mètres et déclencher le tir."
+		e.idee="Atteindre la cible depuis le point de départ."
+	e.suite=q.test
+	q.idee=e.idee
+	var src={"id":"piste-109t-"+str(i),"titre":R.TITRES[i],"auteur":"Laboratoire B2","passage":R.BUTS[i]}
+	return {"mission":i,"parent":id,"brut":JSON.stringify(q),"origine121j":"Correction locale 121j",
+		"etat":"testée","mesure":{},"sources":[src],"etude":e,"erreur":"","controle":""}
+
+func reprendre121j():
+	if donnees.auto and not examiner121j(true):suivant()
+
+func examiner121j(auto_ouverture:=false)->bool:
+	if lot121j or not disponible121j():return false
+	if disque121j=="" or disque121j!=FileAccess.get_sha256(FICHIER):
+		etat.text="Journal modifié. Rouvre Mes propositions."
+		return true
+	# Priorité aux propositions du modèle déjà testées. Une règle par mission.
+	var interdit:={}
+	var candidats:=[[],[]]
+	var parents:=[[],[]]
+	for id in range(donnees.fiches.size()-1,-1,-1):
+		var f:Dictionary=donnees.fiches[id]
+		var i:int=f.mission
+		if i>1 or donnees.actives[i]>=0:continue
+		if f.etat not in ["testée","retirée","remplacée","refusée"]:continue
+		var p:Dictionary=R.lire(f.brut)
+		if p.is_empty():continue
+		if f.etat!="testée":
+			interdit[[i,R.instruction(p)]]=true
+		elif admissible121j(p,i) and recevable(f):
+			candidats[i].append({"id":id,"fiche":f.duplicate(true)})
+		elif reparable121j(f,p):
+			parents[i].append(id)
+	for i in 2:
+		if parents[i]:
+			var id:int=parents[i][0]
+			candidats[i].append({"id":-1,"fiche":corriger121j(id,R.lire(donnees.fiches[id].brut))})
+		var vus:={}
+		for c in candidats[i]:
+			var f:Dictionary=c.fiche
+			var p:Dictionary=R.lire(f.brut)
+			var cle:=[i,R.instruction(p)]
+			if interdit.has(cle) or vus.has(cle) or not admissible121j(p,i):continue
+			vus[cle]=true
+			f.mesure=rejouer121j([p],i)
+			if f.mesure.get("reussi",false) and recevable(f):
+				c.parents=parents[i]
+				lot121j.append(c)
+				break
+	if not lot121j:
+		if not auto_ouverture:etat.text="Aucune nouvelle réussite à valider. Teste les fiches de suivi et de tir."
+		return false
+	# Vérifier aussi la compatibilité avec les règles déjà actives, initiative comprise.
+	var regles:=[]
+	for i in 3:
+		var id:int=donnees.actives[i]
+		if id>=0:
+			var actif:Dictionary=R.lire(donnees.fiches[id].brut)
+			if actif.is_empty():
+				oublier121j()
+				etat.text="Règle active illisible. Vérifie la piste."
+				return true
+			regles.append(actif)
+		for c in lot121j:
+			if c.fiche.mission==i:regles.append(R.lire(c.fiche.brut))
+	if regles.size()>1:
+		groupe121j=rejouer121j(regles,3)
+		for i in 2:
+			var presente:bool=donnees.actives[i]>=0
+			for c in lot121j:presente=presente or c.fiche.mission==i
+			if presente and not groupe121j.get(["suivi_ok","tir_ok"][i],false):
+				oublier121j()
+				etat.text="Essai groupé incompatible. Aucune règle modifiée."
+				return true
+	if not disponible121j():
+		oublier121j()
+		return true
+	preuve121j=empreinte121j()
+	etat.text="Piste B2 • "+str(lot121j.size())+" réussite(s) à vérifier • aucune activation sans ton accord."
+	actualiser()
+	return true
+
+func empreinte121j()->String:
+	return JSON.stringify([donnees,lot121j,groupe121j,disque121j]).sha256_text()
+
+func afficher121j():
+	selection.disabled=true
+	cours.disabled=true
+	if is_instance_valid(os):os.disabled=true
+	texte.text="Bilan B2 • essais locaux de 8 s en accéléré\n"
+	for c in lot121j:
+		var f:Dictionary=c.fiche
+		var m:Dictionary=f.mesure
+		if c.id<0:
+			texte.text+="\nCorrection locale de la fiche n°%d\nAvant • "%(f.parent+1)+R.instruction(R.lire(donnees.fiches[f.parent].brut))+"\n"
+		else:texte.text+="\nProposition n°%d rejouée\n"%(c.id+1)
+		texte.text+=R.instruction(R.lire(f.brut))+"\n"
+		if f.mission==0:texte.text+="Suivi %d/240 • arrêt %d/30 • reprise %d/60 • %.2f m\n"%[m.suivi,m.arret,m.reprise,m.trajet]
+		else:texte.text+="Cible fixe à 5 m • %d tirs • %d touches\n"%[m.tirs,m.touches]
+	if groupe121j:texte.text+="\nEnsemble • "+description(groupe121j)
+	texte.text+="\n\nLes originaux restent disponibles. Retire chaque règle depuis sa fiche."
+	texte.scroll_vertical=0
+	resume.text="Piste uniquement • aucune modification du combat. Les révisions automatiques résolues seront archivées."
+	bouton("Valider les réussites",valider121j,true,"09685e")
+	bouton("Garder mes fiches",fermer121j)
+	bouton("Auto ON" if donnees.auto else "Auto OFF",automatique)
+
+func fermer121j():
+	oublier121j()
+	etat.text="Aucune modification de la piste."
+	actualiser()
+	if donnees.auto:suivant()
+
+func valider121j():
+	if not lot121j or not disponible121j():return
+	if preuve121j!=empreinte121j() or FileAccess.get_sha256(FICHIER)!=disque121j:
+		echec("Bilan périmé. Rouvre Mes propositions.")
+		return
+	var apres:Dictionary=donnees.duplicate(true)
+	var archives:=[]
+	var ids:=[]
+	for c in lot121j:
+		var f:Dictionary=c.fiche.duplicate(true)
+		var i:int=f.mission
+		if apres.actives[i]>=0 or not admissible121j(R.lire(f.brut),i) or not recevable(f):return
+		var id:int=c.id
+		if id<0:
+			id=apres.fiches.size()
+			apres.fiches.append(f)
+		else:apres.fiches[id]=f
+		f.etat="validée"
+		f.avant=-1
+		apres.actives[i]=id
+		ids.append(id)
+		for n in range(apres.file.size()-1,-1,-1):
+			var job:Array=apres.file[n]
+			# Les demandes manuelles (2 champs) et de précision restent disponibles.
+			if job.size()==3 and job[0]==i and int(job[1]) in c.parents:
+				archives.append(apres.file.pop_at(n))
+	var details={"ids":ids,"actives":apres.actives.duplicate(),"groupe":groupe121j,"revisions_archivees":archives}
+	apres.journal.append({"date":Time.get_datetime_string_from_system(true),"action":"validation groupée B2","id":ids.back(),"details":details})
+	if not J.sauver(a.memoire,apres):
+		echec("Écriture du lot refusée. Vérifie le stockage et la sauvegarde.")
+		return
+	donnees=apres
+	disque121j=FileAccess.get_sha256(FICHIER)
+	courant=ids.back()
+	oublier121j()
+	etat.text="Règles validées sur la piste • "+str(ids.size())+" • annulation avec Retirer."
+	actualiser()
