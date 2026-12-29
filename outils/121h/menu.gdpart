@@ -1,0 +1,11 @@
+func relier121h():
+	# Le choix Termux est explicite et ne s'applique pas au salon privé.
+	if chat75!=null:arret75()
+	if is_instance_valid(studio77):studio77.online.set_pressed_no_signal(true)
+	manuel75=true
+	pret71=true
+	echecs71=0
+	verifier_apres71=Time.get_ticks_msec()+12000
+	if profil70!=2:profil70=1
+	if not is_instance_valid(sante71):contexte_termux()
+	if mode70:changer70(profil70)

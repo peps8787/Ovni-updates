@@ -1,0 +1,21 @@
+# Avec un relais 109i/109q vérifié, les séries utilisent le même client
+# local que « Essai ici ». Pas de deuxième serveur, ni de faux ticket.
+var attendre121h:=false
+var direct121h:=false
+var reste121h:=0
+
+func b2_occupe121h()->bool:
+	if not is_instance_valid(a.vue_s) or a.vue_s is VUE:return false
+	if a.vue_s.get_script().resource_path!="res://ovni/Droide109t.gd":return true
+	return is_instance_valid(a.vue_s.req) or a.vue_s.piste.en_cours or (a.vue_s.donnees.auto and not a.vue_s.donnees.file.is_empty() and not a.vue_s.erreur)
+
+func serie121h():
+	if not direct121h or not carnet.etat.libre or not a.verifier.call():return
+	if reste121h==0:
+		if Time.get_unix_time_from_system()<carnet.etat.prochain:return
+		reste121h=3
+		carnet.etat.prochain=int(Time.get_unix_time_from_system())+1800
+		carnet.etat.serie+=1
+		if not carnet.sauver():return
+	reste121h-=1
+	direct()

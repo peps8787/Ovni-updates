@@ -1,0 +1,31 @@
+var etat_relais121g:=""
+func options_i():
+	var lie:=not cle_i.is_empty()
+	texte.text=("Code enregistré" if lie else "Code à associer")+"   •   Relais 18771   /   Modèle 18770\n\n"
+	if not etat_relais121g.is_empty():texte.text+=etat_relais121g+"\n\n"
+	texte.text+="Si Termux est ouvert, touche « Réactiver tout ». L’ancien relais peut rester actif. Le dialogue, le code, le studio et le B2 utilisent le modèle local. Les analyses passent par le relais signé. Les compagnons utilisent le relais complet ou le modèle au premier plan.\n\nUne analyse en attente reprend avant le B2. Si sa file s’ouvre, reste sur cet écran pendant la rédaction. Les corrections restent à valider.\n\nSans relais, copie la commande dans Termux. Garde sa session ouverte et saisis le code privé ici uniquement si nécessaire."
+	if demande_c or association_i:return
+	bouton(actions,"Copier la commande",copier_i)
+	if lie:bouton(actions,"Vérifier",tester121g.bind(false))
+	saisie_i=LineEdit.new()
+	saisie_i.placeholder_text="Code privé"
+	saisie_i.max_length=12
+	saisie_i.secret=true
+	saisie_i.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER
+	saisie_i.custom_minimum_size.x=178
+	actions.add_child(saisie_i)
+	bouton(actions,"Associer",associer_i)
+	bouton(actions,"Réactiver tout",tester121g.bind(true),"09685e")
+	if lie and ticket_disque_i().is_empty():
+		bouton(actions,"Désactiver",desactiver_i)
+
+func erreur_relais121g(resultat:int,http:int)->String:
+	if resultat!=OK or http==0:return "Relais 18771 inaccessible. Lance bash ~/alina121g.sh si déjà installé ou copie la commande dans Termux."
+	if http==403:return "Test refusé (403). Vérifie le code dans Relais Termux. L’association précédente est conservée."
+	if http!=200:return "Relais 18771 • erreur HTTP %d. Vérifie la session Termux."%http
+	return "Réponse non vérifiée. Vérifie la session et le code du relais. Aucune donnée importée."
+
+func tester121g(tout:bool):
+	if ferme or page!=16 or demande_c or association_i or not verifier.call():return
+	var nouveau:String=saisie_i.text.strip_edges() if tout and is_instance_valid(saisie_i) else ""
+	lancer121g(cle_i if nouveau.is_empty() else nouveau,tout)

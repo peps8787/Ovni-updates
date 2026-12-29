@@ -1,0 +1,165 @@
+# Une activation explicite relie les clients existants au même serveur.
+# La préférence ne contient ni clé, ni requête, ni donnée de combat.
+const PREF121H:="user://alina-termux121h.txt"
+const B2J121H=preload("res://ovni/Journal109u.gd")
+var suite121h:=false
+var termux121h:=false
+var reprise121h:=false
+
+func configurer121h():
+	if cle_i=="" or lire_i(PREF121H,16)!="termux":return
+	# Ne pas réactiver une file mise en pause par son propriétaire.
+	duo117.attendre121h=true
+	restaurer121h.call_deferred()
+
+func restaurer121h():
+	if ferme or not duo117.attendre121h or cle_i=="" or association_i or demande_c:return
+	if not hors_combat.call() or duo117.en_veille or actif or surchauffe() or get_parent().charge75 or is_instance_valid(get_parent().demande70):
+		get_tree().create_timer(3.).timeout.connect(restaurer121h,CONNECT_ONE_SHOT)
+		return
+	if not verifier.call():return
+	reprise121h=true
+	lancer121g(cle_i,true)
+
+func oublier121h():
+	suite121h=false
+	reprise121h=false
+	if termux121h and is_instance_valid(get_parent().studio77):get_parent().studio77.online.set_pressed_no_signal(false)
+	termux121h=false
+	duo117.attendre121h=false
+	duo117.direct121h=false
+	duo117.reste121h=0
+	if FileAccess.file_exists(PREF121H):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(PREF121H))
+
+func signaler121h(message:String):
+	reprise121h=false
+	statut=message.get_slice("\n",0)
+	etat_relais121g=message
+	if visible and page==16:afficher(16)
+	elif visible:actualiser()
+
+func associer_i():
+	if ferme or page!=16 or demande_c or association_i or not verifier.call():return
+	lancer121g(saisie_i.text.strip_edges(),false)
+
+func lancer121g(code_local:String,tout:bool):
+	if not code_valide_i(code_local):
+		signaler121h("Saisis les 12 chiffres privés affichés dans Termux.")
+		return
+	if not hors_combat.call() or actif or is_instance_valid(duo117.requete):
+		signaler121h("Attends la fin du combat ou de la demande.")
+		return
+	if is_instance_valid(saisie_i):saisie_i.clear()
+	var s:=JSON.stringify({"action":"test","nonce":Crypto.new().generate_random_bytes(16).hex_encode()})
+	association_i=requete_i(self)
+	association_i.request_completed.connect(associe_i.bind(s,code_local,association_i,tout),CONNECT_ONE_SHOT)
+	etat_relais121g="Vérification du relais 18771…"
+	if visible and page==16:afficher(16)
+	if envoyer_i(association_i,s,code_local)!=OK:associe_i(-1,0,[],PackedByteArray(),s,code_local,association_i,tout)
+
+func retour121h(req)->bool:
+	if not is_instance_valid(req) or req!=association_i:return false
+	association_i=null
+	req.queue_free()
+	if ferme or not verifier.call():return false
+	if not hors_combat.call() or (not reprise121h and (not visible or page!=16)):
+		signaler121h("Vérification interrompue. Réessaie entre les combats.")
+		return false
+	return true
+
+func associe_i(resultat,http,headers,body,s,cle,req,tout:=false):
+	if not retour121h(req):return
+	var rep:Dictionary=verifier_i(headers,body,s,cle) if resultat==OK and http==200 else {}
+	if rep.get("etat")!="pret":
+		signaler121h(erreur_relais121g(resultat,http))
+		return
+	if cle_i!=cle:
+		if not memoire.ecrire(CLE_I,cle) or lire_i(CLE_I,12)!=cle:
+			signaler121h("Code non enregistré. Vérifie le stockage.")
+			return
+		oublier121h()
+		cle_i=cle
+	var ancien:bool=rep.get("duo")!=117
+	duo117.ancien_relais=ancien
+	if tout and not termux121h:duo117.attendre121h=true
+	# Un port ouvert ne garantit pas que le modèle llama-server est prêt.
+	association_i=requete_i(self)
+	association_i.body_size_limit=8192
+	association_i.request_completed.connect(modele121h.bind(association_i,tout,ancien),CONNECT_ONE_SHOT)
+	etat_relais121g="Relais vérifié. Contrôle du modèle Termux 18770…"
+	if visible and page==16:afficher(16)
+	if association_i.request("http://127.0.0.1:18770/health")!=OK:
+		modele121h(-1,0,[],PackedByteArray(),association_i,tout,ancien)
+
+func modele121h(resultat,http,_headers,body,req,tout:bool,ancien:bool):
+	if not retour121h(req):return
+	var j:=JSON.new()
+	if resultat!=OK or http!=200 or j.parse(body.get_string_from_utf8())!=OK or not j.data is Dictionary or j.data.get("status")!="ok":
+		var msg:="Modèle 18770 en chargement. Attends puis réessaie." if http==503 else "Modèle 18770 indisponible. Vérifie la session de Chronos ou lance bash ~/chronos70.sh dans une autre session."
+		signaler121h("Relais vérifié. "+msg)
+		return
+	var menu=get_parent()
+	var duo=duo117
+	var info:="Relais vérifié • modèle Termux prêt."
+	if not tout:
+		signaler121h(info+(" Relais ancien compatible au premier plan." if ancien else "")+" Touche Réactiver tout pour reprendre les activités.")
+		return
+	if menu.choix71 and menu.profil70==0:
+		signaler121h(info+" Le mode Sans modèle est volontaire. Choisis Dialogue IA puis réessaie.")
+		return
+	if surchauffe() or actif or duo.en_veille or is_instance_valid(duo.requete) or menu.charge75 or is_instance_valid(menu.demande70):
+		signaler121h(info+" En attente de refroidissement ou de la fin de la demande en cours.")
+		return
+	var auto_reprise:=reprise121h
+	termux121h=true
+	if not auto_reprise and not memoire.ecrire(PREF121H,"termux"):
+		info+=" Préférence valable pour cette session seulement."
+	menu.relier121h()
+	info+="\nDialogue IA, code, studio et B2 • modèle 18770. Analyses et corrections • relais 18771."
+	if not auto_reprise and duo.autorise() and not duo.carnet.etat.libre:
+		duo.activer(true)
+	duo.attendre121h=false
+	duo.ancien_relais=ancien
+	var premier_direct:bool=ancien and not duo.direct121h
+	duo.direct121h=ancien
+	duo.cle_presente=true
+	duo.intervalle=0.
+	duo.delai=0.
+	if not duo.autorise() or not duo.carnet.etat.libre:
+		info+="\nCompagnons • atelier suspendu. "+duo.carnet.message
+	else:
+		info+="\nCompagnons • "+("modèle direct, garde le jeu ouvert." if ancien else "séries confiées à Termux.")
+		if not auto_reprise and duo.carnet.etat.ticket=="" and duo.reste121h==0 and (duo.carnet.etat.serie==0 or premier_direct):
+			duo.carnet.etat.prochain=0
+	duo.statut=info.get_slice("\n",2)
+	suite121h=not auto_reprise
+	if not ticket_disque_i().is_empty():
+		signaler121h(info+"\nReprise de l’analyse en attente.")
+		reprendre_i(true)
+		return
+	signaler121h(info)
+	suivant121h()
+
+# Les demandes sont séquencées. Le B2 garde son écran, sa file et ses
+# contrôles habituels. Aucun brouillon ni aucune règle ne sont appliqués.
+func suivant121h():
+	if not suite121h:return
+	if ferme or not visible or page!=16 or not verifier.call() or not hors_combat.call() or surchauffe():
+		suite121h=false
+		return
+	if demande_c or association_i or not ticket_disque_i().is_empty() or is_instance_valid(duo117.requete) or duo117.carnet.etat.ticket!="":return
+	suite121h=false
+	var chemin:=B2J121H.FICHIER
+	if FileAccess.file_exists(chemin) or FileAccess.file_exists(chemin+".bak"):
+		var etat_b2:Dictionary=B2J121H.lire(chemin)
+		if etat_b2.is_empty():
+			signaler121h(etat_relais121g+"\nB2 • journal illisible, copies conservées.")
+			return
+		if not etat_b2.auto:
+			etat_b2.auto=true
+			if not B2J121H.sauver(memoire,etat_b2):
+				signaler121h(etat_relais121g+"\nB2 • activation non enregistrée.")
+				return
+		if etat_b2.file.is_empty():return
+	ouvrir_t()
