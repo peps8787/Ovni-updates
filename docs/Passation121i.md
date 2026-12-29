@@ -4,6 +4,8 @@
 
 **But du joueur.** Permettre à Alina d’étudier le jeu de l’intérieur, hors ligne, sous contrôle humain. Repérer des collisions suspectes, des soldats bloqués et des soldats qui se relèvent « comme des pièces d’échecs ». Inclure les observations et les indices dans l’export personnel. Une alerte reste une hypothèse. Alina ne doit ni modifier la partie ni déclencher une réparation à partir de ces observations.
 
+**Deux demandes supplémentaires pour la 121i.** Ajouter une [liaison Termux activable en bataille](#7-réflexion-termux-en-bataille) et un [bouton Questions dans le dialogue](#8-questions-et-leçons-ciblées). Ces fonctions restent à développer. Les choix techniques proposés ci-dessous préservent le contrôle du joueur.
+
 **Première tâche à la reprise.** Reproduire sur une copie de la 121h un arrêt volontaire, un vrai blocage et un relevé de soldat. Vérifier quels signaux distinguent ces cas avant de choisir des seuils. Garder les mesures de référence pour la comparaison avec la 121i.
 
 ## 1. Retrouver la bonne base
@@ -84,4 +86,47 @@ Pour chaque famille, comparer les alertes aux scènes annotées par un humain. C
 - [ ] Tester [Mise facile](../tests/121/MiseFacile.gd) avec l’ancien menu 121h encore en mémoire, puis [la relance](../tests/121/Relance.gd) dans un nouveau processus. Vérifier les deux lanceurs, Guardian, le journal, les copies de secours et la conservation des données. Distinguer les essais Linux des essais sur Android.
 - [ ] Lors de la mission de publication, vérifier le ZIP, son empreinte et son installation depuis le flux public. Le [workflow de diffusion](../.github/workflows/publier.yml) réagit aux changements de `correctifs/*.zip` sur `main`. Cette passation seule ne publie aucune version du jeu.
 
-La parole reliée au danger, la modélisation de scènes et les corrections expérimentales restent des sujets ultérieurs. Le résultat attendu de la 121i est un dossier de preuves que le joueur peut examiner.
+## 7. Réflexion Termux en bataille
+
+**Demande du joueur.** Relier les évaluations du pilote neuronal et la situation tactique au modèle local de Termux. Pouvoir activer et désactiver cette liaison dans le jeu, puis voir ce qui change après une première et une deuxième bataille.
+
+### Commande et comportement proposés
+
+- Ajouter dans le menu IA accessible en bataille un bouton **Réflexion Termux · OFF / ON**, initialement OFF. Afficher l’état réel du service, y compris « indisponible », « en attente » ou « pause thermique ». Distinguer ce bouton de **Réactiver tout** en 121h. La reconnexion du relais ne doit pas activer l’expérience à l’insu du joueur.
+- **OFF** conserve le pilote local, les leçons de Rex et les autres usages de Termux. Aucune nouvelle demande tactique. Annuler la demande tactique en cours et ignorer les réponses tardives, même après un retour sur ON. Garder la session Termux et l’association existantes.
+- **ON** vérifie les services locaux existants. Sur un événement pertinent, transmettre un résumé borné des risques évalués, du choix local, de l’objectif, des observations et des précédents pertinents. Garder l’observateur physique indépendant et hors réseau. Exclure conversations privées, clés et fichiers bruts. Limiter la fréquence et les demandes simultanées. La simulation ne doit jamais attendre le modèle.
+- Pour cette première expérience, Alina peut afficher un avis motivé, signaler un risque au joueur ou formuler une question. Montrer la décision locale et l’avis séparément. Aucun ordre exécuté par Termux, aucune écriture directe dans les poids, les scripts ou la scène. Si la situation a changé, écarter l’avis et compter le motif. Une explication générée ne prouve pas ce qui a causé une décision.
+- Raccorder le contrôle à STOP, Guardian, la chauffe et la pause. Sur panne ou délai dépassé, continuer localement. Vérifier les conflits avec les autres usages du modèle 18770. Repartir du contrôle de disponibilité de 121h et de la télémétrie de 121e. Le bouton du salon privé reste indépendant.
+
+### Bilan après chaque bataille
+
+Proposer **Laboratoire → Mes progrès → Comparer les batailles**. Après la première bataille, afficher une référence. Après la deuxième, afficher les deux bilans côte à côte et leurs écarts, même si les deux batailles étaient sur ON. Séparer les périodes d’une bataille où le joueur a changé de mode et la marquer « mixte ».
+
+Inclure dans les deux exports personnels les éléments suivants, sous une rubrique versionnée distincte du journal physique.
+
+| À comparer | Mesures à enregistrer |
+| --- | --- |
+| Conditions | Identifiant du combat, scène, durée, difficulté si disponible, état demandé et effectif, changements horodatés, temps réellement connecté, modèle si connu |
+| Réactions | Événement, risques estimés, action locale avant la réponse, avis et justification courte, délai, avis affiché ou ignoré, action réellement observée ensuite, résultat mesurable ou inconnu |
+| Évolution | Évaluations, écarts, replis, dégâts et pertes rapportés à la durée, leçons apprises et réutilisées, empreintes des poids avant et après, incidents et questions nouvelles |
+| Coût | FPS, temps physique, niveau thermique, interruptions, délais dépassés et réponses périmées |
+
+**Essai témoin.** Comparer OFF puis ON sur une même mission avec deux copies du même profil initial. Refaire en ordre inverse. À part, enchaîner deux parties sur le même profil pour mesurer ce qui persiste. Deux batailles donnent un premier constat. La progression du joueur, les événements aléatoires et les leçons reçues peuvent aussi expliquer les écarts. Ne pas attribuer automatiquement un changement à Termux.
+
+## 8. Questions et leçons ciblées
+
+**Demande du joueur.** Dans le dialogue, un petit bouton **Questions** ouvre les questions qu’Alina souhaite poser au joueur. Le joueur peut lui enseigner précisément ce qui lui manque, notamment en programmation.
+
+1. Partir d’une difficulté identifiable, comme un test échoué, une incohérence entre deux essais ou une notion de code absente des leçons. Rattacher la question à l’événement. Regrouper les doublons. Sans question pertinente, afficher un état vide. Ne pas interrompre la bataille.
+2. Présenter **Ce que j’ai observé**, **Ce que je ne comprends pas** et **Ma question**. Exemple fictif — « Le garde a un ordre de marche mais sa position ne change pas. En GDScript, comment vérifier s’il est bloqué contre un mur ou si son ordre a été annulé ? »
+3. Proposer **Donner une leçon**, **Plus tard** et **Écarter**. Accepter une explication ou un extrait de code. Permettre au joueur de relire, corriger ou retirer la leçon. Réutiliser les contrôles du carnet de code dans `Diagnostic47.gd` autour de `memoriser85` et `lire84`. Aucun code fourni ou généré ne doit être exécuté automatiquement.
+4. Conserver localement le lien entre question, réponse, contexte et sujet. À la prochaine difficulté comparable, retrouver la leçon et permettre à Alina de reformuler ce qu’elle en a compris. Distinguer **réponse reçue**, **leçon réutilisée** et **résultat vérifié**. La mémorisation d’un exemple ne réentraîne pas le modèle de langage.
+5. Garder les questions et les leçons accessibles sans Termux. Proposer des questions formulées localement à partir des événements quand le modèle est indisponible. Exporter les identifiants, sujets, statuts, réutilisations et résultats, en excluant les secrets et les messages privés. Laisser au joueur le choix d’inclure ses extraits de code.
+
+### Contrôles supplémentaires avant diffusion
+
+- [ ] OFF, ON, OFF pendant une réponse, ON de nouveau, puis changement de bataille. Vérifier l’absence de réponse périmée et de demande tactique en mode OFF. Tester STOP, chauffe, absence du modèle et pause sans perturber le B2 ni les analyses.
+- [ ] Rejouer deux combats comparables puis un combat mixte. Rapprocher les valeurs à l’écran et les JSON après relance. Distinguer absence de différence, absence de données et service indisponible.
+- [ ] Provoquer une question de code, la différer, y répondre, relancer et retrouver la leçon dans un cas proche. Vérifier la déduplication, le retrait, la confidentialité et l’absence d’exécution. Contrôler que les questions restent accessibles quand la liaison tactique est coupée.
+
+La modélisation de scènes et les corrections automatiques ne font pas partie de cette expérience.
