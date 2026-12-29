@@ -23,7 +23,8 @@ var generation:=0
 var lecture_seule:=false
 var compte:={"batailles":0,"echantillons":0,"refus":0,"paires":0,"poses":0,
 	"releves_mesures":0,"incomplets":0,"hors_couverture":0,"pauses":0,
-	"pertes_intervalle":0,"fiches_evincees":0,"cpu_us":0,"pic_us":0}
+	"pertes_intervalle":0,"fiches_evincees":0,"cpu_us":0,"pic_us":0,"cpu_refus_us":0,
+	"tours":0,"maximum_suivis":0,"maximum_troupes":0}
 var session:=""
 var combat:=0
 var scene:=""
@@ -33,8 +34,10 @@ var seconde_sonde:=0.
 var chaud:=false
 var scene_id:=0
 var curseur:=0
+var tour:=0
 var delai:=0.
 var releves:={}
+var poses_ecartees:={}
 var pas:={}
 var contacts:={}
 var grille:={}
@@ -53,6 +56,9 @@ func _init():
 		trouve=true
 		var d:=lire(chemin)
 		if d.is_empty():
+			erreurs+=1
+			continue
+		if int(d.generation)%2!=i:
 			erreurs+=1
 			continue
 		if d.generation<=generation:continue
@@ -74,14 +80,20 @@ func lire(chemin:String)->Dictionary:
 	var texte:=brut.substr(65)
 	f.close()
 	if brut.substr(64,1)!="\n" or texte.sha256_text()!=empreinte:return {}
-	var d=JSON.parse_string(texte)
+	var json:=JSON.new()
+	if json.parse(texte)!=OK:return {}
+	var d=json.data
 	if not d is Dictionary or d.get("version")!=VERSION or not d.get("actif") is bool:return {}
-	if not d.get("generation") is float or d.generation<1 or d.generation>1e12:return {}
+	if not d.get("generation") is float or d.generation<1 or d.generation>1e12 or int(d.generation)!=d.generation:return {}
 	if not d.get("fiches") is Array or d.fiches.size()>MAX_FICHES or not d.get("compte") is Dictionary:return {}
 	for k in compte:
 		if not d.compte.get(k) is float or d.compte[k]<0 or not is_finite(d.compte[k]):return {}
 	for r in d.fiches:
 		if not r is Dictionary or not r.has_all(["id","type","combat","unite","zone","debut_s","fin_s","mesures","explication"]):return {}
+		for cle in ["combat","unite","mesures"]:
+			if not r[cle] is float or not is_finite(r[cle]):return {}
+		for cle in ["id","zone","explication"]:
+			if not r[cle] is String:return {}
 		if r.type not in ["blocage","collision","relevé"] or not r.debut_s is float or not r.fin_s is float:return {}
 	return d
 
@@ -107,6 +119,8 @@ func sauver()->bool:
 func exporter()->Dictionary:
 	return {"version":VERSION,"actif":actif,"etat":etat,"alerte":alerte,"en_memoire":sale,
 		"consultatif":true,"reference":"Seuils provisoires du banc, données de terrain insuffisantes",
+		"seuils":{"blocage_s":DELAI_PAS,"collision_s":DELAI_CONTACT,"penetration_m":SEUIL_EMBOITEMENT,
+			"saut_m":SEUIL_SAUT,"intervalle_max_s":MAX_INTERVALLE},
 		"limite_fiches":MAX_FICHES,"compte":compte.duplicate(),"fiches":fiches.duplicate(true)}
 
 func commencer(id:String,numero:int):
@@ -115,6 +129,7 @@ func commencer(id:String,numero:int):
 	combat=numero
 	sequence=0
 	temps=0.
+	if not actif:return
 	compte.batailles+=1
 	sale=true
 
@@ -134,6 +149,7 @@ func basculer():
 
 func couper(motif:String):
 	etat=motif
+	dernier_monde=0
 	if not actif_en_jeu:return
 	var a=source.get_ref() if source else null
 	if is_instance_valid(a) and a.is_connected("pas_refuse121i",refus):a.disconnect("pas_refuse121i",refus)
@@ -144,6 +160,7 @@ func couper(motif:String):
 	contacts.clear()
 	grille.clear()
 	releves.clear()
+	poses_ecartees.clear()
 	curseur=0
 	delai=0.
 	seconde_sonde=0.
@@ -170,14 +187,13 @@ func suivre(jeu,op,dt:float,sonde:Callable,intervention:bool):
 	if dt<=0. or dt>MAX_INTERVALLE or (dernier_monde and Time.get_ticks_msec()-dernier_monde>450):
 		compte.pertes_intervalle+=1
 		couper("Intervalle excessif")
-		dernier_monde=0
 		return
-	dernier_monde=Time.get_ticks_msec()
 	var debut:=Time.get_ticks_usec()
 	if scene_id!=op.get_instance_id() or (source and source.get_ref()!=a):
 		couper("Changement de scène")
 		scene_id=op.get_instance_id()
 		scene=jeu.scene_file_path.get_file() if jeu.scene_file_path!="" else "Temple"
+	dernier_monde=Time.get_ticks_msec()
 	if not actif_en_jeu:
 		if a.has_signal("pas_refuse121i"):
 			source=weakref(a)
@@ -189,6 +205,7 @@ func suivre(jeu,op,dt:float,sonde:Callable,intervention:bool):
 	if delai<=0.:
 		lot(jeu.guards,op.units,a)
 	for id in releves.keys():pose(id,a)
+	compte.maximum_suivis=maxi(compte.maximum_suivis,pas.size()+contacts.size()+releves.size())
 	var cout:=Time.get_ticks_usec()-debut
 	compte.cpu_us+=cout
 	compte.pic_us=maxi(compte.pic_us,cout)
@@ -204,6 +221,8 @@ func valable(g,a)->bool:
 func lot(dehors:Array,dedans:Array,a):
 	var total:=dehors.size()+dedans.size()
 	if curseur==0:
+		tour+=1
+		compte.maximum_troupes=maxi(compte.maximum_troupes,total)
 		grille.clear()
 		for serie in [pas,contacts]:
 			for cle in serie.keys():
@@ -217,15 +236,28 @@ func lot(dehors:Array,dedans:Array,a):
 		var id:int=g.get_instance_id()
 		if g.ragdoll or g.rising>0.:
 			pas.erase(id)
+			if poses_ecartees.has(id):
+				poses_ecartees[id]=tour
+				continue
 			if not releves.has(id):
-				if releves.size()>=MAX_POSES:
+				if not g.ragdoll:
+					# Le début était hors champ. Compter une seule séquence incomplète.
+					invalider(id)
+				elif releves.size()>=MAX_POSES:
 					compte.hors_couverture+=1
-				else:releves[id]={"unite":weakref(g),"lod":g.visual_lod,"dernier":{},"phase":false}
+				else:releves[id]={"unite":weakref(g),"lod":g.visual_lod,"dernier":{},"phase":false,"manuel":manuel}
 			continue
+		poses_ecartees.erase(id)
 		if g.walking:pas.erase(id)
 		rapprocher(g,a)
 	curseur+=LOT
 	if curseur>=total:
+		# Une paire non revue pendant ce tour ne prolonge pas l'épisode précédent.
+		for cle in contacts.keys():
+			if contacts[cle].tour!=tour:contacts.erase(cle)
+		for cle in poses_ecartees.keys():
+			if poses_ecartees[cle]!=tour:poses_ecartees.erase(cle)
+		compte.tours+=1
 		curseur=0
 		delai=.05
 
@@ -238,7 +270,7 @@ func noter(e:Dictionary,g,genre:String,raison:String,indices:Dictionary):
 		e.fiche={"id":session+"-"+str(sequence),"session":session,"combat":combat,"scene":scene,
 			"type":genre,"zone":"intérieur" if g.indoor else "parvis","unite":g.index,
 			"apparition":str(g.get_instance_id()),"debut_s":e.debut,"explication":raison,
-			"intervention_possible":manuel,"hypothese":true}
+			"intervention_possible":e.manuel,"hypothese":true}
 		if fiches.size()>=MAX_FICHES:
 			fiches.pop_front()
 			compte.fiches_evincees+=1
@@ -253,10 +285,15 @@ func noter(e:Dictionary,g,genre:String,raison:String,indices:Dictionary):
 # une vitesse nulle ou une attente en formation ne suffisent jamais.
 func refus(g,but:Vector3):
 	if not actif_en_jeu or not source:return
+	var debut:=Time.get_ticks_usec()
+	suivre_refus(g,but)
+	compte.cpu_refus_us+=Time.get_ticks_usec()-debut
+
+func suivre_refus(g,but:Vector3):
 	var a=source.get_ref()
 	if not is_instance_valid(a) or not is_instance_valid(g):return
 	var id:int=g.get_instance_id()
-	if not a.moving or not valable(g,a) or g.ragdoll or g.rising>0. or g.held_until>a.age or ("stagger" in g and g.stagger>0.):
+	if not a.moving or not valable(g,a) or g.get_tree().paused or g.ragdoll or g.rising>0. or g.held_until>a.age or ("stagger" in g and g.stagger>0.):
 		pas.erase(id)
 		return
 	var p:Vector3=g.position
@@ -270,14 +307,16 @@ func refus(g,but:Vector3):
 		if e.is_empty() and pas.size()>=MAX_SUIVIS:
 			compte.hors_couverture+=1
 			return
-		e={"debut":temps,"fin":temps,"n":0,"p":p,"but":but}
+		e={"debut":temps,"fin":temps,"n":0,"p":p,"but":but,"manuel":manuel,"detours":0}
 		pas[id]=e
+	e.manuel=e.manuel or manuel
+	if "detour41" in g and g.op.elapsed<g.detour41:e.detours+=1
 	e.fin=temps
 	e.n+=1
 	if temps-e.debut>=DELAI_PAS and e.n>=6:
 		noter(e,g,"blocage","Pas refusés à répétition vers une destination éloignée.",
-			{"depart":xyz(e.p),"position":xyz(p),"objectif":xyz(but),"distance_m":p.distance_to(but),
-			"trajet_m":e.p.distance_to(p),"tentatives_refusees":e.n,"seuil_s":DELAI_PAS,"cause":"inconnue"})
+			{"repere":"local","depart":xyz(e.p),"position":xyz(p),"objectif":xyz(but),"distance_m":p.distance_to(but),
+			"trajet_m":e.p.distance_to(p),"tentatives_refusees":e.n,"dont_detours":e.detours,"seuil_s":DELAI_PAS,"cause":"inconnue"})
 
 # Proxies de soldats debout seulement. Grille renouvelée à chaque tour.
 func capsule(g)->float:
@@ -317,13 +356,18 @@ func rapprocher(g,a):
 					if e.is_empty() and contacts.size()>=MAX_SUIVIS:
 						compte.hors_couverture+=1
 						continue
-					e={"debut":temps,"n":0,"avant":[xyz(p),xyz(q)]}
+					e={"debut":temps,"n":0,"avant":[xyz(p),xyz(q)],"premier":id,"manuel":manuel}
 					contacts[paire]=e
+				if e.get("tour")==tour:continue
+				e.tour=tour
+				e.manuel=e.manuel or manuel
 				e.fin=temps
 				e.n+=1
 				if temps-e.debut>=DELAI_CONTACT and e.n>=4:
-					noter(e,g,"collision","Deux capsules restent imbriquées.",
-						{"autre":u.index,"apparition_autre":str(voisin),"avant":e.avant,"apres":[xyz(p),xyz(q)],
+					var meme_ordre:bool=id==e.premier
+					noter(e,g if meme_ordre else u,"collision","Deux capsules restent imbriquées.",
+						{"autre":u.index if meme_ordre else g.index,"apparition_autre":str(voisin if meme_ordre else id),
+						"avant":e.avant,"apres":[xyz(p),xyz(q)] if meme_ordre else [xyz(q),xyz(p)],
 						"ecart_m":ecart,"penetration_m":profondeur,"seuil_m":SEUIL_EMBOITEMENT,"seuil_s":DELAI_CONTACT})
 	if not grille.has(cellule):grille[cellule]=[]
 	if grille[cellule].size()<8:grille[cellule].append(weakref(g))
@@ -331,6 +375,7 @@ func rapprocher(g,a):
 
 func invalider(id:int):
 	compte.incomplets+=1
+	poses_ecartees[id]=tour
 	releves.erase(id)
 
 static func points(m:Dictionary)->Dictionary:
@@ -342,6 +387,7 @@ static func points(m:Dictionary)->Dictionary:
 # (Pantin.LIMBS) en coordonnées mondiales, y compris avant le rattachement.
 func pose(id:int,a):
 	var e:Dictionary=releves[id]
+	e.manuel=e.manuel or manuel
 	var g=e.unite.get_ref()
 	if not valable(g,a) or g.visual_lod!=e.lod or g.vat_active or g.parts.size()<13:
 		invalider(id)

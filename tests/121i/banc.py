@@ -58,23 +58,45 @@ def tester(source, rep):
         env = {k: v for k, v in os.environ.items() if not k.startswith("XDG_")}
         env["HOME"] = str(rep / profil)
         Path(env["HOME"]).mkdir(exist_ok=True)
-        cmd = [GODOT, "--headless", "--quit-after", "600", "-s", nom+".gd", "--", *args]
+        cadence = ["--fixed-fps", "60"] if nom == "Mise109m" else []
+        cmd = [GODOT, "--headless", *cadence, "--quit-after", "600", "-s", nom+".gd", "--", *args]
         proc = subprocess.run(cmd, cwd=jeu, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              timeout=75, text=True)
+                              timeout=180 if nom == "Scene188" else 90, text=True)
         print(proc.stdout, flush=True)
         assert proc.returncode == 0 and marque in proc.stdout and "ERROR:" not in proc.stdout, nom
         return proc.stdout
 
+    if "--109m" in sys.argv:
+        # Deux variantes historiques, une seule peut correspondre à la copie.
+        depart = jeu / "ovni/Depart.gd"
+        for path in (ROOT / "archives/109-auto").glob("109m-*.zip"):
+            with ZipFile(path) as z:
+                e, = json.loads(z.read("manifest.json"))["entries"]
+                if sha(depart.read_bytes()) != e["old"]:
+                    continue
+                data = z.read("payloads/ovni/Depart.gd.bin")
+                assert sha(data) == e["new"]
+                depart.write_bytes(data)
+                print("LANCEUR", path.name, flush=True)
+                break
+        else:
+            raise ValueError("Option --109m réservée à une copie avec le lanceur 109 initial.")
     verifier(jeu, ROOT / "correctifs/121h-Alina.zip")
     trace = essai("Temoin", "TEMOIN_OK", "temoin").split("TEMOIN_OK ")[1].splitlines()[0]
     archive = paquet(rep)
-    essai("MiseFacile", "MISE_FACILE_OK", "transition", str(rep), "121h", archive.name)
+    if "var relance_requise" in (jeu / "ovni/Depart.gd").read_text(encoding="utf-8"):
+        essai("Mise109m", "RELANCE_REQUISE_OK", "transition", str(rep))
+    else:
+        essai("MiseFacile", "MISE_FACILE_OK", "transition", str(rep), "121h", archive.name)
     uid = verifier(jeu, archive)
     essai("Relance", "RELANCE_121i_OK", "transition", "121i")
     assert "TEMOIN_OK "+trace in essai("Physique", "PHYSIQUE_OK", "mesures")
+    essai("Cas", "CAS_OK", "cas")
     essai("Relecture", "RELECTURE_OK", "mesures", "--copie-jetable")
     essai("Memoire", "MEMOIRE_OK", "lecons", "init")
     essai("Memoire", "MEMOIRE_OK", "lecons")
+    if "--test188" in sys.argv:
+        essai("Scene188", "TEST188_OK", "test188", "121i")
     essai("SecoursG", "SECOURS_OK", "secoursG", "--copie-jetable")
     # Même exercice de secours avec la copie et le journal propres à l'observateur.
     secours = (jeu / "SecoursG.gd").read_text(encoding="utf-8")

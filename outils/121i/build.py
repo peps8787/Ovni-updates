@@ -127,13 +127,27 @@ def signaux():
     signature = "func pas116(g,direction:Vector3,dt:float)->void:"
     fin = "\t\tg.position=next\n\t\tg.walking=true\n\t\treturn\n"
     salle = "\t\t\t\tposition=arrivee31\n\t\t\t\twalking=true\n\t\t\t\tbreak\n"
-    return [
-        ancre(action, signature, "signal pas_refuse121i(unite,objectif:Vector3)\n\n" + signature),
-        ancre(action, fin, fin + "\tif not clearing and dt>0.:pas_refuse121i.emit(g,g.position+direction)\n"),
-        ancre("play/HallGuard.gd", salle, salle +
-              '\t\tif not walking and dt>0. and op.game.actions.has_signal("pas_refuse121i"):\n'
-              '\t\t\top.game.actions.emit_signal("pas_refuse121i",self,goal)\n'),
+    # Le détour local change toutes les 0,85 s sans annuler l'ordre de marche.
+    # Mémoriser l'objectif juste avant cette rotation, sans le réaffecter au garde.
+    limite = "\tif op.temple_v9 and not op.visite92 and not op.beach:\n\t\tif not allied and get_meta(\"poste20\",100)<6"
+    detour = "\t\tif op.elapsed<detour41:\n\t\t\tgoal=position+"
+    refs = [
+        ancre("play/HallGuard.gd", limite, "\tvar objectif121i:=goal\n" + limite),
+        ancre("play/HallGuard.gd", detour, "\t\tobjectif121i=goal\n" + detour),
     ]
+    for prefixe in ("", "origine119/"):
+        debut = "func move_guard(g, direction: Vector3, dt:float) -> void:" if prefixe else signature
+        stop = salle.replace("position=arrivee31", "position=op.limit_room(next,position)") if prefixe else salle
+        objectif = "goal" if prefixe else "objectif121i"
+        refs.extend([
+            ancre(prefixe + action, debut, "signal pas_refuse121i(unite,objectif:Vector3)\n\n" + debut),
+            ancre(prefixe + action, fin, fin +
+                  "\tif not clearing and dt>0.:pas_refuse121i.emit(g,g.position+direction)\n"),
+            ancre(prefixe + "play/HallGuard.gd", stop, stop +
+                  '\t\tif not walking and dt>0. and op.game.actions.has_signal("pas_refuse121i"):\n'
+                  f'\t\t\top.game.actions.emit_signal("pas_refuse121i",self,{objectif})\n'),
+        ])
+    return refs
 
 
 def build(dest):
