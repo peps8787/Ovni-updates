@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[Alina 120 · Réseau neuronal](docs/Alina120.md)** · Après la 119, touche **Mise facile** et rouvre le projet sans enregistrer. Active **Menu IA**, joue un combat puis consulte **Laboratoire → Mes progrès**.
+
 **[Temple 115 · Observation et commandant droïde](docs/Temple115.md)** · En bataille, ouvre **Pause → Statistiques → Observation**. Le char et son escorte peuvent éliminer Alina pour la partie. **Reprendre le combat** permet de lui prêter main-forte.
 
 **[Temple 114 · Tank et embuscade](docs/Temple114.md)** · Après la 113, lance **Mise facile** et rouvre le projet sans enregistrer les anciens scripts. En bataille, ouvre **Menu IA → Nouveautés** pour placer le groupe et comparer les réactions d’Alina.
