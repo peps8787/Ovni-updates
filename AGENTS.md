@@ -2,6 +2,10 @@
 
 Objectif du joueur : choisir son serveur une fois, puis laisser ALINA analyser les combats, tester ses corrections, conserver les améliorations vérifiées et revenir en arrière en cas de régression. Préserver la déconnexion volontaire, STOP, Guardian et les sauvegardes. Éviter les validations répétitives. Distinguer reconnexion, analyse, brouillon et application effective. Ne pas annoncer une capacité sans test.
 
+## Reprise après la 121h
+
+Pour préparer la 121i, lire le [JTOP de passation](docs/Passation121i.md). La 121h est la dernière version vérifiée dans ce journal. Le prochain chantier porte sur l’observation des collisions, des blocages et des relevés des soldats, avec export des preuves et sans correction automatique. La note distingue les essais effectués des travaux à venir et précise les limites du banc de test.
+
 ## Incident récurrent 109i → 109j puis 109j → 109L
 
 Lire docs/Reprise109k.md. Après Mise facile, CHRONOS affichait encore 109j avec « Mise à jour détectée » et « Secours 109g ». Le menu chargé différait du fichier sur disque. Le titre seul ne prouve ni échec d’installation ni corruption.
