@@ -1,0 +1,30 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Test188 en jeu (-4.360057, -10.8, 100.7556) veille protection 5 Réseau neuronal actif   •   Pilotage 121e • réseau 13 → 8 → 1 et expérience locale
+Poids fournis   •   1059 consultations en direct   •   0 actions modifiées
+51 résultats appris en direct   •   22 / 200 épreuves récentes   •   gain moyen -0.0538
+Dernier passage en combat · 379 évaluations des risques · 1059 décisions · 0 changements · 51 apprentissages
+Risques du réseau et de l’historique · 2 choix différents sur 727 comparaisons
+Déplacement · sans risques tenir · avec risques deborder
+Dernier arbitrage • veille → veille
+0 consultations sur historique
+Expérience de combat • 0 observations tirées de 0 combats récents
+Rex • Progressions 9 • Revers 0 • flancs • progression sans perte de PV
+Escouade de Rex • leçons / revers / reprises par Alina
+dispersion • 1 / 0 / 39
+repli • 1 / 0 / 0
+Dernière tactique reprise • dispersion
+Décisions de la session • 298 résultats de commande
+Action • veille (242)
+Déplacement • direct (163)
+Cible • intercepter (137)
+Arme • pistolet (137)
+Combat • attaquer (137)
+Escouade • renforcer (6)
+Formation • protection (79)
+Tirs du groupe • autonomes (79)
+Espacement • espacer (79)
+HUD Appris · veille · succès  |  379 éval.   2 écarts   51 appris
+PREUVE 379.0 1059.0 727.0 2.0 51.0 { "action": "veille", "echec": false, "risque_apres": 0.22319184395477, "risque_avant": 0.25829659186445 }
+INCIDENTS_OK 2
+DIRECT_OK Test188

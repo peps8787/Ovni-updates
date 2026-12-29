@@ -1,0 +1,773 @@
+--- a/Atelier109.gd
++++ b/Atelier109.gd
+@@ -78,5 +78,5 @@
+ 	colonne.add_child(haut)
+ 	var nom := label(haut,29,"66e4c4")
+-	nom.text="ALINA     /     Laboratoire 121d"
++	nom.text="ALINA     /     Laboratoire 121e"
+ 	nom.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ 	retour109=bouton(haut,"Retour",fermer)
+@@ -653,4 +653,20 @@
+ 	actualiser()
+ 
++func prochain_brouillon121e():
++	if ferme or page!=15 or demande_c or not visible:return
++	var liste:Array=memoire.d.journal
++	for pas in liste.size():
++		var j:=posmod(index_fiche-1-pas,liste.size())
++		if liste[j].statut!="brouillon":continue
++		index_fiche=j
++		for i in memoire.d.combats.size():
++			if memoire.d.combats[-1-i].id==liste[j].combat:
++				selection=i
++				indice=0
++				proposition={}
++				break
++		afficher(15)
++		return
++
+ func afficher_fiche() -> void:
+ 	var d: Dictionary = memoire.d
+@@ -706,4 +722,7 @@
+ 	if not d.combats.is_empty() and f.combat!=combat().id:
+ 		detail(fiche_code,"Journal du combat %d • distinct du combat %d sélectionné pour analyse."%[f.combat,combat().id],19,"ffcf89")
++	var restants:=journal.filter(func(h):return h.statut=="brouillon").size()
++	if restants>0:
++		bouton(fiche_code,"Examiner les brouillons · %d en attente"%restants,prochain_brouillon121e)
+ 	var historique := OptionButton.new()
+ 	historique.custom_minimum_size.y=50
+@@ -767,4 +786,10 @@
+ 		return
+ 	statut=SUIVI.decider(memoire,f,choix)
++	if choix=="refusée" and f.statut=="classée":
++		var disque:Dictionary=memoire.lire(memoire.FICHIER)
++		if disque.is_empty() or index_fiche>=disque.journal.size() or disque.journal[index_fiche].statut!="classée" or disque.journal[index_fiche].id!=f.id:
++			statut="Refus non confirmé sur disque. Vérifie le stockage."
++		else:
++			statut="L%d · refus enregistré et vérifié."%f.ligne
+ 	if choix in ["acceptée","retirée"] and f.statut==choix and is_same(f,memoire.d.journal[index_fiche]):
+ 		# Contrôler ce qui sera réellement recompilé après redémarrage.
+@@ -788,4 +813,8 @@
+ 	match int(f.ligne):
+ 		437:return "Sortie de fatigue • une faible progression ne suffit pas à prouver un épuisement."
++		491:return "Distance d’arrêt au sabre. Une baisse oblige Alina à se rapprocher. Vérifier les obstacles avant de changer ce seuil."
++		624:return "Contact de lame. La distance entre la lame et le centre de la cible détermine la touche. Conserver le contrôle des obstacles."
++		918:return "Poste masqué. Tester un repli de 1,25 m dans le couloir avant de resserrer le rang."
++		945:return "Paroi. Essayer le côté opposé quand la première tangente est bloquée."
+ 		595:return "Rangement du sabre • avec les réglages d’origine, une frappe à 13 laisse 4 points. Le seuil de 5 peut interrompre le geste."
+ 		608:return "Départ du geste • au-delà de 2,10 m, la cible doit se rapprocher avant le contact si la limite d’origine est active."
+@@ -793,5 +822,5 @@
+ 
+ func texte_fiche_q(f:Dictionary)->String:
+-	var lignes:=PackedStringArray(["Alina 116b • combat %d • %s"%[f.combat,f.statut],FICHE.correction(f),OBS.MOTIFS[f.cle]])
++	var lignes:=PackedStringArray(["Alina 121e • combat %d • %s"%[f.combat,f.statut],FICHE.correction(f),OBS.MOTIFS[f.cle]])
+ 	var avis:=avis110(f)+"\n"+prudence_q(f)
+ 	if avis!="":lignes.append(avis)
+--- a/Autonomie107.gd
++++ b/Autonomie107.gd
+@@ -289,5 +289,5 @@
+ 	ranger()
+ 	menace=null
+-	trace.forget(); annuler121()
++	trace.forget(); annuler121(); reinitialiser121e()
+ 	essais.clear()
+ 	latere=Vector3.ZERO
+@@ -328,5 +328,5 @@
+ 
+ func _exit_tree():
+-	retour115.enregistrer(); savoir.enregistrer(); sauver120()
++	retour115.enregistrer(); savoir.enregistrer(); sauver120(); observation109.sauvegarder_s()
+ 
+ func ranger():
+@@ -523,5 +523,5 @@
+ 		if gain>.15 or retour115.paroi116<=0.:savoir.resultat(essais.k,gain>.15)
+ 		if gain<=.15:observation109.noter("trajet",self,{"gain_cm":roundi(gain*100),"but":essais.k})
+-		essais.clear()
++		mesure_detour121e(gain); essais.clear()
+ 	objectif=but
+ 	var longueur:=plat(but-global_position).length()
+@@ -538,5 +538,5 @@
+ 	if longueur>5. and not epargne and not epuisee:intention="Te rejoindre"
+ 	elif intention=="Te suivre":intention="Accompagner"
+-	direction=chemin(but,temps)*allure121
++	direction=direction121e(but,temps)*allure121
+ 	# Freiner en approchant du point, même quand les perceptions sont espacées.
+ 	direction*=minf(1.,(longueur-rayon*.75)/maxf(.1,decision*2.45))
+@@ -562,5 +562,5 @@
+ 	var contact:=KinematicCollision3D.new()
+ 	if blocage>.48 or detour>7.:
+-		observation109.noter("blocage",self,{"blocage_ms":roundi(blocage*1000),"detour_ms":roundi(detour*1000)})
++		incident121e()
+ 		cote=-cote
+ 		latere=Vector3.ZERO
+@@ -937,6 +937,6 @@
+ 				return recul
+ 	if obstacles_r[i]==3:
+-		observation109.noter("placement",self,{"poste":i+1,"plan":plan108,"refus":3})
+-	return Vector3.INF
++		observation109.noter("placement",self,{"poste":i+1,"plan":plan108,"refus":3,"cause":"ligne bloquée"})
++	return poste_proche121e(i,cible,axe)
+ 
+ # Appel après test_move, sur une tangente autorisée. Un simple ralentissement
+@@ -944,5 +944,5 @@
+ func longer_r(but:Vector3,normale:Vector3,contact:=Vector3.INF)->Vector3:
+ 	var autre_cote := false
+-	var libre_r:=voie(latere)
++	var libre_r:=tangente121e(normale)
+ 	if normale.is_zero_approx() or latere.is_zero_approx():return libre_r
+ 	contacts_r+=1
+@@ -1044,5 +1044,5 @@
+ func percevoir121(nombre:Vector2i,portee:float):
+ 	situation121={"zone":savoir.zone,"energie":energie,"pv":vie,"amis":nombre.x,"ennemis":nombre.y,"groupe":effectif108}
+-	neurones120.pilote.percevoir(neurones120,situation121,portee,danger,degats_recents)
++	neurones120.percevoir121e(situation121,portee,danger,degats_recents)
+ 
+ func cibler121(prioritaire,nombre:Vector2i):
+@@ -1200,5 +1200,5 @@
+ 		if k!="":noms.append(k)
+ 	if action in ["assaut","garde"]:noms.append("attaquer" if offensive121 else "parer")
+-	if not attente120.is_empty() and attente120.noms==noms:return
++	if not attente120.is_empty():conserver_traces121e(noms); return
+ 	var traces:=[]
+ 	for nom in noms:traces.append(neurones120.pilote.trace(nom))
+@@ -1373,2 +1373,85 @@
+ 	elif maxf(gain,autre)<-.35 and rex.health<avant.pv:n.lecon_rex121(ordre,avant.traces,false)
+ 	return vue
++
++
++# Deux fenêtres consécutives de détour sans progrès vers le même but.
++# Garder l’inertie du choix sur une paroi, sans forcer une traversée.
++var derive121e:={}
++var attente_cote121e:=0.
++var cote_force121e:=Vector3.ZERO
++var normale_force121e:=Vector3.ZERO
++var delai_postes121e:=[0.,0.,0.,0.,0.]
++
++func reinitialiser121e():
++	derive121e.clear()
++	attente_cote121e=0.
++	cote_force121e=Vector3.ZERO
++
++func mesure_detour121e(gain:float):
++	if essais.k!="detour" or gain>.15 or latere.is_zero_approx():
++		derive121e.clear()
++		return
++	var t:float=observation109.temps
++	if derive121e.is_empty() or derive121e.action!=action or t-derive121e.t>1.5 or plat(essais.p-derive121e.but).length()>.65:
++		derive121e={"but":essais.p,"t":t,"action":action,"gain":gain}
++		return
++	var cumul:float=gain+derive121e.gain
++	derive121e.clear()
++	if cumul>=0. or t<attente_cote121e:return
++	observation109.noter("blocage",self,{"cause":"détour régressif","gain_cm":roundi(cumul*100),
++		"blocage_ms":roundi(blocage*1000),"detour_ms":roundi(detour*1000)})
++	attente_cote121e=t+3.
++	cote_force121e=-latere
++	normale_force121e=Vector3.ZERO
++	detour=0.
++
++func direction121e(but:Vector3,temps:float)->Vector3:
++	if not derive121e.is_empty() and (derive121e.action!=action or plat(but-derive121e.but).length()>.65):derive121e.clear()
++	var resultat:=chemin(but,temps)
++	if detour==0.:cote_force121e=Vector3.ZERO
++	return resultat
++
++func tangente121e(normale:Vector3)->Vector3:
++	if not cote_force121e.is_zero_approx():
++		if observation109.temps>=attente_cote121e or (not normale_force121e.is_zero_approx() and normale_force121e.dot(normale)<.94):
++			cote_force121e=Vector3.ZERO
++		else:
++			var essai:=voie(cote_force121e)
++			if essai.dot(cote_force121e)>.48 and autorise(global_position+essai*1.12):
++				normale_force121e=normale
++				latere=cote_force121e
++				return essai
++			cote_force121e=Vector3.ZERO
++	return voie(latere)
++
++func incident121e():
++	observation109.noter("blocage",self,{"cause":"immobilité" if blocage>.48 else "détour prolongé",
++		"blocage_ms":roundi(blocage*1000),"detour_ms":roundi(detour*1000)})
++
++func poste_proche121e(i:int,cible:Vector3,axe:Vector3)->Vector3:
++	# Quand le poste est refusé à répétition, resserrer latéralement le rang.
++	# Limiter les sondages inutiles. Ne jamais forcer un poste occupé.
++	if obstacles_r[i]<3 or observation109.temps<delai_postes121e[i]:return Vector3.INF
++	var lateral:=axe.cross(Vector3.UP)
++	var distance:=lateral.dot(cible-global_position)
++	if absf(distance)<.9:return Vector3.INF
++	var p:=cible-lateral*signf(distance)*minf(.85,absf(distance)*.5)
++	if autorise(p) and (p.z<=27. if interieur108 else p.z>=28.) and plat(p-global_position).length_squared()>=1.44:
++		var y:=sol(p)
++		if is_finite(y) and absf(y-global_position.y)<.76:
++			p.y=y
++			var libre:=true
++			for j in cibles108.size():
++				if i!=j and cibles108[j].is_finite() and plat(cibles108[j]-p).length_squared()<1.:libre=false
++			if libre and not jeu.manual.blocked(global_position+Vector3.UP,p+Vector3.UP):
++				observation109.compte.postes_recuperes=int(observation109.compte.get("postes_recuperes",0))+1
++				return p
++	delai_postes121e[i]=observation109.temps+.65
++	return Vector3.INF
++
++
++func conserver_traces121e(noms:Array):
++	# Changer d’arme n’annule pas une action stable. Ne créditer que les
++	# commandes qui étaient encore valables à la fin de la fenêtre.
++	for i in range(attente120.traces.size()-1,-1,-1):
++		if attente120.traces[i][0] not in noms:attente120.traces.remove_at(i)
+--- a/Diagnostic47.gd
++++ b/Diagnostic47.gd
+@@ -413,7 +413,10 @@
+ func sauver_incidents_s():
+ 	if is_instance_valid(corps70) and corps70.get("observation109"):
++		if corps70.neurones120:corps70.neurones120.sauver()
+ 		corps70.observation109.sauvegarder_s()
+ 
+ func liberer70():
++	rendre_pause121e()
++	if direct121e:direct121e.hide()
+ 	if is_instance_valid(atelier109) and is_instance_valid(atelier109.duo117):atelier109.duo117.nettoyer()
+ 	if perf116:perf116.fin("sortie de scène")
+@@ -450,4 +453,7 @@
+ 			atelier109.memoire.offre={}
+ 			atelier109.observer_s(corps70.observation109)
++			if atelier109.neurones120:
++				atelier109.neurones120.commencer121e(corps70.observation109.journal_s.numero)
++				corps70.observation109.reseau121e=atelier109.neurones120
+ 		corps70.lier(jeu,p)
+ 		corps70.associer107(self)
+@@ -3036,5 +3042,5 @@
+ 	if not choix71:profil70=1 if pret71 or chat75!=null else 0
+ 	note71=lire68(NOTE71,1600).left(400) if FileAccess.file_exists(NOTE71) else ""
+-	salon69.get_child(0).get_child(0).get_child(0).text="ALINA   /   CHRONOS 121d"
++	salon69.get_child(0).get_child(0).get_child(0).text="ALINA   /   CHRONOS 121e"
+ 	outils70.show()
+ 	bouton75.show()
+@@ -4684,5 +4690,5 @@
+ 	v.add_child(ligne68)
+ 	var nom68:=label62(ligne68,29)
+-	nom68.text="CHRONOS   /   121d"
++	nom68.text="CHRONOS   /   121e"
+ 	nom68.modulate=Color("70e8c1")
+ 	nom68.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+@@ -4753,5 +4759,5 @@
+ 	panneau.hide()
+ 	refresh()
+-	titre.text="CHRONOS 121d   /   "+TITRES67[page]+"     •     %d / 7"%[page+1]
++	titre.text="CHRONOS 121e   /   "+TITRES67[page]+"     •     %d / 7"%[page+1]
+ 	ticket67.hide()
+ 	texte.text=pages[page]
+@@ -4982,4 +4988,58 @@
+ 	ticket67.hide()
+ 
++var direct121e:Label
++var prochain121e:=0
++
++func rafraichir121e(op):
++	var hud=op.get("hud") if is_instance_valid(op) else null
++	var montrer:bool=presence70() and ouvert60() and not prive79 and is_instance_valid(hud) and not op.frozen and not op.finished and not get_tree().paused
++	if montrer:
++		montrer=not (panneau.visible or fiche.visible or salon69.visible or hud109b or hud.get("menu") or hud.get("stats_open") or hud.get("combos_open") or hud.get("epure") or (is_instance_valid(atelier109) and atelier109.visible))
++	if not montrer:
++		if direct121e:direct121e.hide()
++		return
++	var t:=Time.get_ticks_msec()
++	if direct121e and direct121e.visible and t<prochain121e:return
++	prochain121e=t+200
++	if not direct121e:
++		direct121e=Label.new()
++		direct121e.name="ActiviteAlina121e"
++		direct121e.mouse_filter=Control.MOUSE_FILTER_IGNORE
++		direct121e.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
++		direct121e.clip_text=true
++		direct121e.add_theme_font_size_override("font_size",17)
++		var fond:=StyleBoxFlat.new()
++		fond.bg_color=Color("081727ee")
++		fond.set_corner_radius_all(8)
++		direct121e.add_theme_stylebox_override("normal",fond)
++		add_child(direct121e)
++	var ecran:=get_viewport().get_visible_rect().size
++	var largeur:=minf(ecran.x*.45,508.)
++	direct121e.size=Vector2(largeur,32)
++	direct121e.position=Vector2((ecran.x-largeur)*.5,330. if op.battle and op.battle.ship else 215.)
++	direct121e.show()
++	var n=corps70.neurones120
++	var x:Dictionary=n.direct121e() if n else {}
++	var texte:="ALINA · Réseau indisponible"
++	var couleur:=Color("ffcc80")
++	if x:
++		if corps70.suspendue or corps70.vie<=0. or corps70.jeu.duo.actif:
++			texte="ALINA · Pilote en pause"
++		elif x.evaluations==0:
++			texte="ALINA · En attente de décision"
++		else:
++			var recent:bool=t-n.instant121e<1400
++			couleur=Color("80ffba") if recent else Color("8aeaff")
++			var etat:String="Appris · "+n.dernier_appris121e if recent else "Réseau · "+corps70.action
++			texte="%s  |  %d éval.   %d écarts   %d appris"%[etat,x.evaluations,x.influences,x.apprentissages]
++			if n.lecture_seule or n.alerte!="":
++				texte="Mémoire vive · %d évaluations · %d appris"%[x.evaluations,x.apprentissages]
++				couleur=Color("ffcc80")
++	var police:=direct121e.get_theme_font("font")
++	var mesure:=police.get_string_size(texte,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
++	direct121e.add_theme_font_size_override("font_size",clampi(floori(17.*(largeur-12.)/maxf(1.,mesure)),12,17))
++	direct121e.add_theme_color_override("font_color",couleur)
++	direct121e.text=texte
++
+ func _process(_dt):
+ 	if (actif83 or plan94) and fin83>0 and Time.get_ticks_msec()>=fin83:
+@@ -4996,4 +5056,5 @@
+ 	var jeu=cible.get_ref() if cible else null
+ 	var op=jeu.get("manual") if is_instance_valid(jeu) else null
++	rafraichir121e(op)
+ 	if panneau.visible or fiche.visible or salon69.visible or (is_instance_valid(atelier109) and atelier109.visible):interface109b()
+ 	if perf116 and ouvert60() and not prive79:
+@@ -5041,5 +5102,19 @@
+ 	mesure67(x,op.stage,is_instance_valid(jeu.rooms) and jeu.rooms.inside)
+ 
++var pause_combat121e:=false
++
++func rendre_pause121e():
++	if not pause_combat121e:return
++	pause_combat121e=false
++	if not pause69 and is_inside_tree():
++		var jeu=cible.get_ref() if cible else null
++		var op=jeu.get("manual") if is_instance_valid(jeu) else null
++		if not is_instance_valid(op) or not op.frozen:get_tree().paused=false
++
+ func _notification(what):
++	if pause_combat121e and what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN]:
++		if ouvert60():verifier68()
++		rendre_pause121e()
++		return
+ 	if is_instance_valid(atelier109) and is_instance_valid(atelier109.duo117) and what in [NOTIFICATION_APPLICATION_RESUMED,NOTIFICATION_APPLICATION_FOCUS_IN]:
+ 		atelier109.duo117.veille(false)
+@@ -5048,4 +5123,13 @@
+ 	if what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_FOCUS_OUT] and is_instance_valid(rapide):
+ 		doigt69=-1
++		if pause_combat121e:return
++		# La perte de focus pendant une bataille ne doit pas détruire le
++		# contrôleur. Ne jamais reprendre une pause manuelle ou recréer une IA arrêtée.
++		if ouvert60() and presence70() and not prive79 and not get_tree().paused and not hud109b and not (panneau.visible or salon69.visible or fiche.visible):
++			var op=corps70.jeu.manual
++			if is_instance_valid(op) and not op.finished and not op.frozen and not (is_instance_valid(atelier109) and atelier109.visible):
++				pause_combat121e=true
++				get_tree().paused=true
++				return
+ 		if is_instance_valid(poste114):poste114.fermer()
+ 		if is_instance_valid(atelier109) and is_instance_valid(atelier109.duo117) and not atelier109.duo117.carnet.etat.ticket.is_empty() and entre_parties109b() and verifier68():
+@@ -5500,5 +5584,5 @@
+ 	var haut:=salon69.get_child(0).get_child(0)
+ 	haut.get_node("Copie70").show()
+-	haut.get_child(0).text="ALINA   /   CHRONOS 121d"
++	haut.get_child(0).text="ALINA   /   CHRONOS 121e"
+ 	coller70.visible=profil70!=0
+ 	saisie69.text=""
+--- a/Journal109s.gd
++++ b/Journal109s.gd
+@@ -11,4 +11,6 @@
+ var numero := 0
+ var session := ""
++var point:={}
++var index121e:=[]
+ var rang := 0
+ var file := []
+@@ -41,4 +43,5 @@
+ 		if d.get("but") in ACTIONS:infos.but=d.but
+ 		if d.get("plan") in PLANS:infos.plan=d.plan
++		if d.get("cause") in ["ligne bloquée","immobilité","détour prolongé","détour régressif"]:infos.cause=d.cause
+ 		if d.get("issue") in ["PV inchangés","cible supprimée"]:infos.issue=d.issue
+ 		if infos:e.details=infos
+@@ -80,4 +83,6 @@
+ 	e.danger=corps.danger
+ 	file.append(e)
++	# Copie compacte des premiers faits, indépendante de la rotation des 48 événements.
++	if index121e.size()<512:index121e.append([rang,e.type,e.ms,e.zone])
+ 	if rang==1 or file.size()>=4:vider()
+ 
+@@ -109,11 +114,14 @@
+ 	return ok
+ 
+-func enregistrer(fin:Dictionary) -> void:
++func enregistrer(fin:Dictionary, etape:Dictionary, secours:Array) -> void:
+ 	var bloc:={"version":1,"combat":numero,"session":session,"faits":lot}
+-	if fin:bloc.fin=fin
++	if etape:bloc.point=etape
++	if fin:
++		bloc.fin=fin
++		bloc.index121e=secours
+ 	# Un saut initial sépare aussi un éventuel lot tronqué du lot réessayé.
+ 	enregistre=ecrire(DOSSIER+session+".lots","\n"+sceller(bloc)+"\n",true)
+ 
+-func vider(attendre:=false, fin:={}) -> void:
++func vider(attendre:=false, fin:={}, instantane:=false) -> void:
+ 	if tache!=-1:
+ 		if not attendre and not WorkerThreadPool.is_task_completed(tache):return
+@@ -124,10 +132,10 @@
+ 			file=lot+file
+ 		lot=[]
+-	if file.is_empty() and fin.is_empty():return
++	if file.is_empty() and fin.is_empty() and not instantane:return
+ 	dernier=Time.get_ticks_msec()
+ 	lot=file
+ 	file=[]
+ 	if attendre:
+-		enregistrer(fin)
++		enregistrer(fin,point,index121e)
+ 		if not enregistre:
+ 			alerte=ECHEC
+@@ -135,5 +143,5 @@
+ 		lot=[]
+ 	else:
+-		tache=WorkerThreadPool.add_task(enregistrer.bind({}))
++		tache=WorkerThreadPool.add_task(enregistrer.bind({},point.duplicate(true),[]))
+ 
+ func avancer() -> void:
+--- a/NeuronesAlina.gd
++++ b/NeuronesAlina.gd
+@@ -17,4 +17,40 @@
+ const LIMITE := 2000
+ var cerveau: Dictionary
++# Compteurs de la scène en cours. Ne jamais inclure les relectures de l’historique.
++var depart121e:={}
++var lectures121e:=0
++var dernier_appris121e:=""
++var instant121e:=-5000
++var trace121e:=[]
++var poids_depart121e:=""
++
++func empreinte121e()->String:
++	return JSON.stringify([cerveau.W1,cerveau.b1,cerveau.W2,cerveau.b2],"",false,true).sha256_text()
++
++
++func commencer121e(numero:int):
++	vider()
++	depart121e={"combat":numero,"consultations":consultations,"observations":observations,"changements":changements}
++	lectures121e=0
++	pilote.comparaisons121e=0
++	pilote.influences121e=0
++	pilote.dernier_ecart121e={}
++	trace121e.clear()
++	poids_depart121e=empreinte121e()
++	dernier_appris121e=""
++	instant121e=-5000
++
++func direct121e()->Dictionary:
++	if depart121e.is_empty():return {}
++	return {"combat":depart121e.combat,"evaluations":lectures121e,
++		"consultations":consultations-depart121e.consultations,"changements":changements-depart121e.changements,
++		"apprentissages":observations-depart121e.observations,
++		"comparaisons":pilote.comparaisons121e,"influences":pilote.influences121e}
++
++func percevoir121e(s:Dictionary,distance:float,danger:bool,degats:float):
++	pilote.percevoir(self,s,distance,danger,degats)
++	# Une évaluation compare les cinq risques, même si une seule action est permise.
++	lectures121e+=1
++
+ var consultations := 0
+ var changements := 0
+@@ -138,7 +174,15 @@
+ 
+ func bilan() -> String:
+-	var mode:="Pilotage 121d • réseau 13 → 8 → 1 et expérience locale"
++	var mode:="Pilotage 121e • réseau 13 → 8 → 1 et expérience locale"
+ 	var s:="Réseau neuronal actif   •   "+mode+"\n"+origine+"   •   %d consultations en direct   •   %d actions modifiées\n"%[consultations,changements]
+ 	s+="%d résultats appris en direct   •   %d / %d épreuves récentes   •   gain moyen %.4f"%[observations,cerveau.ecarts.size(),EPREUVES,gain/maxi(1,cerveau.ecarts.size())]
++	var direct:=direct121e()
++	if direct:
++		s+="\nDernier passage en combat · %d évaluations des risques · %d décisions · %d changements · %d apprentissages"%[direct.evaluations,direct.consultations,direct.changements,direct.apprentissages]
++	if direct:
++		s+="\nRisques du réseau et de l’historique · %d choix différents sur %d comparaisons"%[direct.influences,direct.comparaisons]
++		if not pilote.dernier_ecart121e.is_empty():
++			var e:Dictionary=pilote.dernier_ecart121e
++			s+="\n%s · sans risques %s · avec risques %s"%[e.domaine,e.sans_risques,e.avec_risques]
+ 	if consultations==0:s+="\nAucune décision du pilote enregistrée en direct. Lance une bataille avec Menu IA activé."
+ 	if dernier!="":s+="\n"+dernier
+@@ -181,5 +225,11 @@
+ 	etat.merge({"version120":1,"consultations":consultations,"changements":changements,
+ 		"observations":observations,"generation":generation},true)
+-	return {"reseau":etat,"experience":experience.exporter(),"origine":origine,"lecture_seule":lecture_seule}
++	var preuve:=direct121e()
++	if preuve:
++		preuve["poids_debut"]=poids_depart121e
++		preuve["poids_actuels"]=empreinte121e()
++		preuve["dernier_ecart"]=pilote.dernier_ecart121e.duplicate(true)
++		preuve["derniers_apprentissages"]=trace121e.duplicate(true)
++	return {"direct121e":preuve,"reseau":etat,"experience":experience.exporter(),"origine":origine,"lecture_seule":lecture_seule}
+ 
+ func risque(situation: Dictionary, action: String) -> float:
+@@ -225,8 +275,9 @@
+ 	var x:=_entree(situation,action)
+ 	var t:=float(echec)
++	var avant121e:=_sortie(_caches(x))
+ 	var i:=ACTIONS.find(action)
+ 	if action in COMPARABLES:
+ 		var base:float=(echecs[i]+1.)/(effectifs[i]+2.)
+-		var ecart:=_perte(base,t)-_perte(_sortie(_caches(x)),t)
++		var ecart:=_perte(base,t)-_perte(avant121e,t)
+ 		cerveau.ecarts.append(ecart)
+ 		gain+=ecart
+@@ -241,5 +292,10 @@
+ 		var souvenir:Array=cerveau.memoire[revision.randi_range(0,cerveau.memoire.size()-2)]
+ 		_corriger(souvenir[0],souvenir[1])
++	if not depart121e.is_empty():
++		trace121e.append({"action":action,"echec":echec,"risque_avant":avant121e,"risque_apres":_sortie(_caches(x))})
++		if trace121e.size()>12:trace121e.pop_front()
+ 	observations+=1
++	dernier_appris121e=action+(" · échec" if echec else " · succès")
++	instant121e=Time.get_ticks_msec()
+ 	modifie=true
+ 
+--- a/Observation109.gd
++++ b/Observation109.gd
+@@ -17,4 +17,16 @@
+ const JOURNAL := preload("res://ovni/Journal109s.gd")
+ var journal_s
++var reseau121e
++var pv121e:=100
++var prochaine_copie121e:=0.
++
++func point121e():
++	if not journal_s:return
++	var totaux:={}
++	for cle in INDICES:totaux[cle]=int(compte.get(cle,0))
++	journal_s.point={"ms":roundi(temps*1000),"choix":choix,"pv":pv121e,"pertes":pertes,
++		"compte":totaux,"postes_recuperes":int(compte.get("postes_recuperes",0))}
++	if reseau121e:journal_s.point.direct121e=reseau121e.direct121e()
++
+ var faits := []
+ var compte := {}
+@@ -60,6 +72,12 @@
+ 
+ func avancer(dt: float, corps) -> void:
+-	if journal_s:journal_s.avancer()
+ 	temps += dt
++	if journal_s:
++		pv121e=roundi(corps.vie)
++		if temps>=prochaine_copie121e:
++			prochaine_copie121e=temps+5.
++			point121e()
++			journal_s.vider(false,{},true)
++		journal_s.avancer()
+ 	if temps < plus_tard: return
+ 	plus_tard = temps + 1.0
+@@ -112,7 +130,11 @@
+ 		"erreurs":erreurs, "fps":roundi(float(fps)/mesures) if mesures else -1, "mesures":mesures,
+ 		"phys_us":max_phys_us, "mio":pic_mio, "max_groupe":corps.cahier.pic108}
+-	if journal_s:journal_s.vider(true)
++	pv121e=roundi(corps.vie)
++	point121e()
++	if journal_s:journal_s.vider(true,{},true)
+ 	termine.emit(bilan)
+ 
+ func sauvegarder_s() -> void:
+-	if journal_s and not clos:journal_s.vider(true)
++	if journal_s and not clos:
++		point121e()
++		journal_s.vider(true,{},true)
+--- a/Performances116.gd
++++ b/Performances116.gd
+@@ -329,4 +329,5 @@
+ 	if x.get("vague",0)>precedent.get("vague",0):x.evenements.append("vague "+str(x.vague))
+ 	x.image_ms=lot*.001/images
++	comparer_arrivees121e(x)
+ 	for k in ["charge","vols31","landed","tirs","force","eclairs","sabres","blocage","paroi","tir_bloque","frappe","placement"]:
+ 		if x.get(k,0)>0:x.evenements.append(k+" +"+str(x[k]))
+@@ -394,9 +395,27 @@
+ 	pointe=0
+ 
++# Paires successives du même segment et de la même zone. Le nombre
++# d’ennemis seul peut varier avec la visibilité, sans arrivée mesurée.
++func comparer_arrivees121e(x:Dictionary):
++	if precedent.is_empty() or precedent.zone!=x.zone or precedent.segment!=x.segment:return
++	var arrivee:bool=x.get("vague",0)>precedent.get("vague",0) or x.get("charge",0)>0 or x.get("landed",0)>0
++	var chute:bool=x.fps<precedent.fps*.8 and x.image_ms>precedent.image_ms*1.2
++	var pic_image:bool=x.pic_image_ms>=100. and x.pic_image_ms>precedent.pic_image_ms*1.25
++	x.chute_arrivee=arrivee and (chute or pic_image)
++	if not courant.has("renforts121e"):courant.renforts121e={}
++	var cle:="arrivee" if arrivee else "temoin"
++	var stats:Dictionary=courant.renforts121e.get(cle,{"n":0,"chutes":0,"pics":0,"delta_fps":0.,"delta_image_ms":0.})
++	stats.n+=1
++	stats.chutes+=int(chute)
++	stats.pics+=int(pic_image)
++	stats.delta_fps+=(x.fps-precedent.fps-stats.delta_fps)/stats.n
++	stats.delta_image_ms+=(x.image_ms-precedent.image_ms-stats.delta_image_ms)/stats.n
++	courant.renforts121e[cle]=stats
++
+ func hypothese(x)->String:
+ 	if precedent.is_empty():return "inconnue"
+ 	if x.get("thermique",-1)>=3:return "thermique"
+ 	if x.memoire-precedent.memoire>32:return "mémoire"
+-	if x.ennemis-precedent.ennemis>=5 or x.get("charge",0)>0:return "renforts"
++	if x.get("chute_arrivee",false):return "renforts"
+ 	if x.get("ia_us_par_s",0)>maxf(80000.,1.7*precedent.get("ia_us_par_s",0)):return "commandement"
+ 	if x.get("projectiles_us_par_s",0)>maxf(60000.,1.5*precedent.get("projectiles_us_par_s",0)):return "projectiles"
+@@ -483,4 +502,9 @@
+ 				s+="\n%.1f s • %s %s • %s\nFPS avant / relevé / après  %s / %.1f / %s\n%d ennemis • %d mobiles • %s\nPiste %s (%s). %s\n"%[x.t*.001,x.zone,str(x.joueur),", ".join(a.signaux),str(a.moyennes_avant.get("fps","—")),x.fps,str(a.moyennes_apres.get("fps","—")),x.ennemis,x.mobiles,", ".join(x.evenements),a.hypothese,a.confiance,a.test]
+ 		elif vue==0:
++			for cle in ["arrivee","temoin"]:
++				var groupe=b.get("renforts121e",{}).get(cle)
++				if groupe is Dictionary and groupe.has_all(["n","chutes","pics","delta_fps","delta_image_ms"]):
++					s+="\n%s · %d relevés · %d chutes · %d pics · variation moyenne %+.1f FPS et %+.1f ms/image"%["Arrivées" if cle=="arrivee" else "Sans arrivée",groupe.n,groupe.chutes,groupe.pics,groupe.delta_fps,groupe.delta_image_ms]
++			if b.has("renforts121e"):s+="\nComparaison locale, causalité non établie.\n"
+ 			if b.has("vagues"):s+="\n%d vagues   •   %d soldats actifs au maximum relevé\n"%[b.vagues,b.pic_soldats]
+ 			s+="\nCollecteur %d µs/image   •   Mémoire max %.1f Mio\nCommandement %.1f ms cumulées   •   Déplacements %.1f ms\n"%[b.cout_us,b.memoire,b.ia_ms,b.pas_ms]
+--- a/Pilotage121.gd
++++ b/Pilotage121.gd
+@@ -50,4 +50,8 @@
+ var comptes:Dictionary
+ var resultats:=0
++var comparaisons121e:=0
++var influences121e:=0
++var dernier_ecart121e:={}
++
+ 
+ static func valide(d) -> bool:
+@@ -75,4 +79,9 @@
+ 	var choix:=""
+ 	var meilleur:=-INF
++	var neutre:=-INF
++	var sans_risques:=""
++	# Même classement des options légales, une fois avec les deux
++	# entrées de risque, une fois en les neutralisant. Une seule exécution.
++	var comparer:=options.size()>1
+ 	for k in options:
+ 		var w:Array=SORTIES[k]
+@@ -80,9 +89,19 @@
+ 		var ajustement:Array=poids.get(k,[])
+ 		var z:=float(options[k])
+-		for i in DIM:
++		for i in 5:
++			z+=x[i]*(w[i+1]+(0. if ajustement.is_empty() else ajustement[i]))
++		if comparer and z>neutre:
++			neutre=z
++			sans_risques=k
++		for i in range(5,DIM):
+ 			z+=x[i]*(w[i+1]+(0. if ajustement.is_empty() else ajustement[i]))
+ 		if z>meilleur:
+ 			meilleur=z
+ 			choix=k
++	if comparer:
++		comparaisons121e+=1
++		if sans_risques!=choix:
++			influences121e+=1
++			dernier_ecart121e={"domaine":domaine,"sans_risques":sans_risques,"avec_risques":choix,"risques":risques.duplicate()}
+ 	derniers[domaine]=choix
+ 	comptes[domaine]=int(comptes.get(domaine,0))+1
+--- a/Rapport109s.gd
++++ b/Rapport109s.gd
+@@ -6,12 +6,12 @@
+ # Points de détection dans la version livrée. Une observation ne prouve pas sa cause.
+ const CAPTEURS := {
+-	"paroi":"L947 · trois décisions sans issue contre la même paroi",
+-	"placement":"L921 · poste refusé trois fois de suite",
+-	"trajet":"L506 · progression de 15 cm ou moins vers le but précédent",
+-	"blocage":"L546 · changement de côté après un blocage ou un détour prolongé",
+-	"frappe":"L611–614 · arc de sabre sans touche confirmée",
+-	"attaque":"L768 · impact dans les deux premières secondes de l’assaut avant toute touche",
+-	"defense":"L768 · tir proche de la lame pendant un assaut",
+-	"pistolet":"L800 · dégâts non confirmés ou ancien tir manqué",
++	"paroi":"L965 · trois décisions sans issue contre la même paroi",
++	"placement":"L939 · poste refusé trois fois de suite",
++	"trajet":"L524 · progression de 15 cm ou moins vers le but précédent",
++	"blocage":"L564 · changement de côté après un blocage ou un détour prolongé",
++	"frappe":"L629–632 · arc de sabre sans touche confirmée",
++	"attaque":"L786 · impact dans les deux premières secondes de l’assaut avant toute touche",
++	"defense":"L786 · tir proche de la lame pendant un assaut",
++	"pistolet":"L818 · dégâts non confirmés ou ancien tir manqué",
+ 	"ordre":"L150 · poste de flanc pris avant la fin des renforts"
+ }
+@@ -179,4 +179,6 @@
+ 		return
+ 	var fin:={}
++	var point:={}
++	var index:=[]
+ 	var suite:=[]
+ 	var vus:={}
+@@ -195,5 +197,16 @@
+ 			vus[e.id]=true
+ 			suite.append(e)
+-		if d.has("fin"):fin=bilan(d.fin)
++		if d.get("point") is Dictionary:point=filtrer_point121e(d.point)
++		if d.has("fin"):
++			fin=bilan(d.fin)
++			if fin and d.get("index121e") is Array:index=d.index121e
++	if fin and fin.id==numero:
++		for item in index.slice(0,512):
++			if not item is Array or item.size()!=4 or not J.entier(item[0]) or item[0]<1 or item[1] not in F.CLES or not J.entier(item[2]) or item[2]<0:continue
++			var uid:="%s-%d"%[id,item[0]]
++			if vus.has(uid):continue
++			vus[uid]=true
++			suite.append({"id":uid,"type":item[1],"ms":int(item[2]),"zone":J.zone(item[3]),"index_seul":true})
++			avertir("Combat %d · détails partiels récupérés dans l’index de fin."%numero)
+ 	if fin and fin.id==numero:
+ 		var c:=lier(fin)
+@@ -201,11 +214,33 @@
+ 			var anciens_faits:Array=c.faits
+ 			c.session=id
++			c.releve121e=point
+ 			c.faits=suite
+ 			joindre(c,anciens_faits)
+ 			return
+ 		avertir("Combat %d · plusieurs sessions, totaux séparés."%numero)
+-	if suite:
+-		interruptions.append({"combat":numero,"session":id,"faits":suite,"bilan":{},"corrections":[],
+-			"notes":["Session sans bilan confirmé. Numéro provisoire, hors total des combats terminés."]})
++	if suite or point:
++		# Une interruption ne fournit ni résultat ni victoire. Les mesures
++		# antérieures au dernier fait sont des minima, jamais des valeurs finales.
++		var partiel:={"partiel":true,"ms":point.get("ms",0),"compte":{}}
++		for e in suite:
++			partiel.ms=maxi(partiel.ms,e.ms)
++			partiel.compte[e.type]=int(partiel.compte.get(e.type,0))+1
++		for k in F.CLES:
++			partiel.compte[k]=maxi(partiel.compte.get(k,0),point.get("compte",{}).get(k,0))
++		interruptions.append({"combat":numero,"session":id,"faits":suite,"bilan":partiel,"releve121e":point,"corrections":[],
++			"notes":["Session sans fin confirmée. Numéro provisoire, hors total des combats terminés."]})
++
++static func filtrer_point121e(p:Dictionary)->Dictionary:
++	var r:={}
++	for k in ["ms","choix","pv","pertes","postes_recuperes"]:
++		if not J.entier(p.get(k)) or p[k]<0:return {}
++		r[k]=int(p[k])
++	for partie in ["compte","direct121e"]:
++		if not p.get(partie) is Dictionary:continue
++		r[partie]={}
++		var cles:Array=F.CLES if partie=="compte" else ["combat","evaluations","consultations","changements","apprentissages","comparaisons","influences"]
++		for k in cles:
++			if J.entier(p[partie].get(k)) and p[partie][k]>=0:r[partie][k]=int(p[partie][k])
++	return r
+ 
+ static func ordonner(a:Dictionary,b:Dictionary) -> bool:
+@@ -304,6 +339,5 @@
+ 			partiel.faits=c.faits.filter(func(e):return e.type==categorie)
+ 			partiel.categories={categorie:c.categories[categorie]}
+-			partiel.total=partiel.faits.size()
+-			partiel.retrouves=partiel.total
++			for champ in ["total","retrouves","manquants"]:partiel[champ]=c.categories[categorie][champ]
+ 			rapport.interruptions.append(partiel)
+ 	rapport.capteurs={}
+@@ -327,8 +361,15 @@
+ static func resume(c:Dictionary) -> String:
+ 	var lignes:=PackedStringArray(["Combat %d · %s"%[c.combat,couverture(c)]])
+-	if c.bilan:
++	var point:Dictionary=c.get("releve121e",{})
++	if c.bilan.get("partiel",false):
++		lignes.append("Bilan partiel · au moins %.1f s · issue inconnue"%(c.bilan.ms/1000.))
++	elif c.bilan:
+ 		var b:Dictionary=c.bilan
+ 		lignes.append("%s · %.1f s · %d PV · %s · tirs bloqués hors incidents · %d"%[
+ 			"Victoire" if b.victoire else "Défaite",b.ms/1000.,b.pv,"%d FPS"%b.fps if b.mesures>0 and b.fps>=0 else "FPS inconnus",b.compte.tir_bloque])
++	var direct:Dictionary=point.get("direct121e",{})
++	if direct.has_all(["evaluations","consultations","changements","apprentissages"]):
++		lignes.append("Réseau · %d évaluations · %d décisions · %d modifiées · %d apprentissages"%[direct.evaluations,direct.consultations,direct.changements,direct.apprentissages])
++	if point.has("choix"):lignes.append("Dernier relevé · %d PV · %d choix · %d postes récupérés"%[point.pv,point.choix,point.postes_recuperes])
+ 	for s in c.notes:lignes.append(s)
+ 	for k in c.categories:lignes.append(F.ALERTES[k]+" · "+couverture(c.categories[k]))
+@@ -346,4 +387,5 @@
+ 	if e.has("pv"):ligne+=" · %d PV"%e.pv
+ 	if e.has("energie"):ligne+=" · énergie %d"%e.energie
++	if e.has("index_seul"):ligne+=" · index de fin uniquement"
+ 	if e.has("exemple_fiche"):ligne+=" · exemple de fiche uniquement"
+ 	var contexte:=PackedStringArray()

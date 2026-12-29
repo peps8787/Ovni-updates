@@ -1,0 +1,28 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Test188 en jeu (3.60958, -10.8, 107.1658) assaut flancs 5 Réseau neuronal actif   •   Pilotage 121e • réseau 13 → 8 → 1 et expérience locale
+Poids fournis   •   56 consultations en direct   •   0 actions modifiées
+3 résultats appris en direct   •   3 / 200 épreuves récentes   •   gain moyen -0.4785
+Dernier passage en combat · 21 évaluations des risques · 56 décisions · 0 changements · 3 apprentissages
+Risques du réseau et de l’historique · 0 choix différents sur 36 comparaisons
+Dernier arbitrage • assaut → assaut
+0 consultations sur historique
+Expérience de combat • 0 observations tirées de 0 combats récents
+Rex • Progressions 0 • Revers 0
+Escouade de Rex • leçons / revers / reprises par Alina
+En attente de deux soldats visibles suivant le même ordre de Rex.
+Décisions de la session • 15 résultats de commande
+Action • assaut (11)
+Déplacement • direct (11)
+Cible • intercepter (10)
+Arme • pistolet (10)
+Combat • attaquer (10)
+Escouade • renforcer (1)
+Formation • flancs (1)
+Tirs du groupe • concentrer (1)
+Espacement • espacer (1)
+HUD Appris · assaut · succès  |  21 éval.   0 écarts   3 appris
+PREUVE 21.0 56.0 36.0 0.0 3.0 { "action": "assaut", "echec": false, "risque_apres": 0.43573196769701, "risque_avant": 0.53758386232161 }
+INCIDENTS_OK 77
+INDEX_OK 1
+DIRECT_OK Test188
