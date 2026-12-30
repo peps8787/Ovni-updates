@@ -1,3 +1,5 @@
+> **121p** · Lire [Parvis et Temple](docs/V188bis121p.md). Rejouer les tests de tests/121p sur une copie de 121o. Garder la formation extérieure de TEST 188, les 45 puis 50 défenseurs, la réserve finie, l’étage historique et le compteur propre au mode bis.
+
 > **121o** · Lire [TEST V188 bis et les parcours du Temple](docs/V188bis.md). Préserver les anciens modes et le compteur propre à cette bataille. Les essais de tests/121o se font sur une copie importée de 121n.
 
 > **121L** · Lire [Rex et le dernier duel du Temple](docs/Alina121L.md). Utiliser les essais de tests/121l, préserver les deux chemins de bataille, la mémoire d’écoute, les règles du joueur et la distinction entre la première écoute et une association mesurée. Les modèles et leur attribution sont documentés dans la fiche.
