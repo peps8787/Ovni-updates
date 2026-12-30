@@ -1,0 +1,6 @@
+122 • TABA HD et rappel • Mise facile après 121z
+Ferme et rouvre le projet Godot après installation. Lance TEST 188 ou TEST V188 bis.
+Au départ, touche Vue TABA à droite de Canonnière pour observer la patrouille puis le rappel en direct. Retour au sol rend la main. Le combat continue pendant l’observation. Canonnière conserve le tir.
+La coque LAAT déjà incluse dans le projet est réutilisée. Quatre textures PNG d’origine de la sauvegarde 006 remplacent les versions JPEG sur les appareils en mémoire. Les portes sont ouvertes pour les descentes. Aucun nouveau modèle à importer.
+LAATs par Just Ryk • https://sketchfab.com/3d-models/laats-b027f89d4008461eaa9f7c205a4ff91d
+Textures et adaptation du modèle sous CC BY-SA 4.0 • https://creativecommons.org/licenses/by-sa/4.0/
