@@ -1,0 +1,20 @@
+	var bis=b.duplicate(0)
+	bis.name="Test188Bis"
+	bis.text="TEST V188 bis  •  Assaut du Temple"
+	bis.add_theme_font_size_override("font_size",22)
+	menu.liste.add_child(bis)
+	menu.liste.move_child(bis,1)
+	bis.pressed.connect(func():
+		if menu.charge:return
+		menu.charge=true
+		bis.text="Ouverture des galeries…"
+		var t=menu.get_tree()
+		for cle in ["temple_v9","test53","ztt","zpt4bis"]:t.set_meta(cle,true)
+		for cle in ["visite92","dev5","global52","collecte118"]:t.set_meta(cle,false)
+		t.set_meta("operation","ztt")
+		Input.emulate_mouse_from_touch=false
+		if t.change_scene_to_file("res://v188bis/Parvis.tscn")!=OK:
+			menu.charge=false
+			Input.emulate_mouse_from_touch=true
+			bis.text="V188 bis • vérifie l’import du Temple"
+	)
