@@ -1,0 +1,45 @@
+var cadence121n:=0.
+var places121n:=0
+
+func passage121n(dt:float):
+	cadence121n-=dt
+	if cadence121n>0. or not game.actions.moving or game.enemies_static():return
+	cadence121n=.4
+	var file_n:=[]
+	for c in game.guards:
+		if not available(c):continue
+		if called(c) or leader_id(c)>0:file_n.push_front(c)
+		elif c.position.z<=80. and order<2:file_n.append(c)
+	if file_n.is_empty():return
+	var lot_n:=0
+	for i in 21:
+		var pos_n:=Vector3((i%7-3)*1.6,0,26.-floori(i/7.)*1.8)
+		if game.walker.position.distance_squared_to(pos_n)<3. or blocked(pos_n+Vector3.UP,Vector3(0,1,27)):continue
+		var libre_n:=true
+		for u in units:
+			if is_instance_valid(u) and u.health>0. and not u.escaped and u.position.distance_squared_to(pos_n)<2.:
+				libre_n=false
+				break
+		if not libre_n:continue
+		var c=file_n[lot_n]
+		var ami=spawn(pos_n,true,-1,"eclaireur" if c.role=="eclaireur" else "")
+		ami.configure_role(c.role,false)
+		ami.max_health=c.max_health
+		ami.health=c.health
+		ami.is_rex=c.is_rex
+		ami.is_general=c.is_general
+		ami.is_varek=c.is_varek
+		ami.rank=c.rank
+		ami.set_allied(true)
+		ami.set_meta("escorte121n",places121n)
+		places121n+=1
+		if c.has_meta("secours188"):ami.set_meta("secours188",true)
+		if soutien188.protection>0.:ami.set_meta("bouclier188",true)
+		if followers.has(c):followers[followers.find(c)]=ami
+		c.escaped=true
+		c.hide()
+		if is_instance_valid(c.proxy):c.proxy.collision_layer=0
+		lot_n+=1
+		if lot_n>=mini(3,file_n.size()):break
+	if lot_n:refresh_squad()
+

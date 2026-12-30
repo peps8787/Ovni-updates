@@ -1,0 +1,27 @@
+
+# Les totaux ne donnent ni l'ordre des événements ni l'intention du joueur.
+func revue121n(combats_n:Array,historique_n:Array)->Array:
+	var lignes_n:=[]
+	var numeros_n:=[47,48]
+	for b_n in historique_n:
+		if b_n.combat not in numeros_n:numeros_n.append(int(b_n.combat))
+	for numero_n in numeros_n:
+		var ligne_n:={"combat":numero_n,"issue":"indisponible","replis":null,"impacts":null,"trajets":null,"parois":null}
+		for source_n in [combats_n,historique_n]:
+			for b_n in source_n:
+				if int(b_n.get("combat",b_n.get("id",-1)))!=numero_n:continue
+				if b_n.has("victoire"):ligne_n.issue="victoire" if b_n.victoire else "défaite"
+				elif ligne_n.issue=="indisponible":ligne_n.issue=b_n.get("issue","indisponible")
+				if b_n.has("replis"):ligne_n.replis=b_n.replis
+				var compte_n:Dictionary=b_n.get("compte",{})
+				for cle_n in {"impacts":"pistolet_ok","trajets":"trajet","parois":"paroi"}:
+					var signal_n:String={"impacts":"pistolet_ok","trajets":"trajet","parois":"paroi"}[cle_n]
+					if compte_n.has(signal_n):ligne_n[cle_n]=compte_n[signal_n]
+		lignes_n.append(ligne_n)
+	return lignes_n
+
+func resume121n(ligne_n:Dictionary)->String:
+	var valeurs_n:=[ligne_n.combat,ligne_n.issue]
+	for cle_n in ["replis","impacts","trajets","parois"]:
+		valeurs_n.append("?" if ligne_n[cle_n]==null else str(int(ligne_n[cle_n])))
+	return "Combat %d • %s • choix de repli %s • impacts au pistolet %s • trajets signalés %s • parois %s"%valeurs_n

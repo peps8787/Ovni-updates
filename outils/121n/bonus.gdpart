@@ -1,0 +1,47 @@
+func choisir121n(op,i:int):
+	if i<0 or i>=6 or utilises.has(i) or not op.game.actions.moving or op.game.enemies_static():return
+	utilises[i]=true
+	panneau=false
+	var p:Vector3=op.game.walker.position
+	for j in N[i]:
+		var place:=p+Vector3.RIGHT.rotated(Vector3.UP,j*TAU/N[i])*3.
+		if op.blocked(p+Vector3.UP,place+Vector3.UP):place=p
+		var u
+		if op.entered:
+			u=op.spawn(op.limit_room(place,p),true)
+			u.configure_role(TYPES[i])
+			u.set_meta("escorte121n",j)
+		else:u=op.game.spawn_unit(true,TYPES[i],place)
+		if i==2:u.set_meta("secours188",true)
+	if i==5:protection=20.
+	if i==1:
+		air=30.
+		appui=modele(op)
+	op.say(NOMS[i])
+
+func bonus121n(op,dt:float):
+	if not op.game.actions.moving or op.game.enemies_static():return
+	var p:Vector3=op.game.walker.position
+	if air>0.:
+		air-=dt
+		salve-=dt
+		appui.visible=not op.entered
+		appui.position=p+Vector3(sin(temps*.25)*18.,19.,8.)
+		if salve<=0.:
+			salve=.65
+			frappe(op,p+Vector3.UP*2. if op.entered else appui.position,Vector3.ZERO,12.)
+		if air<=0.:appui.queue_free()
+	if protection>0.:
+		protection=maxf(0.,protection-dt)
+		for u in op.game.guards+op.units:
+			if is_instance_valid(u) and u.allied:u.set_meta("bouclier188",protection>0.)
+	soin-=dt
+	if soin>0. or not utilises.has(2):return
+	soin=1.
+	for med in groupe(op):
+		if not op.available(med) or not med.has_meta("secours188"):continue
+		for u in groupe(op):
+			if op.available(u) and u.health<u.max_health and med.position.distance_to(u.position)<12.:
+				u.health=minf(u.max_health,u.health+5.)
+				break
+

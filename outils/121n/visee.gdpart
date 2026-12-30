@@ -1,0 +1,34 @@
+var cible121n
+var rappel121n:=0.
+
+func viser121n(op,source:Vector3,axe:Vector3):
+	var meilleure=null
+	var score:=INF
+	for u in POOL:
+		if not is_instance_valid(u) or u.allied or u.health<=0. or u.escaped or not u.is_visible_in_tree() or u.get("suspended")==true:continue
+		var rayon:Vector3=u.centre()-source
+		var profondeur:=rayon.dot(axe)
+		if profondeur<=0. or rayon.length_squared()>=PORTEE*PORTEE:continue
+		var ecart:=rayon.cross(axe).length()
+		if ecart>maxf(1.05,profondeur*.061):continue
+		var precision_n:=ecart/profondeur
+		if precision_n>=score or op.blocked(source,u.centre()):continue
+		score=precision_n
+		meilleure=u
+	cible121n=meilleure
+	return meilleure
+
+func actualiser121n(op,dt:float):
+	rappel121n-=dt
+	if rappel121n<=0.:
+		rappel121n=.08
+		viser121n(op,vue.global_position,-vue.global_basis.z)
+
+func marque121n(h,taille:Vector2):
+	if not is_instance_valid(cible121n) or cible121n.health<=0. or cible121n.allied or not cible121n.is_visible_in_tree():return
+	var point_n:Vector3=cible121n.centre()
+	if vue.is_position_behind(point_n):return
+	var pos_n:=vue.unproject_position(point_n)*taille/vue.get_viewport().get_visible_rect().size
+	if pos_n.distance_to(taille*.5)<taille.y*.115:
+		h.draw_arc(pos_n,17.,0.,TAU,32,Color("ffbf43"),3.,true)
+
