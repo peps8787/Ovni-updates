@@ -1,3 +1,5 @@
+> **121L** · Lire [Rex et le dernier duel du Temple](docs/Alina121L.md). Utiliser les essais de tests/121l, préserver les deux chemins de bataille, la mémoire d’écoute, les règles du joueur et la distinction entre la première écoute et une association mesurée. Les modèles et leur attribution sont documentés dans la fiche.
+
 > **Reprise après la 121k** · Lire [Victoire au hangar et entraide en V188](docs/Alina121k.md) et les limites du banc. La [passation 121k](docs/Passation121k.md) décrit le diagnostic initial. Les sources et les essais sont dans outils/121k et tests/121k. Préserver les compteurs du joueur, les poids, les corrections par numéro de ligne et les deux chemins de bataille. Comparer les vagues de durée identique en distinguant les résultats enregistrés, les ripostes et les pertes. La diffusion dépend du workflow de publication sur main.
 
 
