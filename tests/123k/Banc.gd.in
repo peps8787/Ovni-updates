@@ -1,0 +1,107 @@
+extends SceneTree
+var vie:=100.
+var action:="repli"
+var autonomie:="Libre"
+var epuisee:=false
+var epargne:=false
+var danger:=false
+var tir_gene121:=0.
+var original123i:=true
+var entered:=true
+var gagne123g:=false
+var parvis123g
+var finished:=false
+var frozen:=false
+var units:=[]
+var siege93={"zones":{"Hangar":[[]]}}
+var game={"walker":{"position":Vector3(30,5.75,-26)},"challenge":true,"pro_hp":100.,"guards":[]}
+var premiere123i:=false
+var actions={"command_ai":self}
+var manual=self
+var ships:=[]
+func renforts_temple(x):return x
+func launch_transport(_p,cargo,_r,_s):ships.append(cargo)
+class Soldat extends Node3D:
+	var deploying=false
+	var health=100.
+	var allied=false
+	var escaped=false
+class Monde extends Node3D:
+	var walker= self
+	var actions={"command_ai":self}
+	var manual
+	var battle_deployed=false
+	func constrain(p):return p
+	func spawn_unit(_a,_b,_c):
+		var u=Soldat.new()
+		add_child(u)
+		return u
+class Vol extends Node3D:
+	var friendly=false
+	var manifest=[]
+	var landing=Vector3(18,-10,88)
+	var world
+	var rappel=true
+	var flank_side=1
+	var passengers=[]
+	var deployed=0
+	var next_drop=0.
+	var last_drop=0.
+	var elapsed=0.
+func _initialize():run.call_deferred()
+func run():
+	var offres={"repli":0,"garde":0,"trajet":0}
+	engagement123k(offres,.15)
+	assert(offres.size()==1 and offres.has("assaut"))
+	vie=15.
+	for i in 10:
+		offres={"repli":0}
+		engagement123k(offres,.15)
+	assert(offres.has("assaut") and not offres.has("repli"))
+	offres={"halte":0}
+	engagement123k(offres,.2)
+	assert(offres.keys()==["halte"])
+	assert(temple_manifest188().size()==40)
+	assert(not securise121k())
+	gagne123g=true
+	assert(not securise121k())
+	var gardes=siege93.zones.Hangar[0]
+	for i in 24:
+		var garde=Soldat.new()
+		gardes.append(garde)
+		garde.health=0.
+	gardes[0].health=20.
+	assert(not securise121k())
+	gardes[0].health=0.
+	assert(securise121k())
+	game.pro_hp=0.
+	assert(not securise121k())
+	game.pro_hp=100.
+	game.walker.position=Vector3.ZERO
+	assert(not securise121k())
+	transports188()
+	transports188()
+	assert(ships.size()==2)
+	var monde=Monde.new()
+	root.add_child(monde)
+	for id in [1,2]:
+		monde.set_meta("choix123",id)
+		var v=Vol.new()
+		monde.add_child(v)
+		v.world=monde
+		v.manifest=ships[id-1]
+		var equipage=preload("res://embarquement123i/Vol.gd").new()
+		equipage.preparer(v)
+		var mesh=equipage.coque.get_child(0)
+		var size=mesh.get_aabb().size*mesh.scale*equipage.coque.scale
+		assert(size.is_equal_approx(Vector3(17,6.1,17.4)))
+		var postes=[]
+		for p in v.passengers:
+			assert(p.place123i not in postes)
+			postes.append(p.place123i)
+		assert(postes.size()==30)
+		print(id," ",size," ",postes.size())
+	for u in gardes:u.free()
+	monde.free()
+	print("VALIDÉ")
+	quit()
