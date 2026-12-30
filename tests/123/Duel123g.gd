@@ -9,6 +9,9 @@ class Garde extends Node3D:
 	var parade121l=false
 	var repousse121l=Vector3.ZERO
 	var proxy=null
+	var pression121v=0.
+	var riposte121v=0.
+	func defense121v(_dt):pass
 	func setup_hall(_op,p,_a):position=p
 	func configure_role(_r):pass
 	func centre():return position+Vector3.UP
