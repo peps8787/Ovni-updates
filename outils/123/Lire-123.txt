@@ -1,0 +1,19 @@
+OVNI · Temple Assaut · 123 — Navettes et équipages
+
+Base requise : version 121s du projet de jeu. Le numéro affiché dans un ancien menu peut rester 121p. L’installateur vérifie le journal de la 121s.
+Ce ZIP met à jour le projet existant. Ne pas l’importer comme un nouveau jeu et ne pas le placer dans le projet de visite des modèles.
+
+Une seule méthode suffit.
+
+1. Mise facile
+Lance la mise à jour dans le jeu. Quand elle est terminée, ferme et rouvre le projet Godot sans enregistrer d’anciens scripts. Aucun fichier à extraire dans ce cas.
+
+2. Installation locale sur une copie de la 121s
+Ferme le jeu. Décompresse uniquement le ZIP extérieur. Copie InstallerNavettes123.tscn et 123-Equipage.zip à côté du fichier project.godot. Laisse 123-Equipage.zip intact.
+Dans Godot, ouvre InstallerNavettes123.tscn et lance la scène courante avec F6. Lis le résultat et ferme la scène. Rouvre le projet sans enregistrer les scripts déjà ouverts.
+Si la vérification échoue, conserve le message exact. Le correctif ne retire pas les anciennes mises à jour déjà installées localement.
+
+Pour vérifier
+Dans TEST 188 ou TEST V188 bis, démarre le combat, regarde les navettes sur les côtés puis vise un soldat à la porte avec le blaster. En bataille du Temple ou dans la campagne, les navettes de renfort arrivent selon les pertes et les places libres. Les deux tireurs peuvent rejoindre le sol après des pertes et finissent aussi par descendre si personne ne tombe.
+Le dossier renfort123 et le journal .temple_modules/123-equipage-4e1a541617b8/journal.json confirment l’installation.
+Les pilotes fixes des modèles restent décoratifs. Usage non commercial. Voir Credits-Navettes123.txt.

@@ -1,0 +1,15 @@
+B · Low Altitude Assault Transport- Diorama
+Mateusz Woliński (https://sketchfab.com/jeandiz)
+https://sketchfab.com/3d-models/low-altitude-assault-transport-diorama-66638b9660ed4608843ef2ed8ec34c0a
+CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+SHA-256 original e72eac3366df4f60ec5cee872e8cb9f990ee0c3d1a4d4e8809d590f264e70c7a
+52462 triangles conservés.
+
+C · Star Wars LAAT/i Gunship
+smithson17 (https://sketchfab.com/smithson17)
+https://sketchfab.com/3d-models/star-wars-laati-gunship-77e5a30af490488c8019dcb3780ec847
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+SHA-256 original da026bf8ce67a7bda17d6f435b120b19608b230431d7a797263ebbd3d38d9d9f
+341572 triangles conservés.
+
+Adaptation pour OVNI, usage non commercial. Les deux coques et leurs aménagements proviennent des GLB fournis. Axes et échelle harmonisés, lots regroupés, textures redimensionnées et recompressées. Pour B, extraction de l’appareil avec ses deux pilotes en pose fixe, sans le socle, le décor et les figurants du diorama. Les combattants actifs sont ceux du jeu. Tous les droits sur les marques et univers restent à leurs titulaires.

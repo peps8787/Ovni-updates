@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[123 · Navettes et équipages](docs/Equipage123.md)** · Sur la base 121s, les soldats couvrent le débarquement et prennent la relève après des pertes. Ferme et rouvre le projet après installation.
+
 **[Alina 121k · Victoire au hangar et entraide en V188](docs/Alina121k.md)** · Lance **Mise facile** puis ferme et rouvre le projet Godot sans enregistrer les anciens scripts. Déjoue la défense du hangar pour gagner. Dans **Alina → Mes progrès**, compare les vagues avec ou sans poursuite de cinq adversaires.
 
 **[Alina 121h · Reconnecter Alina à Termux](docs/Alina121h.md)** · Garde ta session Termux ouverte. Après **Mise facile**, ferme puis rouvre le projet sans enregistrer les anciens scripts. Dans **Laboratoire → Relais Termux**, touche **Réactiver tout**. La 121h accepte aussi le relais précédent.
