@@ -1,0 +1,29 @@
+
+# Pistes du combat 46. Consultation uniquement, sans ordre au pilote.
+const PISTES121M:=[
+	"Hall • Assaut • Tir gêné pendant un contournement → tester une avance directe (1 observation).",
+	"Hall • Assaut • Progression normale en position tenue → tester une avance directe (3 observations)."
+]
+const CRITERE121M:="Sur 2 s • 1. Plus de tirs dégagés sans dégâts supplémentaires. 2. Plus de distance à dégâts comparables."
+
+func rappels121m(profil_m:Dictionary,numero_m:int)->Array:
+	var lignes_m:=[]
+	for cle_m in profil_m.questions:
+		for ex_m in profil_m.questions[cle_m].exemples:
+			if ex_m.source!="Combat %d"%numero_m or ex_m.version<=0:continue
+			var total_m:="" if ex_m.occasions<0 else " / %d"%ex_m.occasions
+			lignes_m.append("%s v%d • %d%s • %s"%[cle_m,ex_m.version,ex_m.nombre,total_m,ex_m.detail])
+	return lignes_m
+
+func revue121m(profil_m:Dictionary)->Dictionary:
+	var combats_m:=[]
+	for b_m in profil_m.batailles:
+		combats_m.append({"combat":b_m.combat,"rappels":rappels121m(profil_m,b_m.combat),
+			"service_ms":b_m.get("service_ms",0),"reactions":b_m.get("reactions",[]).size()})
+	return {"pistes_retenues_pour_essai":PISTES121M,"critere":CRITERE121M,"combats":combats_m,
+		"limite":"Un rappel indique une association au bilan. Effet sur la décision non établi."}
+
+func exemple121m(champ_m:TextEdit,choix_m:OptionButton,sujet_m:Array):
+	if champ_m.text.strip_edges().is_empty():
+		champ_m.text="Je retiens les deux indices ensemble • %s et %s. Si un seul est présent, je ne déclenche pas la règle."%[sujet_m[3],sujet_m[4]]
+	choix_m.select(3)
