@@ -1,0 +1,17 @@
+var duel121l
+
+func securise121k()->bool:
+	return not finished and not frozen and game.pro_hp>0. and is_instance_valid(duel121l) and duel121l.vaincu()
+
+func mission121k(dt:float)->bool:
+	if not temple121k():return false
+	var p:Vector3=game.walker.position
+	if is_instance_valid(duel121l):
+		if game.pro_hp<=0.:
+			end(false)
+			return true
+		duel121l.avancer(dt)
+		if securise121k():
+			objective="Anakin vaincu • Temple sécurisé"
+			end(true)
+		return true

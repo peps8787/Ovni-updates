@@ -1,0 +1,27 @@
+extends "res://PREFIXplay/HallGuard.gd"
+# Même cible que les gardes pour les tirs, les sabres et les rayons de collision.
+var entree121l:=true
+var parade121l:=false
+var impact121l:=false
+var repousse121l:=Vector3.ZERO
+
+func tick(_dt:float):pass
+func _process(_dt):pass
+func _physics_process(_dt:float)->void:pass
+
+func set_allied(_valeur:bool)->void:
+	super.set_allied(false)
+
+func launch(v:Vector3,_spin:Vector3,_credit:int=-3,_ability:String=""):
+	if not entree121l:repousse121l=v.slide(Vector3.UP).limit_length(4.)
+
+func take_damage(amount:float,source_id:int=-3,cause:String="Autre")->void:
+	if health<=0. or entree121l or op.finished or op.frozen or op.game.enemies_static():return
+	if not is_finite(amount) or amount<=0.:return
+	if parade121l and ("tir" in cause.to_lower() or "pistolet" in cause.to_lower() or "blaster" in cause.to_lower()):return
+	var avant:=health
+	health=maxf(0.,health-amount)
+	impact121l=health<=0.
+	if op.game.has_method("credit_kill"):
+		op.game.report.damage(source_id,self,cause,avant-health)
+		if impact121l:op.game.credit_kill(source_id,false,cause)

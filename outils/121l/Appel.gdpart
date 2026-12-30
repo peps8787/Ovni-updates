@@ -1,0 +1,5 @@
+	elif not frozen and game.pro_hp>0.:
+		duel121l=preload("res://play/Duel121L.gd").new()
+		add_child(duel121l)
+		duel121l.ouvrir(self,preload("res://PREFIXplay/Adversaire121L.gd").new(),dt)
+	return true

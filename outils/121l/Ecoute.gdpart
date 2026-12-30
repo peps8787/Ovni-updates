@@ -1,0 +1,84 @@
+
+# Association entre la forme sonore réellement jouée et les conséquences mesurées.
+# Aucun identifiant d'ennemi, ordre ou choix d'arme n'est transmis à cet étage.
+const MEMOIRE_AUDIO121L:="user://ecoute121L.json"
+var sons121l:Dictionary
+var lu121l:=false
+var erreur121l:=false
+var empreinte121l:=""
+var signal121l:=0.
+var delta121l:=0.
+var mesures121l:=0
+var changements121l:=0
+var derniere121l:={}
+
+func charger121l():
+	if lu121l:return
+	lu121l=true
+	if not FileAccess.file_exists(MEMOIRE_AUDIO121L):return
+	var f:=FileAccess.open(MEMOIRE_AUDIO121L,FileAccess.READ)
+	erreur121l=true
+	if not f or f.get_length()>16384:return
+	var d=JSON.parse_string(f.get_as_text())
+	if not d is Dictionary or d.size()>24:return
+	for k in d:
+		if not k is String or k.length()!=64 or not d[k] is Array or d[k].size()!=2:return
+		for v in d[k]:
+			if not (v is float or v is int) or not is_finite(v):return
+		if d[k][0]<1 or d[k][0]>1000000 or d[k][1]<0 or d[k][1]>1:return
+	sons121l=d
+	erreur121l=false
+
+func entendre121l(son:AudioStreamWAV):
+	oublier_signal121l()
+	if not son or son.data.is_empty():return
+	charger121l()
+	var h:=HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(var_to_bytes([son.mix_rate,son.stereo,son.format]))
+	h.update(son.data)
+	empreinte121l=h.finish().hex_encode()
+	var passe:Array=sons121l.get(empreinte121l,[0,0.])
+	# L'influence reste nulle à la première écoute, puis grandit avec les mesures.
+	signal121l=float(passe[1])*float(passe[0])/(float(passe[0])+1.)
+	derniere121l={"empreinte":empreinte121l,"ecoutes_avant":int(passe[0]),"signal":signal121l}
+
+func oublier_signal121l():
+	empreinte121l=""
+	signal121l=0.
+	delta121l=0.
+
+func associer121l(perte:float,projections:int,morts:int,duree:float):
+	if empreinte121l.is_empty():return
+	var cle:=empreinte121l
+	oublier_signal121l()
+	if not is_finite(perte) or perte<0. or duree<=0.:return
+	var mesure:=clampf(1.-exp(-perte-.24*projections-.55*morts),0.,1.)
+	if duree<20. and mesure==0.:return
+	if not sons121l.has(cle) and sons121l.size()>=24:sons121l.erase(sons121l.keys()[0])
+	var avant:Array=sons121l.get(cle,[0,0.])
+	var n:=mini(1000000,int(avant[0])+1)
+	var estime:=lerpf(float(avant[1]),mesure,1./minf(6.,n))
+	sons121l[cle]=[n,estime]
+	derniere121l.merge({"secondes":duree,"pertes_pv_normalisees":perte,"projections":projections,"eliminations":morts,"mesure":mesure,"estimation":estime})
+	if erreur121l:return
+	var tmp:=MEMOIRE_AUDIO121L+".tmp"
+	var f:=FileAccess.open(tmp,FileAccess.WRITE)
+	if not f:erreur121l=true;return
+	f.store_string(JSON.stringify(sons121l))
+	f.flush()
+	erreur121l=f.get_error()!=OK
+	f.close()
+	if not erreur121l:erreur121l=DirAccess.rename_absolute(tmp,MEMOIRE_AUDIO121L)!=OK
+
+func exporter121l()->Dictionary:
+	charger121l()
+	return {"motifs":sons121l.duplicate(true),"derniere_ecoute":derniere121l.duplicate(),"erreur_stockage":erreur121l,"comparaisons_session":mesures121l,"choix_differents_session":changements121l}
+
+func resume121l()->String:
+	charger121l()
+	if erreur121l:return "Écoute • sauvegarde indisponible"
+	if sons121l.is_empty():return "Écoute • aucune association mesurée"
+	var cle:String=sons121l.keys()[-1]
+	var a:Array=sons121l.get(derniere121l.get("empreinte",cle),sons121l[cle])
+	return "Écoute • %d mesures • risque associé %d %% • %d choix modifiés sur %d comparés cette session"%[a[0],roundi(a[1]*100.),changements121l,mesures121l]
