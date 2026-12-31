@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[131 · Alina crée sa mission avec Qwen 1,5B](docs/Studio131.md)** · Lance **Mise facile**, ferme puis rouvre le projet sans enregistrer les anciens scripts. Dans **Alina → test map à Lina**, touche **Créer de zéro**. Le **Journal** montre les essais, les corrections et la comparaison avant/après. Si tu dois changer de modèle, ouvre **Bibliothèque 3D → Copier 1,5B**.
+
 **[130 et 130a · Essais 3D et créations d’Alina](docs/Libre130.md)** · Après la 129, lance **Mise facile**, ferme puis rouvre le projet sans enregistrer les scripts déjà ouverts. Dans **test map à Lina**, choisis une version et touche **Test libre 3D**. Le bouton **Test** reste disponible pour le parcours tactique. La 130a sépare les réflexions sans action des versions de cartes. La 130 ajoute aussi les conditions de victoire programmables, l’édition des volumes du Temple sur copie et les mesures par correction.
 
 **[129 · Mémoire complète d’Alina](docs/Memoire129.md)** · Après la 128, lance **Mise facile** et rouvre le projet. Entre deux combats, choisis **Menu IA → Alina → Mémoire complète → Tout autocorriger**. Si des bilans manquent, utilise **Lire un export JSON**.
