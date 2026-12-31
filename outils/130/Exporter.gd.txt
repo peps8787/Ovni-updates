@@ -1,0 +1,30 @@
+extends SceneTree
+# À exécuter manuellement dans le projet d'origine de confiance, jamais depuis un pack.
+# godot --headless --path projet -s Exporter.gd -- res://scene.scn sortie.glb
+func _initialize():
+	var args=OS.get_cmdline_user_args()
+	if args.size()!=2 or not args[0].begins_with("res://") or ".." in args[0] or args[0].get_extension().to_lower() not in ["tscn","scn","res","tres"] or args[1].get_extension().to_lower()!="glb" or FileAccess.file_exists(args[1]):
+		printerr("Choisis une scène, un maillage ou un matériau local de confiance et un nouveau nom .glb.")
+		quit(1)
+		return
+	var asset=ResourceLoader.load(args[0])
+	var n
+	if asset is PackedScene:n=asset.instantiate(PackedScene.GEN_EDIT_STATE_DISABLED)
+	elif asset is Mesh or asset is BaseMaterial3D:
+		n=MeshInstance3D.new()
+		if asset is Mesh:n.mesh=asset
+		else:
+			n.mesh=SphereMesh.new()
+			n.mesh.material=asset
+	if not n is Node3D:
+		if n:n.free()
+		printerr("Cette ressource n’est pas convertible directement en GLB.")
+		quit(1)
+		return
+	var doc=GLTFDocument.new()
+	var state=GLTFState.new()
+	var err=doc.append_from_scene(n,state)
+	if err==OK:err=doc.write_to_filesystem(state,args[1])
+	n.free()
+	print(error_string(err)," • ",args[1])
+	quit(0 if err==OK else 1)

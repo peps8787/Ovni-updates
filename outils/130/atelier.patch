@@ -1,0 +1,363 @@
+diff -r -U0 base/Bibliotheque.gd edit/Bibliotheque.gd
+--- base/Bibliotheque.gd
++++ edit/Bibliotheque.gd
+@@ -69,2 +69,2 @@
+-			var compte=mesh.surface_get_array_len(i)
+-			var indices=maxi(0,mesh.surface_get_array_index_len(i))
++			var compte=mesh.surface_get_array_len(i) if mesh is ArrayMesh else mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX].size()
++			var indices=maxi(0,mesh.surface_get_array_index_len(i)) if mesh is ArrayMesh else mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX].size()
+@@ -73 +73 @@
+-			if mesh.surface_get_primitive_type(i)==Mesh.PRIMITIVE_TRIANGLES:a.triangles+=int(taille/3)
++			if not mesh is ArrayMesh or mesh.surface_get_primitive_type(i)==Mesh.PRIMITIVE_TRIANGLES:a.triangles+=int(taille/3)
+@@ -133 +133,3 @@
+-		if obj is Texture2D:a.palette=lecteur.echantillon
++		if obj is Texture2D:
++			a.palette=lecteur.echantillon
++			a.analyse_image=lecteur.vision
+@@ -228,0 +231,5 @@
++		if f.has("analyse_image"):r.analyse_image=f.analyse_image
++		r.articulations=f.get("os",[]).slice(numero-1,numero+2)
++		r.materiaux=f.get("materiaux",[]).slice(numero-1,numero+2)
++		r.collisions=f.get("collisions",[]).slice(numero-1,numero+4)
++		r.usages=usages.get(id,{}).values().slice(-2)
+@@ -245,9 +252,8 @@
+-	var vus={}
+-	for i in mini(n,ids.size()):
+-		var index=(tour*n+i)%types.size()
+-		while familles[types[index]].is_empty():index=(index+1)%types.size()
+-		var refs=familles[types[index]]
+-		var debut=int(tour*n/types.size())
+-		var choisi=(debut+vus.get(index,0))%refs.size()
+-		var f=fiches[refs.pop_at(choisi)]
+-		vus[index]=vus.get(index,0)+1
++	var ordre=[]
++	var rang=0
++	while ordre.size()<ids.size():
++		for type in types:
++			if familles[type].size()>rang:ordre.append(familles[type][rang])
++		rang+=1
++	for i in mini(n,ordre.size()):
++		var f=fiches[ordre[(tour*n+i)%ordre.size()]]
+diff -r -U0 base/Creation.gd edit/Creation.gd
+--- base/Creation.gd
++++ edit/Creation.gd
+@@ -57 +57 @@
+-			p.corrections.append({"id":id,"objectif":a[2],"risque":a[3]})
++			p.corrections.append({"id":id,"objectif":a[2],"risque":a[3],"actions":[]})
+diff -r -U0 base/Extension.gd edit/Extension.gd
+--- base/Extension.gd
++++ edit/Extension.gd
+@@ -37 +37 @@
+-	if not s.autorise() or not s.diag.verifier68() or s.vue.partie:return
++	if not s.autorise() or not s.diag.verifier68() or s.vue.partie or s.vue.immersion:return
+@@ -65,0 +66,2 @@
++	if not chaud and not g.erreur and not g.pause and s.prochain>g.incident_relais and s.etat.begins_with("Termux • connexion") and s.diag.verifier68():
++		g.noter({"type":"incident_relais","message":s.etat,"prochain_essai":s.prochain,"carte":g.active.id,"version":g.active.version})
+diff -r -U0 base/Formats.gd edit/Formats.gd
+--- base/Formats.gd
++++ edit/Formats.gd
+@@ -9,0 +10,2 @@
++const Conversion=preload("res://libre130/Conversion.gd")
++var vision={}
+@@ -74,0 +77 @@
++	vision=Conversion.image(im)
+@@ -286,0 +290,5 @@
++		if ext=="tscn" and b.size()<Depot.budget()/64:
++			var simple3d=Conversion.scene(lignes,Depot.budget()/3)
++			if simple3d:
++				erreur="Conversion partielle • primitives, poses et couleurs. Scripts et ressources externes exclus."
++				return simple3d
+@@ -289 +297 @@
+-	return refuser("Ressource Godot isolée. Depuis un projet de confiance, exporter la scène en GLB ou le matériau en texture. Aucun script chargé.")
++	return refuser("Ressource Godot isolée. Conversion manuelle depuis le projet de confiance • libre130/Exporter.gd.txt. Aucun script importé lancé.")
+diff -r -U0 base/Galerie.gd edit/Galerie.gd
+--- base/Galerie.gd
++++ edit/Galerie.gd
+@@ -12,0 +13,2 @@
++var incident_relais=0
++var repli=false
+@@ -24,0 +27,4 @@
++	if ev.type=="incident_relais":
++		incident_relais=int(ev.prochain_essai)
++		repli=true
++	if ev.type=="creation" and ev.has("plan"):repli=false
+@@ -36 +42 @@
+-	if not bib.fiches and not active.get("extension128"):return super.construire(r,now)
++	if not r is Dictionary:return {"erreur":"Réponse JSON objet attendue."}
+@@ -40,0 +47,5 @@
++		# La clef reste une donnée du journal, jamais un chemin. Conserver le nom affiché.
++		if a.size()==4:
++			for i in [1,2,3]:a[i]=a[i].strip_edges()
++			if a[1].contains(" "):a[1]=a[1].replace(" ","_")
++			if a[3].contains(" "):a[3]=a[3].replace(" ","_")
+@@ -76,3 +86,0 @@
+-	if not bib.fiches and not active.get("extension128"):
+-		dernier_systeme=Plan.CONSIGNE
+-		return super.demande(experience)
+@@ -82,0 +91 @@
++	if repli:court=true
+@@ -98 +107,7 @@
+-	if dernier_rejeu:infos.comparaison=dernier_rejeu
++	if dernier_rejeu:
++		infos.comparaison=dernier_rejeu.duplicate()
++		infos.comparaison.erase("individuelles")
++		if dernier_rejeu.get("individuelles"):
++			var essais=dernier_rejeu.individuelles.values()
++			infos.correction=essais[numero%essais.size()].resultat
++	if mesures.dernier3d:infos.essai_libre=mesures.dernier3d
+@@ -106,0 +122,3 @@
++	if not active.version and not bib.fiches and not refus and not index_lecture:
++		sortie.messages[0].content=Plan128.Libre.PREMIER
++	if repli:sortie.messages[0].content+="\nDernier appel interrompu. Fais une courte étape. Tu peux reprendre ensuite."
+@@ -129 +147 @@
+-				if "atelier128/" in str(e):bugs.append(e)
++				if "atelier128/" in str(e) or "libre130/" in str(e):bugs.append(e)
+@@ -132 +150 @@
+-	for fichier in ["examen127/Partie.gd","examen127/Carte.gd","examen127/Relief.gd","examen127/Plan.gd","examen127/Galerie.gd","examen127/Examen.gd","examen127/Vue.gd","alina123m/Analyse.gd","ovni/Autonomie107.gd","atelier128/Extension.gd","atelier128/Vue.gd","atelier128/Plan.gd","atelier128/Partie.gd","atelier128/Relief.gd","atelier128/Galerie.gd","atelier128/Depot.gd","atelier128/Formats.gd","atelier128/Bibliotheque.gd","atelier128/Creation.gd","atelier128/Programme.gd","atelier128/Mesures.gd","atelier128/Rayon.gd","atelier128/Modeles.gd"]:
++	for fichier in ["examen127/Partie.gd","examen127/Carte.gd","examen127/Relief.gd","examen127/Plan.gd","examen127/Galerie.gd","examen127/Examen.gd","examen127/Vue.gd","alina123m/Analyse.gd","ovni/Autonomie107.gd","atelier128/Extension.gd","atelier128/Vue.gd","atelier128/Plan.gd","atelier128/Partie.gd","atelier128/Relief.gd","atelier128/Galerie.gd","atelier128/Depot.gd","atelier128/Formats.gd","atelier128/Bibliotheque.gd","atelier128/Creation.gd","atelier128/Programme.gd","atelier128/Mesures.gd","atelier128/Rayon.gd","atelier128/Modeles.gd","libre130/Langage.gd","libre130/Immersion.gd","libre130/Marche.gd","libre130/Terrain.gd","libre130/Conversion.gd"]:
+@@ -146 +164 @@
+-	var doc={"reperes_moteur":reperes,"format":"Examen-Alina-128","nom":Plan128.TITRE,"godot":Engine.get_version_info().string,"utc":Time.get_datetime_string_from_system(true),"consigne":Plan128.CONSIGNE,"cartes":cartes,"journal":journal,"corrections":corrections,"incidents":bugs,"anomalie_archive":erreur}
++	var doc={"reperes_moteur":reperes,"format":"Examen-Alina-130","nom":Plan128.TITRE,"godot":Engine.get_version_info().string,"utc":Time.get_datetime_string_from_system(true),"consigne":Plan128.CONSIGNE,"cartes":cartes,"journal":journal,"corrections":corrections,"incidents":bugs,"anomalie_archive":erreur}
+@@ -147,0 +166,5 @@
++	doc.essais_3d=mesures.libres
++	doc.consigne+=Plan128.Libre.AIDE
++	doc.moteur_3d={"unite":"mètre","pas_temporal_s":1,"collisions":"triangles statiques, capsules mobiles","hall":"hall130 contient les différences par indice de play/hall.json"}
++	doc.commentaires=journal.filter(func(e):return e.type in ["avis","bug"])
++	doc.erreurs_creation=journal.filter(func(e):return e.has("erreur")).map(func(e):return [e.numero,e.erreur])
+diff -r -U0 base/Mesures.gd edit/Mesures.gd
+--- base/Mesures.gd
++++ edit/Mesures.gd
+@@ -3,0 +4,3 @@
++var libres={}
++var dernier3d={}
++const Plan=preload("res://atelier128/Plan.gd")
+@@ -20,0 +24,13 @@
++	if ev.type in ["debut3d","tour3d","sortie3d"]:
++		if not libres.has(id):libres[id]={"essais":0,"victoires":0,"defaites":0,"incidents":0,"fps_min":null,"tours":0}
++		var bilan=libres[id]
++		if ev.type=="debut3d":bilan.essais+=1
++		if ev.type=="tour3d":
++			bilan.tours+=1
++			if ev.fin.begins_with("Mission réussie"):bilan.victoires+=1
++			if ev.fin.begins_with("Défaite"):bilan.defaites+=1
++			if ev.get("fps_min") and (bilan.fps_min==null or ev.fps_min<bilan.fps_min):bilan.fps_min=ev.fps_min
++		bilan.incidents+=ev.get("incidents",[]).size()
++		if ev.get("incidents") or ev.get("rendu") or ev.fin or not dernier3d:
++			dernier3d={"carte":ev.carte,"version":ev.version,"tour":ev.tour,"fin":ev.fin,"fps":bilan.fps_min,"incident":ev.get("incidents",[]).slice(0,1),"rendu":ev.get("rendu",[]).slice(0,1)}
++		return
+@@ -58 +74 @@
+-		travail={"plans":[precedent,ev.plan],"actions":actions,"session":session,"mesures":[]}
++		travail={"plans":[precedent,ev.plan],"actions":actions,"session":session,"mesures":[],"individuelles":{},"base":precedent,"file":ev.plan.corrections.duplicate(),"cle":""}
+@@ -59,0 +76,17 @@
++		if travail.plans.is_empty():
++			if not travail.file:
++				terminer(g,ev)
++				return
++			var c=travail.file.pop_front()
++			travail.cle=str(ev.plan.corrections.size()-travail.file.size()-1)
++			var motif="Pas d’action associée à cette correction."
++			if c.get("actions"):
++				var r=Plan.appliquer(travail.base,{"note":c.objectif,"actions":c.actions,"attendre":60,"demandes":[],"fini":false},0,g.bib,g.cartes)
++				motif=r.get("erreur","")
++				if not motif:
++					if Partie.entree(r.plan).is_empty():motif="Aucun départ libre."
++					elif c.actions.all(func(x):return x.get_slice("|",0) in ["hall","espace","inspecter","modele","matiere","volume"]):motif="Changement 3D à mesurer en Test libre."
++					else:travail.plans.append(r.plan)
++			if not travail.plans:
++				travail.individuelles[travail.cle]={"id":c.id,"resultat":"Essai individuel impossible • "+motif}
++				return
+@@ -76,3 +109,10 @@
+-		if travail.plans.is_empty():
+-			g.noter({"type":"comparaison","creation":ev.numero,"session_source":travail.session,"resultat":"Rejeu automatique du lot de corrections","avant":travail.mesures[0],"apres":travail.mesures[1]})
+-			travail={}
++		if travail.cle:
++			var m=travail.mesures.pop_back()
++			var avant=travail.mesures[0]
++			var c=ev.plan.corrections[int(travail.cle)]
++			travail.individuelles[travail.cle]={"id":c.id,"actions":c.actions,"avant":avant,"apres":m,"resultat":"%s seule sur le parcours tactique • PV %d → %d, blocages %d → %d, refus %d → %d. %s"%[c.id,avant.pv,m.pv,avant.blocages,m.blocages,avant.actions_refusees,m.actions_refusees,m.fin]}
++		if not travail.plans and not travail.file:terminer(g,ev)
++
++func terminer(g,ev):
++	g.noter({"type":"comparaison","creation":ev.numero,"session_source":travail.session,"resultat":"Rejeu automatique du lot de corrections","avant":travail.mesures[0],"apres":travail.mesures[1],"individuelles":travail.individuelles})
++	travail={}
+@@ -87,2 +127,3 @@
+-		for c in e.plan.get("corrections",[]):
+-			lignes.append({"carte":e.plan.id,"version":e.plan.version,"objectif":c.objectif,"risque":c.risque,"id":c.id,"avant":e.get("avant"),"apres":e.plan.diff,"mesure_du_lot":comparaisons.get(int(e.numero),{}),"resultat_joueur":resume(e.plan)})
++		for i in e.plan.get("corrections",[]).size():
++			var c=e.plan.corrections[i]
++			lignes.append({"carte":e.plan.id,"version":e.plan.version,"objectif":c.objectif,"risque":c.risque,"id":c.id,"avant":e.get("avant"),"apres":e.plan.diff,"individuel":comparaisons.get(int(e.numero),{}).get("individuelles",{}).get(str(i),{}),"mesure_du_lot":comparaisons.get(int(e.numero),{}),"resultat_joueur":resume(e.plan)})
+diff -r -U0 base/Partie.gd edit/Partie.gd
+--- base/Partie.gd
++++ edit/Partie.gd
+@@ -52 +52 @@
+-			var stats=g.get("profil",PROFILS[g.role])
++			var stats=g.get("profil",PROFILS.get(g.role,PROFILS.assaut))
+@@ -97,0 +98 @@
++	if b.has("condition"):return "%d/%d  ·  %s  —  %s"%[etape+1,p.ordre.size(),b.nom,p.mission[1]]
+@@ -161,0 +163,26 @@
++	var conduite=p.objets[u.id].get("conduite",[])
++	if conduite:
++		var action=Programme.jouer(self,{"programme":conduite},u)
++		essais.append({"choix":action,"groupe":u.id,"tour":tour})
++		match action:
++			0:return
++			1:
++				if cible:avancer(u,cible.case)
++				return
++			2:
++				if cible:
++					var v=u.case
++					for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
++						var q=u.case+d
++						if Rect2i(0,0,p.largeur,p.hauteur).has_point(q) and not murs.has(q) and not occupe(q) and q.distance_to(cible.case)>v.distance_to(cible.case):v=q
++					if v!=u.case:avancer(u,v)
++				return
++			3:
++				if cible and peut_tirer(u,cible):tirer(u,cible)
++				return
++			5:
++				avancer(u,heros.case)
++				return
++		if action==4:
++			cible=null
++			if not u.trajet:return
+@@ -290 +317,4 @@
+-	match b.mode:
++	if b.has("condition"):
++		tenue=tenue+1 if heros.case==Plan.pos(b) else 0
++		ok=Programme.jouer(self,{"programme":b.condition},heros)!=0
++	match "personnel" if b.has("condition") else b.mode:
+diff -r -U0 base/Plan.gd edit/Plan.gd
+--- base/Plan.gd
++++ edit/Plan.gd
+@@ -2,0 +3 @@
++const Libre=preload("res://libre130/Langage.gd")
+@@ -37 +38 @@
+-Taille 12..48 par 10..32. Solides tour mur maison dome eau arbre table siege lit coffre console meuble colonne, traversables pont route dalle herbe salle navette. Couleur #RRGGBB. Camp ami ou ennemi. Rôle garde assaut soutien sniper eclaireur. Tour 0 immédiat, 1..999 renforts. Profil 1..100,1..48,1..50. Buts ordonnés atteindre ou escorter (quantité 1), tenir survivre eliminer. Pour finir, départ mission et buts accessibles.
++Taille selon mémoire. Solides tour mur maison dome eau arbre table siege lit coffre console meuble colonne, traversables pont route dalle herbe salle navette. Couleur #RRGGBB. Camp ami ou ennemi. Rôle garde assaut soutien sniper eclaireur. Tour 0 immédiat, 1..999 renforts. Profil positif, portée selon carte. Buts ordonnés atteindre ou escorter (quantité 1), tenir survivre eliminer. Pour finir, départ mission et buts accessibles.
+@@ -91 +92 @@
+-	if not entier(p.largeur,12,48) or not entier(p.hauteur,10,32):return "Taille hors limites."
++	if not entier(p.largeur,1,Libre.limite()) or not entier(p.hauteur,1,Libre.limite()) or p.largeur*p.hauteur>Libre.limite():return "Surface supérieure au budget de navigation • %d cases disponibles."%Libre.limite()
+@@ -96,0 +98 @@
++	var cellules=0
+@@ -107,0 +110 @@
++				cellules+=ligne.count("#")+ligne.count("+")
+@@ -117 +120 @@
+-			if not o.camp in ["ami","ennemi"] or not o.role in ROLES:return id+" • camp ou rôle inconnu."
++			if not o.camp in ["ami","ennemi"] or (not o.role in ROLES and not o.has("conduite")):return id+" • camp ou rôle inconnu."
+@@ -130 +133,2 @@
+-			if not o.mode in OBJECTIFS or not entier(o.n,1,9999):return id+" • mode ou quantité incorrecte."
++			if (not o.mode in OBJECTIFS and not o.has("condition")) or not entier(o.n,1,9999):return id+" • mode ou quantité incorrecte."
++			if o.has("condition"):continue
+@@ -135,0 +140 @@
++	if cellules*8192>budget:return "Dessin trop coûteux en volumes de collision pour la mémoire disponible."
+@@ -144 +149 @@
+-	if detachements*p.largeur*p.hauteur*96>budget:return "Les cartes de navigation des détachements dépassent la mémoire disponible."
++	if detachements*(32768+p.largeur*p.hauteur*320)>budget:return "Les cartes de navigation des détachements dépassent la mémoire disponible."
+@@ -169,0 +175,3 @@
++static func k_code(a,i):
++	return i==a.size()-1 and a[0] in ["programme","talent","condition","conduite","idee"]
++
+@@ -171 +179 @@
+-	if not texte(s,410):return "Action vide ou trop longue."
++	if not texte(s,4096):return "Action vide ou trop longue."
+@@ -175 +183 @@
+-		if not texte(a[i],280):return "Champ vide ou trop long."
++		if not texte(a[i],4096 if k_code(a,i) else 280):return "Champ vide ou trop long."
+@@ -176,0 +185 @@
++	if k in Libre.COMMANDES:return Libre.modifier(p,a)
+@@ -199 +208 @@
+-			if not avant or avant.type!="groupe" or not entier(a[2],1,100) or not entier(a[3],1,48) or not entier(a[4],1,50):return "Profil incorrect ou groupe absent."
++			if not avant or avant.type!="groupe" or not entier(a[2],1,99999) or not entier(a[3],1,maxi(48,p.largeur+p.hauteur)) or not entier(a[4],1,99999):return "Profil incorrect ou groupe absent."
+@@ -220 +229 @@
+-		for cle in ["profil","modele","angle","animation","matiere","volume","formation","trajet","transport","talent"]:
++		for cle in ["profil","modele","angle","animation","matiere","volume","formation","trajet","transport","talent","espace","condition","conduite"]:
+@@ -233,0 +243,2 @@
++	p.libre130=true
++	p.erase("inspecter")
+@@ -240,0 +252 @@
++		if p.corrections and not r.actions[i].strip_edges().begins_with("correction|"):p.corrections.back().actions.append(r.actions[i])
+@@ -265 +277 @@
+-		for cle in ["modele","matiere","volume","trajet","formation","transport","talent"]:
++		for cle in ["modele","matiere","volume","trajet","formation","transport","talent","espace","condition","conduite"]:
+@@ -307,0 +320,3 @@
++	consigne+=Libre.BREF if court else Libre.AIDE
++	info.surface_max=Libre.limite()
++	if p.has("temple") and (not court or p.has("inspecter")):info.hall=Libre.extrait(p)
+diff -r -U0 base/Programme.gd edit/Programme.gd
+--- base/Programme.gd
++++ edit/Programme.gd
+@@ -4,2 +4,2 @@
+-const LECTURES=["tour","pv","bouclier","pertes","x","y","distance","ennemis","alliés"]
+-const OPERATIONS=["+","-","*","/","%","<",">","==","min","max","et","ou"]
++const LECTURES=["tour","pv","bouclier","pertes","x","y","distance","ennemis","alliés","proche_x","proche_y","amis_vivants","ennemis_vivants","tenu","sur_but"]
++const OPERATIONS=["+","-","*","/","%","<",">","==","<=",">=","!=","min","max","et","ou"]
+@@ -7 +7 @@
+-static func verifier(code):
++static func verifier(code,pure=false):
+@@ -15 +15 @@
+-		elif op in SORTIES or (op.begins_with("=") and op.substr(1).is_valid_identifier()):
++		elif not pure and (op in SORTIES or (op.begins_with("=") and op.substr(1).is_valid_identifier())):
+@@ -18,0 +19 @@
++	if pure:return "" if niveau==1 else "Une expression doit donner exactement une valeur."
+@@ -30,0 +32,3 @@
++		"<=":return int(a<=b)
++		">=":return int(a>=b)
++		"!=":return int(a!=b)
+@@ -42,0 +47,2 @@
++	var but=j.but()
++	valeurs.merge({"proche_x":-1,"proche_y":-1,"amis_vivants":0,"ennemis_vivants":0,"tenu":j.tenue,"sur_but":int(but.has("x") and h.case==Vector2i(but.x,but.y))})
+@@ -43,0 +50 @@
++		if j.actif(u):valeurs["amis_vivants" if u.camp==h.camp else "ennemis_vivants"]+=j.effectif(u)
+@@ -53,0 +61,2 @@
++			valeurs.proche_x=u.case.x
++			valeurs.proche_y=u.case.y
+@@ -66 +75 @@
+-					if not v:return
++					if not v:return 0
+@@ -69,3 +78,3 @@
+-					if acteur:h.bouclier=clampi(h.get("bouclier",0)+v,0,100)
+-					else:j.bouclier=clampi(j.bouclier+v,0,100)
+-				"degats":h.profil[2]=clampi(v,1,50)
++					if acteur:h.bouclier=clampi(h.get("bouclier",0)+v,0,99999)
++					else:j.bouclier=clampi(j.bouclier+v,0,99999)
++				"degats":h.profil[2]=clampi(v,1,99999)
+@@ -91,0 +101 @@
++	return pile.back() if pile else 0
+diff -r -U0 base/Rayon.gd edit/Rayon.gd
+--- base/Rayon.gd
++++ edit/Rayon.gd
+@@ -232,0 +233,3 @@
++	if f.has("analyse_image"):
++		var m=f.analyse_image
++		lignes.append("Lumière %.2f   •   Contraste %.2f   •   Contours %.2f   •   Transparence %.0f %%"%[m.lumiere,m.contraste,m.contours,m.transparence*100])
+diff -r -U0 base/Vue.gd edit/Vue.gd
+--- base/Vue.gd
++++ edit/Vue.gd
+@@ -7,0 +8,10 @@
++var immersion
++var libre130
++
++func essayer_libre():
++	if immersion or partie or not version or not version.version or test.disabled or not service.autorise() or not service.diag.verifier68() or service.a.surchauffe():return
++	suivi=false
++	if relief:basculer_vue()
++	immersion=preload("res://libre130/Immersion.gd").new()
++	service.add_child(immersion)
++	immersion.lancer(self)
+@@ -21,0 +32,2 @@
++	libre130=bouton(mode.get_parent(),"Test libre 3D",essayer_libre,true)
++	libre130.hide()
+@@ -54,0 +67 @@
++	if immersion:immersion.fermer()
+@@ -94,0 +108 @@
++	libre130.visible=not partie and carte.p.version>0
+@@ -111,0 +126,2 @@
++		var bilan=g.mesures.libres.get(g.mesures.cle(p),{})
++		if bilan:texte(pouvoirs,"3D • %d essais, %d victoires, %d défaites, %d incidents"%[bilan.essais,bilan.victoires,bilan.defaites,bilan.incidents],17,"7be5bc")
+@@ -115,0 +132,2 @@
++			var seul=c.get("individuel",{})
++			if seul:texte(pouvoirs,seul.resultat,16,"9dc0d2")
+@@ -125,0 +144,2 @@
++		if o.has("condition"):resume+="\n"+o.nom+" • Condition : "+" ".join(o.condition)
++		if o.has("conduite"):resume+="\n"+o.nom+" • Décision : "+" ".join(o.conduite)

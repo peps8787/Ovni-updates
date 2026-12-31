@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[130 · Essais 3D et créations d’Alina](docs/Libre130.md)** · Après la 129, lance **Mise facile**, ferme puis rouvre le projet sans enregistrer les scripts déjà ouverts. Dans **test map à Lina**, choisis une version et touche **Test libre 3D**. Le bouton **Test** reste disponible pour le parcours tactique. La 130 ajoute aussi les conditions de victoire programmables, l’édition des volumes du Temple sur copie et les mesures par correction.
+
 **[129 · Mémoire complète d’Alina](docs/Memoire129.md)** · Après la 128, lance **Mise facile** et rouvre le projet. Entre deux combats, choisis **Menu IA → Alina → Mémoire complète → Tout autocorriger**. Si des bilans manquent, utilise **Lire un export JSON**.
 
 **[128 · Les packs de ressources d’Alina](docs/Packs128.md)** · Après la 127, installe la 128 puis ferme et rouvre le projet sans enregistrer les anciens scripts. Ouvre **Alina → Bibliothèque 3D • Packs** pour ajouter tes ressources. Dans **test map à Lina**, utilise **Test**, **Garder** et **Exporter JSON**.
