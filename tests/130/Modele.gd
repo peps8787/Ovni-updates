@@ -25,6 +25,6 @@ func run():
 		var raw=JSON.parse_string(r[3].get_string_from_utf8()).choices[0].message.content
 		print("QWEN ",i+1," • ",Time.get_ticks_msec()-start," ms • ",raw)
 		assert(g.recevoir(raw,int(Time.get_unix_time_from_system()),{"linux":true}))
-		print("BILAN ",g.refus if g.refus else g.active.nom+" v"+str(g.active.version))
+		print("BILAN ",g.refus if g.refus else "Réflexion seule" if g.reflexion else g.active.nom+" v"+str(g.active.version))
 	print("MODELE_OK • transport terminé, vérifier le bilan de chaque réponse")
 	quit()

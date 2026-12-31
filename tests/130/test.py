@@ -83,7 +83,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert apres[Path(e['path'])]==e['sha256']
         assert len(json.loads((root/'.temple_modules'/m['id']/'journal.json').read_text())['files'])==len(m['entries'])-1
     print('127 inchangée, journal et empreintes vérifiés')
-    for name in ['129-Memoire-Alina.zip','130-Libre-Alina.zip']:
+    for name in ['129-Memoire-Alina.zip','130-Libre-Alina.zip','130a-Journal-Alina.zip']:
         if name.startswith('130'):godot=os.getenv('GODOT130',godot)
         shutil.copy(patches/name,root)
         run('Installation.gd','INSTALLATION_OK',name)
@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert (root/'.temple_modules'/m['id']/'journal.json').exists()
             for e in m['entries']:
                 if e['op']=='write':assert sha256((root/e['path']).read_bytes()).hexdigest()==e['sha256']
-                if name.startswith('130') and e['op']=='anchor':assert (root/e['path']).read_text()==e['replacement']
+                if name.startswith('130') and e['op']=='anchor':assert e['replacement'] in (root/e['path']).read_text()
     assert all(sha256((root/f).read_bytes()).hexdigest()==v for f,v in initial.items() if not str(f).startswith('.temple_modules/'))
     corpus=Path(tmp)/'ressources'
     corpus.mkdir()

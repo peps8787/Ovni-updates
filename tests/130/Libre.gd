@@ -28,9 +28,18 @@ func run():
 	assert(g.construire(JSON.parse_string(reponse(["carte|crime|Refus|vide","but|b|Fin|libre|2|2|1","condition|b|1 vie"],"Contrôle",false)),111).has("erreur"))
 	assert(g.construire(JSON.parse_string(reponse(["carte|grand|Refus|vide","taille|99999|99999"],"Contrôle",false)),111).has("erreur"))
 	# Relecture fidèle d’un premier brouillon de Qwen Linux, avec des espaces dans la clé.
+	var nombre=g.liste.size()
+	var ancien=g.active
+	assert(g.recevoir('{"actions": [], "attendre": 0, "demandes": [], "fini": false, "note": "Il semble que la carte a été générée avec succès. Veuillez me donner une nouvelle instruction ou une nouvelle carte pour commencer."}',123,{"relecture_qwen_pack":true}))
+	assert(g.liste.size()==nombre and g.active==ancien and g.reflexion and g.prochaine==183)
+	assert("reflexion_sans_action" in g.demande({}).messages[1].content)
+	s.ouvrir()
+	s.vue.section(1)
+	s.vue.fermer()
+	print("REFLEXION_OK • aucune carte fantôme")
 	var brut='{"actions":["carte|test map à Lina|test map à Lina|vide","depart|0|0"],"attendre":1,"demandes":["Qu\'est-ce qu\'il y a sur cette carte ?"],"fini":false,"note":"10"}'
 	assert(g.recevoir(brut,100,{"relecture_qwen":true}))
-	assert(not g.refus and g.active.id=="test_map_à_Lina" and g.active.depart==[0,0])
+	assert(not g.reflexion and not g.refus and g.active.id=="test_map_à_Lina" and g.active.depart==[0,0])
 	s.ouvrir()
 	s.vue.essayer_libre()
 	assert(s.vue.immersion.jeu.visite)
