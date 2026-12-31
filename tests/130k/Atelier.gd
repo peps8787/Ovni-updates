@@ -80,7 +80,11 @@ func run():
 	s.req.livrer({"choices":[{"message":{"content":charge.messages[1].content}}]})
 	assert(s.g.active.fini)
 	print("DEMANDE ",s.etat," ",s.g.active.fini)
-	s.vue.locale130k()
+	for i in 5:
+		var ancien=s.g.active.id
+		s.vue.locale130k()
+		assert(s.g.active.id!=ancien and s.g.active.fini)
+		print("CARTE ",s.g.active.id," ",s.g.active.depart)
 	s.vue.basculer()
 	assert(not s.vue.partie.visite)
 	print("LOCALE ",s.etat," ",s.vue.partie.visite)

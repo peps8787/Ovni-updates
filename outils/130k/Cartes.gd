@@ -10,7 +10,7 @@ static func exemple(g):
 		"decor|piste|Allée|route|0|%d|18|2|sable"%y,
 		"decor|mur1|Abri|mur|5|%d|1|3|jade"%(y-3),
 		"decor|mur2|Barrage|mur|10|%d|1|3|ambre"%(y+1),
-		"decor|pilier|Tour|tour|13|2|2|2|azur",
+		"decor|pilier|Tour|tour|12|1|2|2|azur",
 		"groupe|a|Appui|ami|soutien|3|%d|2|0"%(y+1),
 		"groupe|e|Avant garde|ennemi|assaut|8|%d|2|0"%y,
 		"groupe|f|Réserve|ennemi|garde|14|%d|2|0"%(y+1),
