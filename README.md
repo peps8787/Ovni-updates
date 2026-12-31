@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[128 · Les packs de ressources d’Alina](docs/Packs128.md)** · Après la 127, installe la 128 puis ferme et rouvre le projet sans enregistrer les anciens scripts. Ouvre **Alina → Bibliothèque 3D • Packs** pour ajouter tes ressources. Dans **test map à Lina**, utilise **Test**, **Garder** et **Exporter JSON**.
+
 **[123 · Navettes et équipages](docs/Equipage123.md)** · Sur la base 121s, les soldats couvrent le débarquement et prennent la relève après des pertes. Ferme et rouvre le projet après installation.
 
 **[Alina 121k · Victoire au hangar et entraide en V188](docs/Alina121k.md)** · Lance **Mise facile** puis ferme et rouvre le projet Godot sans enregistrer les anciens scripts. Déjoue la défense du hangar pour gagner. Dans **Alina → Mes progrès**, compare les vagues avec ou sans poursuite de cinq adversaires.
