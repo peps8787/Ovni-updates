@@ -1,4 +1,12 @@
-# JT des correctifs · 144
+# JT des correctifs · 145
+
+## 145 · Iska, bataille de la plage
+
+1. Sur la 144, choisis **Mise facile → Vérifier maintenant**. Ferme et rouvre le projet.
+2. Appuie sur **ISKA • Bataille de la plage** dans le menu principal.
+3. Choisis une des six vues. Fais glisser un doigt pour tourner et pince pour zoomer. **Plan** montre les positions, **Pause** fige les effets et **Menu** revient au jeu. Après **Masquer**, touche l’image pour retrouver les commandes.
+
+Première mise en scène des deux camps, sans modification de la campagne. [Détails et tests](../tests/145/README.md).
 
 ## 144 · Duel à deux lames pendant la bataille du Temple
 
