@@ -28,3 +28,9 @@ python3 -B tests/143/cascade.py
 python3 -B tests/143/publication.py "$PUBLIC"
 bash tests/143/verifier.sh "$BASE_142" "$SORTIE" "$(realpath "$PUBLIC")"
 ```
+
+## Publication contrôlée
+
+Le [ZIP de Mise facile](https://github.com/peps8787/Ovni-updates/releases/tag/maj-47e73549ce131574) a été téléchargé et comparé octet par octet. La commande copiée vérifie le relais public et refuse le fichier altéré du test. Sur deux nouvelles copies 142, l’installation publique, la relance et les essais de durée ont réussi. L’aperçu à demi-vitesse montre encore la pose après 16 secondes de lecture pour un geste de 15,25 secondes, puis revient au repos après 30,5 secondes. La liaison avec le relais 142 reste compatible avec les mouvements sans durée explicite.
+
+[Journal de publication](resultats/publication.log) · [Test de l’aperçu](Ecran.gd)

@@ -1,0 +1,37 @@
+PUBLICATION_OK https://github.com/peps8787/Ovni-updates/releases/tag/maj-47e73549ce131574 28353 octets
+ZIP_OK 143-duree-4d7344d21d82 47e73549ce131574d08e1cbbfa26ef7eada74fe1fe24cfe89660154e4c7b812b
+COMMANDE_OK • relais public vérifié, remplacement refusé si altéré
+Installation du ZIP public sur 142 • std
+INSTALLATION 1 • 1 correctif(s) installé(s) • relance le projet si nécessaire
+RELANCE 0 • Jeu à jour
+JOURNAL_OK 8 fichiers, 8 sauvegardes
+DUREE_OK • 8.35 s sans durée imposée, vitesse sûre et essai de 1234567.89 s accepté
+REPOS_OK • durée 12,75 s, lecture unique et fin après sauvegarde
+ATTAQUE_OK • durée 8,5 s, un impact à 7.71 s, fin et aucun redémarrage anticipé
+INTERRUPTION_OK • cible perdue, délai résiduel supprimé
+Vérification de la vue Gestes • std
+FORMAT_OK (1280, 720) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (640, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 600) • bouton accessible et trois origines dans le bilan
+APERÇU_OK • 15,25 s à demi-vitesse, pose à 16 s, fin à 30,5 s
+ECRAN_OK
+Installation du ZIP public sur 142 • bis
+INSTALLATION 1 • 1 correctif(s) installé(s) • relance le projet si nécessaire
+RELANCE 0 • Jeu à jour
+JOURNAL_OK 8 fichiers, 8 sauvegardes
+DUREE_OK • 8.35 s sans durée imposée, vitesse sûre et essai de 1234567.89 s accepté
+REPOS_OK • durée 12,75 s, lecture unique et fin après sauvegarde
+ATTAQUE_OK • durée 8,5 s, un impact à 7.71 s, fin et aucun redémarrage anticipé
+INTERRUPTION_OK • cible perdue, délai résiduel supprimé
+Vérification de la vue Gestes • bis
+FORMAT_OK (1280, 720) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (640, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 600) • bouton accessible et trois origines dans le bilan
+APERÇU_OK • 15,25 s à demi-vitesse, pose à 16 s, fin à 30,5 s
+ECRAN_OK
+Relais 142 et jeu 143, moteurs simulés
+CLIENT_OK • essai 1 signé, GPT-OSS 120B au banc 3D, hors combat, geste et bilan relus
+SECOURS_OK • même ticket après 2 pertes, quota au 2e essai, délai local puis doublon refusé
+ARRET_OK • nouvelle tentative sur le même ticket

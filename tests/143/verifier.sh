@@ -34,7 +34,7 @@ grep -q 'JOURNAL_OK 8 fichiers, 8 sauvegardes' "$sortie/Installation.log"
 python3 -B "$repo/tests/140d/echantillon.py" > "$sortie/exemple.json"
 jeu Apres 143/Carnet carnet -- apres "$sortie/exemple.json"
 jeu MenuApres 143/Menu carnet -- 143
-jeu Ecran 142/Ecran ecran
+jeu Ecran 143/Ecran ecran
 jeu Duree 143/Duree Duree
 python3 -B "$repo/tests/143/gestes.py" "$PWD"
 flock "${TMPDIR:-/tmp}/essai143.lock" python3 -B "$repo/tests/143/cartes.py" "$PWD"
