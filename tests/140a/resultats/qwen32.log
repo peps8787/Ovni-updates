@@ -1,0 +1,26 @@
+Godot 4.4.1 • ZIP public, modèle 32B local, transport Workers AI simulé
+MODELE_OK • Qwen2.5-Coder-32B-Instruct Q2_K vérifié, calcul local
+LECTURE_32B_OK • 14 pistes, titre, saut et rythme sans retouche • 574 s
+Premier passage • deux essais 3B simulés, dont le dernier tronqué
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+REPRISE_OK • 1 déjà examinée(s)
+15:36:59   Ahsoka • Qwen 32B • v7 • geste 1 • création libre • contact au banc 3D • de zéro • Dual Spin Thruster
+PROGRAMME RECHARGÉ v8 • gestes 2
+Geste 1 • Qwen 32B • création libre • 0.91 s • attaque
+Geste 2 • Qwen 3B • création libre • 1.35 s • attaque
+LIAISON_OK
+PRIVE_OK • association et configuration conservées, aucune donnée privée dans les traces
+SERIE_OK • un seul ticket, trois essais ['Qwen 32B', 'Qwen 3B', 'Qwen 3B']
+Second passage • même sortie 32B, aucun autre geste retenu, rencontres contrôlées
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+REPRISE_OK • 1 déjà examinée(s)
+PROGRAMME RECHARGÉ v7.0 • gestes 1
+Geste 1 • Qwen 32B • création libre • 0.91 s • attaque
+LIAISON_OK
+PRIVE_OK • association et configuration conservées, aucune donnée privée dans les traces
+SERIE_OK • un seul ticket, trois essais ['Qwen 32B', 'Qwen 3B', 'Qwen 3B']
+ISOLEMENT_OK • les deux secours simulés sont tronqués
+Test188 • Qwen 32B • geste 1 • départs +1 • impacts +1
+TEMPLE_OK Test188
+Test188Bis • Qwen 32B • geste 1 • départs +1 • impacts +1
+TEMPLE_OK Test188Bis

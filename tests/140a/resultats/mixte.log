@@ -10,3 +10,7 @@ PROGRAMME RECHARGÉ v8 • gestes 2
 LIAISON_OK
 PRIVE_OK • association et configuration conservées, aucune donnée privée dans les traces
 SERIE_OK • un seul ticket, trois essais ['Qwen 32B', 'Qwen 3B', 'Qwen 3B']
+Test188 • Qwen 32B • geste 1 • départs +1 • impacts +1
+TEMPLE_OK Test188
+Test188Bis • Qwen 32B • geste 1 • départs +1 • impacts +1
+TEMPLE_OK Test188Bis

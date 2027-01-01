@@ -49,6 +49,9 @@ def run(args):
             config.chmod(0o600)
             if args.reponse32:
                 premier={"response":args.reponse32.read_text()}
+                # Isoler le geste du 32B au Temple. Deux sorties locales tronquées
+                # évitent de remplacer sa place par une attaque fictive plus récente.
+                if args.temple and not args.gguf:env["ISOLER_32B"]="1"
             else:
                 geste=dict(json.loads(attaque),idee="Onde libre")
                 geste["brasG"]=list(map(int,geste["brasG"]))
@@ -108,6 +111,9 @@ def run(args):
             if args.gguf:assert all(r["essais"])
             print("SERIE_OK • un seul ticket, trois essais",r["origines"])
             if args.temple:
+                if env.get("ISOLER_32B"):
+                    assert r["essais"][1:]==["",""]
+                    print("ISOLEMENT_OK • les deux secours simulés sont tronqués")
                 for mode in ["Test188","Test188Bis"]:
                     godot(["godot","--headless","--fixed-fps","60","--quit-after","350","-s",str(HERE/"Temple.gd"),"--",mode],b"TEMPLE_OK")
         finally:
@@ -123,4 +129,6 @@ if __name__=="__main__":
     p.add_argument("--temple",action="store_true")
     p.add_argument("--stop",action="store_true")
     p.add_argument("--suspendre",action="store_true")
-    run(p.parse_args())
+    args=p.parse_args()
+    if args.reponse32 and not args.relais140a:p.error("--reponse32 exige --relais140a")
+    run(args)

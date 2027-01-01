@@ -1,0 +1,22 @@
+PUBLICATION_OK https://github.com/peps8787/Ovni-updates/releases/tag/maj-f76ce8c9c5553be7 15409 octets
+ZIP_OK 140a-relais-fb9f31476c31 f76ce8c9c5553be7fba480c92997afad8fa04fba714f73a1536882fbbb4d410e
+alina140a.sh.part: OK
+COMMANDE_OK • relais public vérifié, remplacement refusé si altéré
+Godot 4.4.1 • std
+REFUS_OK • prérequis absent puis dernier script divergent, aucune écriture du paquet
+AVANT_OK • bilan 140 sauvegardé
+INSTALLATION 1 • 1 correctif(s) installé(s) • relance le projet si nécessaire
+RELANCE 0 • Jeu à jour
+JOURNAL_OK 4 fichiers, 4 sauvegardes
+APRES_OK • bilan relu, boutons et diagnostics
+MENU_OK
+FIN_OK
+Godot 4.4.1 • bis
+REFUS_OK • prérequis absent puis dernier script divergent, aucune écriture du paquet
+AVANT_OK • bilan 140 sauvegardé
+INSTALLATION 1 • 1 correctif(s) installé(s) • relance le projet si nécessaire
+RELANCE 0 • Jeu à jour
+JOURNAL_OK 4 fichiers, 4 sauvegardes
+APRES_OK • bilan relu, boutons et diagnostics
+MENU_OK
+FIN_OK

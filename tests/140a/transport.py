@@ -7,6 +7,11 @@ import time
 
 if "--config" not in sys.argv:
     assert sys.argv[-1] == "http://127.0.0.1:18770/v1/chat/completions"
+    if os.environ.get("ISOLER_32B") == "1":
+        demande = json.load(sys.stdin)
+        assert len(demande["messages"]) == 1 and demande["max_tokens"] == 320
+        print(json.dumps({"choices":[{"finish_reason":"length", "message":{"content":"{"}}]}))
+        sys.exit(0)
     os.execv(os.environ["CURL_BANC"], ["curl", *sys.argv[1:]])
 
 home = Path.home()
@@ -26,6 +31,13 @@ if n == 1:
     print("200", end="")
 else:
     assert n == 2
-    time.sleep(4)
+    # Attendre le premier enregistrement par Godot, quelle que soit la
+    # vitesse de la machine. Sinon le double peut finir les trois essais
+    # entre deux lectures du ticket et empêcher le test de reprise à 1/3.
+    if os.environ.get("BALISE_BANC"):
+        limite = time.monotonic() + 60
+        while not Path(os.environ["BALISE_BANC"]).exists() and time.monotonic() < limite:
+            time.sleep(.1)
+    time.sleep(1)
     print(json.dumps({"success": False, "errors": [{"code": 3036}]}))
     print("429", end="")
