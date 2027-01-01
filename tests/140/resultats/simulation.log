@@ -1,0 +1,11 @@
+Banc supplémentaire • 32B et 3B simulés, liaison du jeu et deux scènes réelles sous Godot 4.4.1.
+REPRISE_OK • 1 déjà examinée(s)
+ÉCOLE 5658 ms • Qwen • Démarrage • création différée
+ÉCOLE 10267 ms • Ahsoka • relais 3B • reprise de la série • vérification auprès de Termux
+ÉCOLE 12860 ms • Qwen 3B • Ahsoka dans 30 s au plus tôt
+LIAISON_OK
+SERIE_OK • un seul ticket, trois essais ['Qwen 32B', 'Qwen 3B', 'Qwen 3B']
+Test188 • Qwen 3B • geste 2 • départs +1 • impacts +1
+TEMPLE_OK Test188
+Test188Bis • Qwen 3B • geste 2 • départs +1 • impacts +1
+TEMPLE_OK Test188Bis
