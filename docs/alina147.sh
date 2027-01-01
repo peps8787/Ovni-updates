@@ -1059,7 +1059,25 @@ def commencer(path, job, data):
     return ticket
 
 
-def strategie147(job,path,ticket,bilan):
+def ordres147(renfort, vagues):
+    # Le retour d'expérience peut contenir uniquement les paramètres numériques du plan testé.
+    if type(renfort) is not int or not 12 <= renfort <= 45:
+        return False
+    def tableau(v,n):
+        return isinstance(v,list) and len(v)==n
+    limites=((-9,9),(35,110),(-6,9),(6,10),(0,7),(0,6))
+    if not tableau(vagues,3):
+        return False
+    for vague in vagues:
+        if not tableau(vague,2):
+            return False
+        for equipe in vague:
+            if not tableau(equipe,6) or any(type(x) is not int or not a<=x<=b for x,(a,b) in zip(equipe,limites)):
+                return False
+    return True
+
+
+def strategie147(job,path,ticket,bilan,precedent):
     result = dict(ticket,etat="invalide")
     try:
         if chaud():
@@ -1081,14 +1099,21 @@ def strategie147(job,path,ticket,bilan):
         if suivi[1]>=6 or maintenant<suivi[2]+600:
             result.update(etat="pause",secondes=max(1,(date+1)*86400-maintenant if suivi[1]>=6 else suivi[2]+600-maintenant))
             return
-        consigne=("Invent a fresh, balanced strategy for both teams in a 300s beach video game. "
+        # Une seule génération pour les six ordres, sans réessai payant.
+        consigne=("Invent a fresh balanced strategy for both teams in a 300s beach video game. "
             "157 blue plus 46 reinforcements push north against 350 red in 3 waves. Centre lane open, obstacles on sides. "
-            "Change formations and fire with each wave. Return only JSON with keys nom (short French ASCII name, letters and spaces), "
-            "renfort (integer 12..45 seconds for last blue support), vagues (3 arrays, each containing two integer arrays for blue then red). "
-            "Each team array has exactly six integers: horizontal offset -9..9, width percent 35..110, forward shift -6..9, "
-            "shots per ten ticks 6..10, flank separation 0..7, retreat when depleted 0..6. "
-            "Previous test [red lost,blue lost,seconds,player shots,hits,won] or empty: "+json.dumps(bilan)+
-            ". Creative seed "+secrets.token_hex(3))
+            "Vary movement, aim and fire across waves. Return ONLY one compact JSON object with exactly three keys. "
+            "nom: French name 3 to 28 ASCII letters or spaces. renfort: integer 12 to 45 seconds for final blue support. "
+            "vagues: 3 arrays, each containing two arrays (blue first, red second). Each team array has exactly six integers: "
+            "lane for movement and target priority -9 to 9, width percent 35 to 110, forward shift -6 to 9, "
+            "fire opportunities per ten ticks 6 to 10, flank separation 0 to 7, retreat when depleted 0 to 6. "
+            "Use whole numbers, no labels in arrays. Make capture possible but challenging. Seed "+secrets.token_hex(3))
+        if bilan:
+            consigne+=" Last test [red lost,blue lost,seconds,player shots,hits,won]: "+json.dumps(bilan)
+            if precedent:
+                consigne+=". Its [renfort,vagues]: "+json.dumps(precedent,separators=(",",":"))+". Improve it."
+        if job in cancelled:
+            return
         save(budget,[date,suivi[1]+1,maintenant])
         statut,r,plan=transmettre142(job,False,iska=consigne)
         if erreur140(r,3036):
@@ -1097,15 +1122,11 @@ def strategie147(job,path,ticket,bilan):
         elif statut!=200:
             result["etat"]="reseau"
         elif isinstance(plan,dict) and set(plan)=={"nom","renfort","vagues"}:
-            if not re.fullmatch("[a-zA-Z ]{3,28}",plan["nom"]) or not plan["nom"].strip():return
-            if type(plan["renfort"])!=int or not 12<=plan["renfort"]<=45:return
-            def tableau(v,n):return isinstance(v,list) and len(v)==n
-            if not tableau(plan["vagues"],3):return
-            for vague in plan["vagues"]:
-                if not tableau(vague,2):return
-                for equipe in vague:
-                    limites=[(-9,9),(35,110),(-6,9),(6,10),(0,7),(0,6)]
-                    if not tableau(equipe,6) or any(type(x)!=int or not a<=x<=b for x,(a,b) in zip(equipe,limites)):return
+            if not isinstance(plan["nom"],str) or not re.fullmatch("[a-zA-ZÀ-ÖØ-öø-ÿ ]{3,28}",plan["nom"]):
+                return
+            plan["nom"]=" ".join(plan["nom"].split())
+            if len(plan["nom"])<3 or not ordres147(plan["renfort"],plan["vagues"]):
+                return
             result.update(etat="termine",origine="GPT-OSS 120B",plan=plan)
     except (ValueError,TypeError,KeyError,IndexError,AttributeError,OSError,RecursionError):
         pass
@@ -1152,7 +1173,7 @@ def dispatch(data):
                 result["etat"] = "interrompu"
             elif result.get("suivi140b") and job in activite:
                 moteur, motif, debut = activite[job]
-                result["en_cours"] = {"moteur": moteur, "motif": motif, "relais": "143",
+                result["en_cours"] = {"moteur": moteur, "motif": motif, "relais": "147",
                                       "secondes": int(time.monotonic() - debut)}
             return result
         if action == "lire":
@@ -1160,13 +1181,16 @@ def dispatch(data):
         if action=="iska147":
             if running:return {"etat":"occupe","id":job}
             bilan=data["bilan"]
-            if (set(data)!={"action","id","nonce","bilan"} or not re.fullmatch("[a-f0-9]{32}",data["nonce"])
+            precedent=data.get("precedent",[])
+            if (set(data)-{"precedent"}!={"action","id","nonce","bilan"} or not re.fullmatch("[a-f0-9]{32}",data["nonce"])
+                    or not isinstance(precedent,list)
+                    or precedent and (len(precedent)!=2 or not ordres147(*precedent))
                     or not isinstance(bilan,list) or len(bilan) not in (0,6)
                     or any(type(x)!=int or not 0<=x<=100000 for x in bilan)):raise ValueError()
             ticket={"id":job,"etat":"analyse","iska147":True}
             save(path,ticket)
             running[job]=None
-            threading.Thread(target=strategie147,args=(job,path,ticket,bilan),daemon=True).start()
+            threading.Thread(target=strategie147,args=(job,path,ticket,bilan,precedent),daemon=True).start()
             return ticket
         if action == "carte141":
             if running:
