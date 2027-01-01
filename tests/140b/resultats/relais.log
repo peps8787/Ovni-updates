@@ -1,0 +1,5 @@
+LECTURE_OK • 11 formats, 15 refus
+DISTANT_OK • repli unique, refus, quota UTC et charge
+FLUX_OK • 3B lent, fin obligatoire, clé hors arguments
+SERIE_OK • HTTP signé, même ticket, bascule 32B → 3B, délai isolé
+STOP_OK • accusé perdu, ticket annulé, aucun secours lancé

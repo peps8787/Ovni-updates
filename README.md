@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[140b · Suivi du 32B et défis tactiques](docs/JT-correctifs.md#140b--relais-et-progression)** · Depuis la 140a, lance **Mise facile → Vérifier maintenant**, ferme et rouvre le projet. Dans **Gestes → Copier 32B**, copie la nouvelle commande. Une fois la série finie, arrête l’ancien relais dans Termux avec **Ctrl+C** et colle la commande. Le bandeau suit le calcul actif. Le bilan de chaque essai indique son origine. [Essais et limites](tests/140b/README.md).
+
 **[140a · Relais 32B corrigé](docs/JT-correctifs.md#140a--relais-32b)** · Depuis la 140, lance **Mise facile → Vérifier maintenant** et rouvre Godot sans enregistrer les anciens scripts. Pour remplacer l’ancien relais, touche une fois **Gestes → Copier 32B** puis colle la commande dans Termux après avoir arrêté l’ancien relais. L’association, le 3B et l’accès privé existants sont réutilisés. [Tests et limites](tests/140a/README.md).
 
 [140 · Première intégration de Workers AI et abris du duo](docs/JT-correctifs.md#140--ahsoka-avec-qwen-32b-et-abris-du-b2-et-du-212) · [Archives des essais](tests/140/README.md).

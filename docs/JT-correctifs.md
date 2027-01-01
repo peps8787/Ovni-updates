@@ -1,4 +1,35 @@
-# JT des correctifs · 140a
+# JT des correctifs · 140b
+
+## 140b · Relais et progression
+
+1. Laisse la série se terminer ou touche **Suspendre auto**. Lance **Mise facile → Vérifier maintenant**. Ferme et rouvre le projet sans enregistrer d’anciens scripts. Vérifie **CHRONOS / 140b**.
+2. Dans **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes**, touche **Copier 32B**. Dans la session Termux qui affiche le relais, arrête l’ancienne version avec **Ctrl+C** puis colle la commande une fois. Vérifie **Alina 140b**. L’association, le 3B et l’accès Workers AI déjà enregistrés sont réutilisés. Aux prochains démarrages, la commande est `bash ~/alina140b.sh`.
+3. Laisse Termux ouvert et reprends Auto hors combat. **Créer avec Qwen** demande un essai à la prochaine disponibilité. Le bouton **Copier 3B** sélectionne le fonctionnement local seul. L’ancien lanceur 121h peut reconnaître un relais actif sans le mettre à jour.
+
+**Si ton code privé a été exposé**, après installation de la 140b, arrête le relais, exécute `bash ~/alina140b.sh --nouveau-code`, puis `bash ~/alina140b.sh`. Dans le jeu, entre le nouveau code dans **Relais Termux → Code privé → Associer**. Cette opération volontaire remplace le code local. Pour simplement consulter le code existant en privé, utilise `bash ~/alina140b.sh --code`. Garde les codes et jetons hors des captures. Révoque tout jeton Cloudflare divulgué chez le fournisseur.
+
+### Suivre un essai
+
+| Ligne affichée | Signification |
+| --- | --- |
+| 32B • demande en cours | Le relais interroge Workers AI. La durée est celle de cette demande. |
+| Secours 3B | Le calcul est local. Le motif accompagne cette ligne. |
+| 3B local | Aucune demande distante pour cet essai. Vérifie le mode choisi ou l’accès enregistré. |
+| Qwen 32B dans le bilan de Gestes | Le jeu a reçu une proposition distante lisible. Le banc décide ensuite de son entrée au carnet. |
+| Délai du 3B dépassé | Cet essai reste vide. La série peut continuer. |
+
+Le modèle indiqué près de la version du programme est celui du dernier acquis si c’était un geste. Les essais suivants peuvent employer un autre modèle. Sur la 140b, le bilan distingue les essais traités des gestes retenus. Les interruptions de lecture conservent le ticket. Un calcul sur un téléphone ralenti peut durer plusieurs minutes. Android peut suspendre le processus.
+
+Le relais demande le 32B pour les gestes libres compatibles. Si le service refuse le schéma ou renvoie un texte inexploitable, il peut faire une demande supplémentaire sans schéma, une seule fois par session. Les appels peuvent consommer le quota et être facturés sur un forfait payant. Le code 3036 maintient le secours 3B jusqu’à minuit UTC. Ne colle aucun jeton dans le jeu.
+
+### Progression
+
+Les trois approches restent notées sur 112,62 points. Avec cette note et les six décisions initiales validées, six défis tactiques rapportent chacun un point. Une ancienne version est réévaluée sans perdre son carnet. Le jeu refuse une variante qui perd un défi acquis. Le bilan de combat reste séparé. Les gestes peuvent continuer à être appris une fois les défis réussis.
+
+[Essais et limites de la 140b](../tests/140b/README.md) · [Lanceur Termux](alina140b.sh)
+
+---
+
 
 ## 140a · Relais 32B
 
@@ -29,7 +60,7 @@ Chaque demande part de pistes vierges, sans pose enregistrée ni réponse préc�
 
 ---
 
-Les procédures ci-dessous sont historiques. Pour le relais actuel, utilise [la procédure 140a](#140a--relais-32b).
+Les procédures ci-dessous sont historiques. Pour le relais actuel, utilise [la procédure 140b](#140b--relais-et-progression).
 
 # JT des correctifs · 140
 
