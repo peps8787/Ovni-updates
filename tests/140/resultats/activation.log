@@ -1,0 +1,66 @@
+Linux • Godot 4.4.1 • installateur et contrôle de la 140 publique
+Aucun accès Workers AI réel ni appareil Android. Tous les retours du service distant sont simulés.
+
+AVANT_OK • ports occupés, forfait, empreinte et confusion compte/jeton
+ACTIVATION_OK • compte saisi et prérempli, réponse simulée, droits 0700/0600
+REPRISE_OK • ancien accès préservé en cas de refus, réseau, réponse invalide, 3040 et 3036
+TRANSPORT_OK • hôte, données bornées, clé hors arguments, annulation
+MIXTE_OK ['Qwen 32B', 'Qwen 3B', 'Qwen 3B'] ['', 'quota', 'quota']
+MINUIT_OK • quota durable par compte, puis trois réponses distantes
+SECOURS_OK • 3040, 429, accès, réseau, JSON, schéma, sans jeton, anciens clients
+CHALEUR_OK • aucun appel local
+TERMINAL_OK • saisie masquée, réponse simulée, compte prérempli, fichier privé et empreinte
+RELAIS_OK • relais épinglé, modèle local prêt, arrêt Ctrl+C
+
+Parcours standard
+INSTALLATION 1 • 1 correctif(s) installé(s) • relance le projet si nécessaire
+RELANCE 0 • Jeu à jour
+JOURNAL_OK 8 fichiers, 5 sauvegardes
+MENU_OK
+PROFILS_OK
+FORMAT_OK (1280, 720) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (640, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 600) • bouton accessible et trois origines dans le bilan
+ECRAN_OK
+ABRI_OK Test188
+ABRI_OK Test188Bis
+FIN_OK
+
+Parcours de compatibilité 121y-bis
+INSTALLATION 1 • 1 correctif(s) installé(s) • relance le projet si nécessaire
+RELANCE 0 • Jeu à jour
+JOURNAL_OK 8 fichiers, 5 sauvegardes
+MENU_OK
+PROFILS_OK
+FORMAT_OK (1280, 720) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (640, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 600) • bouton accessible et trois origines dans le bilan
+ECRAN_OK
+ABRI_OK Test188
+ABRI_OK Test188Bis
+FIN_OK
+
+Série mixte • 32B simulé, quota simulé puis vrai Qwen 2.5 3B Instruct Q4_K_M
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+REPRISE_OK • 1 déjà examinée(s)
+PROGRAMME RECHARGÉ v9 • gestes 3
+De zéro • Onde libre
+Geste 1 • Qwen 32B • création libre • 1.44 s • attaque
+De zéro • BladeWhirl
+Geste 2 • Qwen 3B • création libre • 1.55 s • attaque
+De zéro • CrescentMoon
+Geste 3 • Qwen 3B • création libre • 3.11 s • attaque
+LIAISON_OK
+SERIE_OK • un seul ticket, trois essais ['Qwen 32B', 'Qwen 3B', 'Qwen 3B']
+Test188 • Qwen 3B • geste 3 • départs +1 • impacts +1
+TEMPLE_OK Test188
+Test188Bis • Qwen 3B • geste 3 • départs +1 • impacts +1
+TEMPLE_OK Test188Bis
+
+Annulations sur le parcours 121y-bis • modèles simulés
+STOP_OK
+ANNULATION_OK
+SUSPENDRE_OK
+ANNULATION_OK

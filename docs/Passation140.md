@@ -2,6 +2,8 @@
 
 **La 140 est publiée dans Mise facile.** Repartir du dernier `main` de `peps8787/Ovni-updates`. Conserver cette publication et ses empreintes. Le travail restant porte sur la connexion réelle à Workers AI et les vérifications Android.
 
+Le [test facultatif dans Termux](JT-correctifs.md#tester-le-32b-avant-de-jouer) réutilise le lanceur épinglé de la 140. Il demande une création sur pistes vierges et vérifie les quatorze courbes avant d’enregistrer le jeton. L’accès réel se vérifie sur le téléphone. Demander uniquement le message de résultat et le bilan anonymisé dans Gestes. La copie préremplie, le jeton et le code d’association doivent rester privés. Le ZIP et la commande du jeu restent inchangés.
+
 ## Ce qui a été livré
 
 | Élément | Où le vérifier |

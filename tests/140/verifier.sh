@@ -36,6 +36,7 @@ for test in 137b/banc/Inventions 136c/Attente 136b/Relais 137a/Interruptions 137
 done
 jeu Original 139/Original Original
 jeu Atelier 140/Atelier Atelier
+jeu Ecran 140/Ecran Ecran
 jeu Abri 140/Abri Abri -- Test188
 jeu AbriBis 140/Abri AbriBis -- Test188Bis
 echo "FIN_OK"

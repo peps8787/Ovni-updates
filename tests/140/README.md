@@ -6,6 +6,13 @@ La 140 exige la 139 (`139-invention-681e94117e59`). L’identifiant du correctif
 
 ## Résultats Linux avec Godot 4.4.1
 
+[Nouvelle vérification de la 140 publique, activation et écran](resultats/activation.log). Sur les deux parcours, le menu et les trois aperçus fonctionnent avec les ressources importées par Godot 4.4.1. Si l’aperçu du B2 échoue après un changement de version de Godot, vérifier l’import de `B2-109t.glb` dans la copie de test. Un cache de la 4.7.2 a fait échouer le contrôle sur la 4.4.1.
+
+Après fermeture forcée à 1/3, le relais a repris le même ticket. Le premier geste « Onde libre » et le code 3036 provenaient du simulateur. Le vrai 3B a créé **BladeWhirl** et **CrescentMoon** sans geste de référence. Les deux ont passé le banc de contact. Après sauvegarde et relecture, **CrescentMoon** a porté un coup dans chaque mode du Temple en situation contrôlée. Les noms et les résultats varient selon la série.
+
+- [Activation dans Termux](activation.py). Le test exécute la partie Python de [l’installateur](../../outils/140/activer.sh) dans un dossier jetable. Les saisies et le transport sont simulés. Il vérifie le refus d’un fichier altéré, les ports occupés, le refus du forfait, la confusion entre compte et jeton, les permissions du fichier, la conservation de l’ancien accès après échec, les codes 3036 et 3040 et la reprise un autre jour UTC. Le relais chargé dans ce test est celui de la 140, contrôlé par son empreinte.
+- [Bilan sur écran étroit](Ecran.gd). Le test ouvre le panneau Gestes avec un bilan mixte simulé aux formats 1280 × 720, 800 × 360, 640 × 360 et 800 × 600. Il vérifie la position du bouton et du lecteur, les trois lignes du bilan et la fin du défilement. Les contrôles de géométrie sous Godot sans écran ne mesurent ni le confort de lecture ni les interactions tactiles sur Android.
+
 [Catalogue public, empreintes et réinstallation](resultats/publication.log) · [Passation Codex](../../docs/Passation140.md) · [Série complémentaire avec les deux moteurs simulés](resultats/simulation.log)
 
 - [Installation standard](resultats/standard.log) et [parcours de compatibilité 121y-bis](resultats/compat.log). Huit fichiers installés dont cinq remplacés avec sauvegarde. Relance « Jeu à jour », menu, secours et contrôle des profils. Le parcours standard comprend aussi les anciens essais de combat, de suspension et de nouveauté. La compatibilité porte sur les scripts protégés du laboratoire. Les copies locales de test partagent les ressources importées immuables par liens physiques.
@@ -22,6 +29,7 @@ Utiliser Python 3, Godot 4.4.1 dans le PATH et une copie de la 139 déjà import
 
 ```bash
 python3 outils/140/build.py
+python3 tests/140/activation.py
 python3 tests/140/relais.py
 bash tests/140/verifier.sh "$BASE_139" "$SORTIE"
 python3 tests/140/mixte.py "$SORTIE/jeu" --gguf "$GGUF_3" --temple

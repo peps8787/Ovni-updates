@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[140 · Activer Qwen 32B pour Ahsoka](docs/JT-correctifs.md#tester-le-32b-avant-de-jouer)** · Lance **Mise facile → Vérifier maintenant**, rouvre Godot et vérifie **CHRONOS / 140**. Le [test dans Termux](outils/140/activer.sh) vérifie que Workers AI renvoie les quatorze pistes avant de conserver ton accès. Dans **Ahsoka → Gestes**, regarde le modèle indiqué pour chaque essai. Le 3B prend le relais quand le quota est atteint. [Essais et limites](tests/140/README.md).
+
 **[139 · Alina invente de zéro avec le 3B](docs/JT-correctifs.md)** · Lance **Mise facile • vérifier maintenant** et rouvre Godot sans enregistrer les anciens scripts. Vérifie **CHRONOS / 139**. Dans **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes**, touche **Copier 3B**. Arrête l’ancien relais dans Termux avec **Ctrl+C** puis colle la commande une fois. Le relais 139 réutilise le modèle installé et ton association. Laisse Auto actif hors combat. Le bandeau **pistes vierges** confirme que les trois calculs sont indépendants. [Vérifications et limites](tests/139/README.md).
 
 **[138 · Alina compose les mouvements d’Ahsoka avec Qwen 3B](docs/JT-correctifs.md)** · Touche **Mise facile • vérifier maintenant** puis ferme et rouvre Godot sans enregistrer les anciens scripts. Vérifie **CHRONOS / 138**. Garde le relais 3B ouvert et Auto actif hors combat. **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes** distingue les créations libres des variantes. [Essais Linux et journal du 3B](tests/138/README.md).

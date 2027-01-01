@@ -10,6 +10,18 @@
 4. Garde Termux ouvert et l’association existante. Si nécessaire, utilise le code local à 12 chiffres dans **Relais Termux**. Laisse Alina, l’atelier et Auto actifs hors combat, vue des cartes fermée. Une série peut aussi être demandée avec **Créer avec Qwen**.
 5. Contrôle **Gestes → Dernière série du relais 140**. Chaque résultat affiche son origine. Seule la mention **Qwen 32B** sur un essai confirme la réception d’un mouvement distant valide. Le banc peut encore refuser un doublon ou une pose inadéquate. Le 3B reste chargé, même quand les trois essais viennent du 32B.
 
+### Tester le 32B avant de jouer
+
+Si tu veux vérifier l’accès tout de suite, utilise cette méthode à la place du bouton **Copier 32B** de l’étape 3. Garde la 140 installée et prépare le jeton du bon compte en suivant l’étape 2. Le test fait **une demande** sur le quota du compte. Il vérifie la forme du geste reçu. Le jeu évaluera la nouveauté et les impacts des gestes de la série suivante.
+
+1. Télécharge [activer.sh](../outils/140/activer.sh) dans les téléchargements Android. La version publique demande ton identifiant de compte. Si tu as déjà le fichier privé `Alina-32B.sh`, ton compte y est prérempli. Garde ce fichier pour toi.
+2. Dans Termux, attends la fin du calcul et arrête l’ancien relais avec **Ctrl+C**. Lance `bash /sdcard/Download/activer.sh` ou, pour le fichier privé, `bash /sdcard/Download/Alina-32B.sh`. Si Android refuse l’accès au fichier, la commande `termux-setup-storage` permet d’autoriser Termux à lire les téléchargements.
+3. Le programme contrôle l’empreinte du relais 140. Vérifie **Workers Free** dans ton tableau de bord avant de répondre **o**. Le programme ne peut pas lire ton forfait. Colle ton jeton uniquement à la saisie masquée de Termux et valide. L’écran reste vide pendant la saisie.
+4. **Qwen 32B vérifié • 14 pistes reçues** confirme la réponse du service. Le jeton est alors enregistré dans le dossier privé de Termux et le relais démarre. Le 3B reste chargé. Le message « en attente du premier résultat » concerne le prochain geste du jeu.
+5. Attends que le relais soit prêt, puis suis les étapes 4 et 5 ci-dessus. Tu peux supprimer la copie téléchargée après installation. Les prochaines fois, lance simplement `bash ~/alina140.sh`.
+
+Si le test échoue, l’ancien accès reste intact. Pour « Accès refusé », vérifie les droits **Workers AI Read et Edit** sur le bon compte. Au code 3036, le test mémorise le blocage jusqu’à minuit UTC. En attendant, **Copier 3B** permet de continuer en local. Une fois le relais configuré, la reprise du 32B après renouvellement du quota est automatique.
+
 ### Quota et confidentialité
 
 - Le [relais 140](alina140.sh) envoie seulement la consigne de création libre d’Ahsoka et les noms des pistes. Les journaux, les combats, les sauvegardes, les anciennes poses et les autres compagnons restent locaux. Guardian, STOP et la validation manuelle des correctifs du jeu sont conservés.
