@@ -1,4 +1,18 @@
-# JT des correctifs · 145
+# JT des correctifs · 147
+
+## 147 · Les stratégies d’Alina sur la plage d’Iska
+
+1. Termine la série en cours. Dans **Mise facile → Vérifier maintenant**, installe les correctifs proposés puis ferme et rouvre le projet. Si tu pars de la 142, conserve les versions intermédiaires.
+2. Ouvre **ISKA • Bataille de la plage → Copier 120B**. Dans la session de l’ancien relais Termux, fais **Ctrl+C** puis colle la commande une fois. Vérifie **Alina 147**. Pour les sessions suivantes, lance `bash ~/alina147.sh`. L’association et la configuration Cloudflare existantes restent valables.
+3. Avec CHRONOS actif et Termux connecté, appuie sur **Création**. Laisse la plage ouverte, hors pause. Une demande prépare les deux camps et les trois vagues. Alina simule ensuite 90 secondes de jeu localement. **STOP** interrompt la création. Une proposition refusée laisse le dernier plan disponible.
+4. Quand **GPT-OSS 120B** et le nom du plan apparaissent, touche **Test 3D** pour piloter directement la canonnière. Les ordres changent à chaque vague. La bataille et les relectures ne demandent aucun nouvel appel Iska.
+5. Termine la partie pour enregistrer son bilan. **Retour à la plage** permet de créer un autre plan à partir de cette expérience. **Meilleur plan** apparaît si un meilleur essai enregistré diffère du plan courant. **Mission originale** lance la version de référence.
+
+Une création Iska coûte au maximum un appel au 120B, avec dix minutes minimum entre deux demandes et six demandes par jour UTC. Une erreur après envoi compte dans cette limite. Si le quota partagé est épuisé, un ancien plan reste jouable. [Passation](Passation147.md) · [Contrôles](../tests/147/README.md)
+
+## 146 · Assaut de Nacre
+
+[Commandes de vol, rappel, combat et capture](../tests/146/README.md)
 
 ## 145 · Iska, bataille de la plage
 

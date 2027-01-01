@@ -1,3 +1,5 @@
+> **147** · Lire la [passation Iska](docs/Passation147.md) et les [contrôles](tests/147/README.md). Conserver le budget Iska, les tickets signés, STOP, le dernier plan jouable hors ligne, les deux variantes Guardian et la mission originale. Ne pas modifier le relais ou les ZIP publiés.
+
 > **144** · [Duel au Temple](tests/144/README.md) et [procédure téléphone](docs/JT-correctifs.md). Conserver le carnet 143 et ses durées. Distinguer une liaison non offensive, un contact de lame et une perte réelle de PV. Vérifier les deux variantes du Temple, les protections et la cible indépendante d’Alina.
 
 > **143** · [Durée libre](tests/143/README.md) · [Procédure téléphone](docs/JT-correctifs.md). Conserver le format historique des 17 lignes, la durée facultative R, les trois moteurs, la suspension, Guardian et les deux parcours. Le banc 3D doit garder un coût indépendant des longues durées. Ne pas modifier les paquets déjà publiés.
