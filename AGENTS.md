@@ -1,3 +1,5 @@
+> **142** · Lire la [passation](docs/Passation142.md) et les [contrôles](tests/142/README.md). Conserver le 120B puis le 32B, le quota partagé et le démarrage du 3B à la demande. Vérifier les origines signées, les sauvegardes et les deux variantes. Ne jamais modifier les ZIP ou relais déjà publiés.
+
 > **141** · Lire la [passation 141](docs/Passation141.md) et les [contrôles](tests/141/README.md). Conserver le relais épinglé, les tickets signés, le quota commun aux cartes et gestes et les deux variantes de Guardian. Conserver les anciennes cartes. Vérifier la vraie immersion, le carnet et les protections avant publication. Aucun plan prédéfini dans les demandes ou dans le secours.
 
 > **140d** · Lire la [passation 140d](docs/Passation140d.md) et les [contrôles de publication](tests/140d/README.md). Conserver le [diagnostic historique](tests/140d/diagnostic.py) et son [rejeu](tests/140d/rejeu.py). Comparer les copies Workers AI avant conversion des courbes D à Q. Maintenir le secours par essai et le carnet au-delà de 12 gestes. Vérifier la relecture des grands fichiers et les deux variantes de Guardian. Aucun secret à collecter.

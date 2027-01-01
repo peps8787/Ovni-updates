@@ -1,4 +1,10 @@
-# JT des correctifs · 141
+# JT des correctifs · 142
+
+## 142 · GPT-OSS 120B pour les gestes et cartes 3D
+
+1. Termine le calcul en cours. Ouvre **Mise facile → Vérifier maintenant**, installe et rouvre Godot. Vérifie **CHRONOS / 142**.
+2. Ouvre **Gestes → Copier 120B** ou **test map à Lina → Copier 120B**. Dans Termux, arrête l’ancien relais avec **Ctrl+C** puis colle la commande une fois. Garde cette session ouverte. Pour les prochaines sessions, lance `bash ~/alina142.sh`.
+3. Cherche **GPT-OSS 120B** dans le bilan des essais ou sur la nouvelle carte. **Qwen 32B** indique le premier secours et **Qwen 3B** le calcul local. Le quota Cloudflare est partagé. Une fois épuisé, le relais passe directement au 3B. Les anciens gestes et cartes gardent leur origine.
 
 ## 141 · Cartes 3D de zéro
 
