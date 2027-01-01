@@ -32,7 +32,7 @@ with open("/dev/tty", "w") as tty, open("/dev/tty", "r") as entree:
     if not compte:
         sys.exit("Compte non reconnu. Configuration inchangée.")
     jeton = getpass.getpass("Jeton Workers AI limité à ce compte (saisie masquée) : ", stream=tty).strip()
-    if not re.fullmatch(r"[a-zA-Z0-9_.-]{20,512}", jeton):
+    if jeton.lower() == compte[1].lower() or not re.fullmatch(r"[a-zA-Z0-9_.-]{20,512}", jeton):
         sys.exit("Format de jeton inattendu. Configuration inchangée.")
     with tempfile.NamedTemporaryFile("w", dir=root, delete=False) as f:
         json.dump({"compte":compte[1].lower(),"jeton":jeton}, f)
@@ -286,31 +286,58 @@ def valider140(texte):
     return json.dumps(v,separators=(",",":"))
 
 
+class Refus140(ValueError):
+    """Code local fermé. Aucune valeur du service dans les traces ou le bilan."""
+
+
+def uniques(paires):
+    obj = dict(paires)
+    if len(obj) != len(paires):
+        raise Refus140("enveloppe")
+    return obj
+
+
+def complet(obj):
+    if obj.get("finish_reason") in ("length", "max_tokens"):
+        raise Refus140("tronquee")
+    if obj.get("finish_reason") in ("content_filter", "error"):
+        raise Refus140("enveloppe")
+
+
 def lire140(rep):
     # Plusieurs enveloppes REST. Une seule proposition complète est admissible.
-    result = rep["result"]
+    result = rep.get("result")
     if isinstance(result, dict):
+        complet(result)
+        if "response" in result and "choices" in result:
+            raise Refus140("enveloppe")
         if "response" in result:
             result = result["response"]
         elif "choices" in result:
-            choix, = result["choices"]
-            if choix.get("finish_reason") == "length":
-                raise ValueError()
-            result = choix["message"]["content"]
-    def uniques(paires):
-        obj = dict(paires)
-        if len(obj) != len(paires):
-            raise ValueError()
-        return obj
+            choix = result["choices"]
+            if not isinstance(choix, list) or len(choix) != 1 or not isinstance(choix[0], dict):
+                raise Refus140("enveloppe")
+            complet(choix[0])
+            message = choix[0].get("message")
+            if not isinstance(message, dict) or message.get("refusal"):
+                raise Refus140("enveloppe")
+            result = message.get("content")
     if isinstance(result, str):
         if len(result) > 4096:
-            raise ValueError()
+            raise Refus140("enveloppe")
         texte = result.strip()
+        if texte.startswith("["):
+            raise Refus140("enveloppe")
+        if texte.count("{") > texte.count("}"):
+            raise Refus140("tronquee")
         if texte.count("{") == texte.count("}") == 1:
             texte = texte[texte.index("{"):texte.rindex("}")+1]
-        result = json.loads(texte, object_pairs_hook=uniques)
-    if not isinstance(result, dict):
-        raise ValueError()
+        try:
+            result = json.loads(texte, object_pairs_hook=uniques)
+        except (ValueError, RecursionError):
+            raise Refus140("enveloppe") from None
+    if not isinstance(result, dict) or not any(k in result for k in (*PISTES, "saut", "rythme")):
+        raise Refus140("enveloppe")
     v = dict(result)
     if isinstance(v.get("saut"), str) and re.fullmatch("[0-4]", v["saut"]):
         v["saut"] = int(v["saut"])
@@ -320,24 +347,63 @@ def lire140(rep):
             v[k] = "".join(map(str, x))
         elif type(x) is int:
             v[k] = str(x)
-    return valider140(json.dumps(v))
+    try:
+        return valider140(json.dumps(v))
+    except (ValueError, TypeError, AttributeError, RecursionError):
+        raise Refus140("piste") from None
+
+
+def demande140():
+    # Chaque requête repart sans pose, sans exemple et sans réponse antérieure.
+    pistes = list(PISTES)
+    secrets.SystemRandom().shuffle(pistes)
+    schema = schema140()
+    schema["required"] = ["idee", "saut", "rythme", *pistes]
+    schema["properties"] = {k:schema["properties"][k] for k in schema["required"]}
+    schema["properties"]["saut"]["type"] = "integer"
+    champs = ",".join('"'+k+'":"CURVE"' for k in pistes)
+    consigne = (
+        "Invent an original motion on a blank timeline for a dual blade fighter. "
+        "Return only a single JSON object. Replace every placeholder in this template. "
+        'Start with { and end with }. No comments or markdown.\n'
+        '{"idee":"TITLE","saut":JUMP,"rythme":"BEATS",' + champs + '}\n'
+        "TITLE: invent a unique English name of 3-20 ASCII letters and spaces. "
+        "JUMP: one integer from 0 to 4, 0 grounded. BEATS: choose 2 to 6 digits from 1 to 8 for interval lengths. "
+        "Each CURVE: invent a different string of 2 to 6 digits from 0 to 8. No separators. Neutral is 4. "
+        "Each track spans the whole motion. G left, D right. orientation faces the target at 4, "
+        "buste twists, tete turns, genou bends, pas steps, bras sweeps, haut raises, coude bends, lame tilts. "
+        "Vary curves, holds and reversals. Do not repeat or mirror curves. Stagger the arms and coordinate footwork. "
+        "Use exactly 17 top-level keys, no nesting. Quote all values except saut. Keep leading zeros.")
+    return {"messages":[{"role":"user","content":consigne}],"stream":False,"temperature":.88,"max_tokens":640,
+            "response_format":{"type":"json_schema","json_schema":schema}}
+
+
+def quota140(rep):
+    erreurs = rep.get("errors")
+    return isinstance(erreurs, list) and any(
+        isinstance(e, dict) and str(e.get("code")) == "3036" for e in erreurs)
 
 
 def transmettre(job):
     # Pas de redirection, certificat vérifié. Le jeton passe seulement sur stdin.
-    pistes = list(PISTES)
-    secrets.SystemRandom().shuffle(pistes)
-    consigne = (
-        "Invent an original motion on a blank timeline for a dual blade fighter. "
-        "Return a single compact JSON object with exactly these fields. "
-        "idee: unique English title of 3-20 ASCII letters and spaces. "
-        "saut: integer 0 grounded or 1 to 4 jump timing. rythme: string of 2-6 digits 1-8 for interval lengths. "
-        "These fourteen tracks must each be a string of 2-6 digits 0-8, neutral 4: "
-        + ", ".join(pistes) + ". Each track spans the whole motion. G left, D right. "
-        "orientation faces the target at 4, buste twists, tete turns, genou bends, pas steps, "
-        "bras sweeps, haut raises, coude bends, lame tilts. Vary curves, holds and reversals. "
-        "Do not repeat or mirror curves. Stagger the arms and coordinate footwork. No markdown. Use exactly 17 top-level keys, no nesting. Quote all values except saut. Keep leading zeros.")
-    payload = {"messages":[{"role":"user","content":consigne}],"stream":False,"temperature":.88,"max_tokens":640}
+    global mode_schema
+    payload = demande140()
+    if not mode_schema:
+        payload.pop("response_format")
+    statut, rep = envoyer140(job, payload)
+    # Certains déploiements ne proposent pas le mode JSON. Uniquement sur
+    # refus de requête, sans doubler une génération, un quota ou un délai.
+    if mode_schema and statut in (400, 422) and not quota140(rep):
+        mode_schema = False
+        payload.pop("response_format")
+        return envoyer140(job, payload)
+    return statut, rep
+
+
+mode_schema = True
+
+
+def envoyer140(job, payload):
     endpoint = ("https://api.cloudflare.com/client/v4/accounts/"+cloud["compte"]+
                 "/ai/run/@cf/qwen/qwen2.5-coder-32b-instruct")
     cfg = 'url = "' + endpoint + '"\nheader = "Authorization: Bearer ' + cloud["jeton"] + '"\n'
@@ -354,7 +420,7 @@ def transmettre(job):
         return 0, {}
     rep,_,code = body.rpartition(b"\n")
     try:
-        objet = json.loads(rep)
+        objet = json.loads(rep, object_pairs_hook=uniques)
     except (ValueError,RecursionError):
         objet = {}
     return int(code), objet if isinstance(objet,dict) else {}
@@ -377,31 +443,32 @@ def tenter140(job):
         return None,"stockage"
     if time.monotonic()<pause_cf[0]:
         return None,pause_cf[1]
-    raison = "invalide"
+    raison = "enveloppe"
     try:
         statut,r = transmettre(job)
+        if quota140(r):
+            try:
+                save(blocage,date)
+            except OSError:
+                pause_cf=(time.monotonic()+max(1,(date+1)*86400-time.time()),"stockage")
+            return None,"quota"
         if statut==429:
-            if any(isinstance(v,dict) and str(v.get("code"))=="3036" for v in r.get("errors",[])):
-                try:
-                    save(blocage,date)
-                except OSError:
-                    pause_cf=(time.monotonic()+max(1,(date+1)*86400-time.time()),"stockage")
-                return None,"quota"
             raison = "charge"
         elif statut in (401,403):
             raison = "acces"
         elif statut==200 and r.get("success") is True and not r.get("errors"):
             try:
                 return lire140(r), ""
-            except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
-                trace("32B • format de geste refusé, secours 3B")
+            except Refus140 as refus:
+                raison = refus.args[0]
+                trace("32B • geste refusé •", raison, "• secours 3B")
         elif statut!=200:
             raison = "reseau"
     except OSError:
         raison = "reseau"
     except (ValueError,KeyError,AttributeError,TypeError,RecursionError):
         pass
-    pause_cf = (time.monotonic()+{"charge":60,"acces":900,"reseau":90,"invalide":30}[raison],raison)
+    pause_cf = (time.monotonic()+{"charge":60,"acces":900,"reseau":90}.get(raison,30),raison)
     return None,raison
 
 
@@ -465,6 +532,9 @@ def experiences(path, ticket, prompt):
             if distant:
                 origine = "Qwen 32B" if texte is not None else "Qwen 3B"
                 result["origines"].append(origine)
+                # La 140 ne connaît que le motif générique « invalide ».
+                if raison in ("enveloppe", "tronquee", "piste") and not ticket.get("diagnostic140a"):
+                    raison = "invalide"
                 result["motifs"].append(raison)
                 trace("essai",i+1,origine,raison)
             result["essais"].append(proposal["brut"])
@@ -507,6 +577,8 @@ def commencer(path, job, data):
         ticket["pistes_vierges"] = True
         if p.get("cloudflare140") is True and autorise140(schema):
             ticket.update(origines=[], motifs=[])
+            if p.get("diagnostic140a") is True:
+                ticket["diagnostic140a"] = True
     save(path,ticket)
     running[job] = None
     threading.Thread(target=experiences,args=(path,ticket,prompt),daemon=True).start()
@@ -687,7 +759,9 @@ try:
         if model.poll() is not None:
             raise SystemExit("Arrêt du lancement 3B. Consulte le message précédent.")
     print("32B activé pour les gestes libres, en attente du premier résultat." if cloud else "Mode local 3B.")
-    print("Alina 140 • Qwen 2.5 3B (compatible 121h) • code privé à saisir dans Relais Termux :", key.decode())
+    print("Alina 140a • Qwen 2.5 3B • Garde ton association Termux existante.")
+    if os.isatty(1):
+        print("Code privé uniquement pour une nouvelle association :", key.decode())
     print("Garde cette session ouverte. Ctrl+C pour arrêter le relais.")
     server.timeout = 0.5
     while True:
