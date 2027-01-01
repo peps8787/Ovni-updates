@@ -18,6 +18,7 @@ func _initialize():
 	for x in [null,[],{},{"data":[]},{"data":[null]}]:assert(Profils.profil(x)=="")
 	var q=Geste.demande([],"")
 	assert(JSON.stringify(q).to_utf8_buffer().size()<8192 and q.max_tokens==230 and q.messages.size()==1)
-	assert("sha256sum -c -" in Profils.COMMANDE_3B and "alina137b.sh" in Profils.COMMANDE_3B)
+	var lanceur="alina139.sh" if OS.get_environment("VERSION_BANC")=="139" else "alina137b.sh"
+	assert("sha256sum -c -" in Profils.COMMANDE_3B and lanceur in Profils.COMMANDE_3B)
 	print("PROFILS_OK")
 	quit()

@@ -41,13 +41,20 @@ class Modele(BaseHTTPRequestHandler):
         assert self.path == "/v1/chat/completions"
         demande = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if "rythme" in demande["response_format"]["schema"]["properties"]:
-            assert demande["max_tokens"] == 230 and "blank timeline" in demande["messages"][0]["content"]
+            assert demande["max_tokens"] == (320 if os.environ.get("RELAIS_139") else 230) and "blank timeline" in demande["messages"][0]["content"]
             assert os.environ["TAILLE_BANC"] == "3b"
             time.sleep(1.7 if os.environ.get("BALISE_BANC") else .8)
             code = dict(saut=0, rythme="112233", orientation="64", buste="424242",
                         tete="444444", genouG="444488", genouD="444488", pas="444444",
                         brasG="444244", hautG="44", coudeG="44", lameG="44",
                         brasD="442444", hautD="44", coudeD="44", lameD="44")
+            if "idee" in demande["response_format"]["schema"]["properties"]:
+                if os.environ.get("RELAIS_139") == "1":
+                    assert len(demande["messages"]) == 1 and demande["messages"][0]["role"] == "user"
+                    self.server.appels = getattr(self.server, "appels", 0) + 1
+                    if self.server.appels == 2:
+                        return self.send_json({"choices":[{"finish_reason":"length","message":{"content":"{"}}]})
+                code["idee"] = "Essai"
             return self.send_json({"choices":[{"finish_reason":"stop","message":{"content": json.dumps(code)}}]})
         if "contact" in demande["response_format"]["schema"]["properties"]:
             assert demande["max_tokens"] == 230 and "Ahsoka" in demande["messages"][0]["content"]
@@ -91,7 +98,9 @@ def run(args):
                 sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
                 sock.bind(("127.0.0.1",port))
         taille = "3b" if args.trois else "1.5b"
-        lanceur = "137b" if args.trois else "130i"
+        lanceur = "139" if args.relais139 else ("137b" if args.trois else "130i")
+        if args.relais139:
+            env["RELAIS_139"] = "1"
         env.update(TAILLE_BANC=taille, STOP_BANC="1" if args.stop else "0")
         if args.suspendre:
             env["SUSPENDRE_BANC"] = "1"
@@ -149,7 +158,21 @@ def run(args):
                 tickets = list((cle.parent/"brouillons").glob("*.json"))
                 assert len(tickets)==1
                 attendu = "annule" if args.stop or args.suspendre else "termine"
-                assert json.loads(tickets[0].read_bytes())["etat"]==attendu
+                ticket = json.loads(tickets[0].read_bytes())
+                assert ticket["etat"]==attendu
+                if attendu == "termine" and args.relais139:
+                    assert ticket.get("pistes_vierges") is True
+                    assert "ancien relais" not in p.stdout.decode()
+                    if not args.gguf:
+                        assert ticket["essais"][1] == "" and ticket["essais"][2]
+                        assert "réponse vide, illisible ou tronquée" in p.stdout.decode()
+                        assert "variante du geste 1" in p.stdout.decode()
+                        print("TRONCATURE_OK • troisième essai évalué et reconnu comme variante")
+                    print("PISTES_VIERGES_OK • trois calculs indépendants")
+                elif attendu == "termine" and args.trois and (args.projet/"auto134/Invention.gd").exists():
+                    assert p.stdout.decode().count("refusé • ancien relais") == 2
+                    assert not ticket.get("pistes_vierges")
+                    print("ANCIEN_RELAIS_OK • deux réponses avec historique écartées")
                 if args.relance:
                     assert b"REPRISE_OK" in p.stdout
                     print("Une seule série sur le relais après la relance.")
@@ -166,6 +189,7 @@ if __name__=="__main__":
     parser.add_argument("projet",nargs="?",type=Path)
     parser.add_argument("--ecole",action="store_true")
     parser.add_argument("--trois",action="store_true")
+    parser.add_argument("--relais139",action="store_true")
     parser.add_argument("--temple",action="store_true")
     interruption = parser.add_mutually_exclusive_group()
     interruption.add_argument("--stop",action="store_true")
@@ -184,6 +208,8 @@ if __name__=="__main__":
     else:
         if (args.relance or args.stop or args.suspendre or args.temple) and not args.ecole:
             parser.error("Le scénario nécessite --ecole")
+        if args.relais139 and not (args.ecole and args.trois):
+            parser.error("--relais139 nécessite --ecole --trois")
         if args.temple and (args.stop or args.suspendre):
             parser.error("--temple nécessite une série terminée")
         assert args.projet and (args.projet/"project.godot").is_file()

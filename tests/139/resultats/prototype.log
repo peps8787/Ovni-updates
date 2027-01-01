@@ -1,0 +1,58 @@
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REPRISE_OK • 1 déjà examinée(s)
+ÉCOLE 3988 ms • Qwen • Démarrage • création différée
+ÉCOLE 9458 ms • Ahsoka • Qwen 3B • reprise de la série • vérification auprès de Termux
+ÉCOLE 9607 ms • Ahsoka • Qwen 3B • ticket confirmé • propositions reçues 1/3 • retenues 1 • pistes vierges
+ÉCOLE 26411 ms • Ahsoka • Qwen 3B • ticket confirmé • propositions reçues 2/3 • retenues 2 • pistes vierges
+ÉCOLE 52641 ms • Qwen 3B • Ahsoka dans 30 s au plus tôt
+FIN Essai des compagnons terminé
+13:14:01   Ahsoka • Qwen 3B • Termux a confirmé la série
+13:14:39   Ahsoka • Qwen 3B • v7 • geste 1 • création libre • hors combat • de zéro • Vortex Slash
+13:14:42   Ahsoka • Qwen 3B • reprise après fermeture • 1/3 déjà examinées
+13:14:48   Ahsoka • Qwen 3B • Termux a confirmé la série
+13:15:05   Ahsoka • Qwen 3B • v8 • geste 2 • création libre • contact au banc 3D • de zéro • VortexTilt
+13:15:31   Ahsoka • Qwen 3B • v9 • geste 3 • création libre • hors combat • de zéro • Blade Spiral
+13:15:31   Ahsoka • Qwen 3B • propositions reçues 3/3 • retenues 3
+PROGRAMME RECHARGÉ v9 • gestes 3
+De zéro • Vortex Slash
+Geste 1 • Qwen 3B • création libre • 1.81 s • hors combat
+0 départs au Temple • 0 impacts
+Rythme 1234 • saut 1 • orientation 4266
+Buste 4627 • tête 3261 • pas 2461
+Genoux (flexion G/D) 5176 / 5176
+G • bras 4326 • hauteur 3262 • coude 6132 • lame 0182
+D • bras 6251 • hauteur 3262 • coude 7526 • lame 8234
+De zéro • VortexTilt
+Geste 2 • Qwen 3B • création libre • 1.10 s • attaque
+0 départs au Temple • 0 impacts
+Rythme 3214 • saut 1 • orientation 42
+Buste 404 • tête 080 • pas 767
+Genoux (flexion G/D) 545 / 656
+G • bras 878 • hauteur 150 • coude 272 • lame 373
+D • bras 606 • hauteur 505 • coude 171 • lame 070
+De zéro • Blade Spiral
+Geste 3 • Qwen 3B • création libre • 1.60 s • hors combat
+0 départs au Temple • 0 impacts
+Rythme 123456 • saut 4 • orientation 62
+Buste 765 • tête 656565 • pas 23
+Genoux (flexion G/D) 88 / 88
+G • bras 78 • hauteur 765 • coude 656565 • lame 678678
+D • bras 78 • hauteur 656565 • coude 6565 • lame 678
+APERÇU Qwen 3B • création libre 3 • 1.60 s • ralenti ×½
+LIAISON_OK
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Test188 • Qwen 3B • geste 2 • départs +1 • impacts +1
+TEMPLE_OK Test188
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Test188Bis • Qwen 3B • geste 2 • départs +1 • impacts +1
+TEMPLE_OK Test188Bis
+
+PISTES_VIERGES_OK • trois calculs indépendants
+Une seule série sur le relais après la relance.
+Relais 139 • aucune coupure signalée

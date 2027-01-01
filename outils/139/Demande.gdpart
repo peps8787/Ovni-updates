@@ -1,0 +1,36 @@
+static func demande(gestes,retour):
+	# Aucune piste, valeur de départ ni réponse précédente n'est envoyée.
+	var props={"idee":{"type":"string","pattern":"^[a-zA-Z ]{3,20}$"},
+		"saut":{"enum":[0,1,2,3,4]},"rythme":{"type":"string","pattern":"^[1-8]{2,6}$"}}
+	for k in PISTES:props[k]={"type":"string","pattern":"^[0-8]{2,6}$"}
+	var schema={"type":"object","properties":props,"required":props.keys(),"additionalProperties":false}
+	var texte="""You are Alina, choreographer for Ahsoka with two blades. Invent a distinctive move on a blank timeline. Name your idea, then compose independent tracks to perform it. Each digit sets one absolute joint position. Each track spans the whole move. Vary lengths (2 to 6 digits). Make different shapes, reversals, holds. Never count in order or reuse curves. 4 neutral, 0 minimum, 8 maximum.
+orientation: 4 facing the target, 2 left, 6 right. buste: torso twist. tete: head turn. genouG and genouD: knee bend. pas: stride.
+G left and D right. bras: horizontal sweep. haut: elevation. coude: elbow bend. lame: blade angle. Stagger left and right.
+saut: 0 grounded or 1 to 4 choose timing of jump. rythme: intervals from 1 fast to 8 slow. Compact JSON only.
+"""
+	var libres=0
+	var attaques=0
+	var impacts=0
+	for g in gestes:
+		if not g.poses.has("rythme"):continue
+		libres+=1
+		if g.contact:attaques+=1
+		impacts+=g.impacts
+	texte+="Repertoire: %d originals, %d reach, %d hits. "%[libres,attaques,impacts]
+	if attaques*3>libres*2:
+		texte+="Explore expressive movement, balance, footwork and changes of direction. Contact is optional."
+	else:
+		texte+="Aim either blade through a frontal target at any instant (facing, arm sweep and elevation near 4)."
+	if retour.begins_with("refusé"):
+		texte+=" Last attempt rejected. Change the dynamics in multiple body regions."
+	return {"pistes_vierges":true,"model":"local","stream":false,"max_tokens":230,
+		"messages":[{"role":"user","content":texte}],"response_format":{"type":"json_object","schema":schema}}
+
+# Un titre libre et court identifie l'idée dans le carnet, sans influencer le banc.
+static func titre_valide(nom):
+	if not nom is String or nom.length()>20 or nom.strip_edges().length()<3:return false
+	for i in nom.length():
+		var c=nom.unicode_at(i)
+		if c!=32 and not (c>=65 and c<=90) and not (c>=97 and c<=122):return false
+	return true

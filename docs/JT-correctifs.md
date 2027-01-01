@@ -1,4 +1,24 @@
-# JT des correctifs · 138
+# JT des correctifs · 139
+
+## 139 · Alina invente de zéro avec Qwen 3B
+
+### Sur le téléphone
+
+1. Lance **Mise facile • vérifier maintenant**. Après l’installation, ferme et rouvre Godot sans enregistrer les anciens scripts. Vérifie **CHRONOS / 139**. La 138 est le prérequis. Le laboratoire protégé peut toujours indiquer **137a**.
+2. Ouvre **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes**. Touche **Copier 3B**, puis dans Termux arrête l’ancien relais avec **Ctrl+C** et colle la commande. Le [relais 139](alina139.sh) réutilise le modèle vérifié et l’association. Au premier téléchargement du modèle, prévoir 2,10 Go. Les fois suivantes, lance `bash ~/alina139.sh`.
+3. Laisse Termux ouvert et garde Alina, l’atelier et Auto actifs hors combat. Ferme la vue des cartes. Les cartes peuvent rester en pause. L’école partage les créneaux entre les trois compagnons. La fiche d’Ahsoka lui donne la priorité. **Créer avec Qwen** est facultatif.
+4. Le bandeau **pistes vierges** indique que chaque calcul part sans exemple. Le journal indique les réponses reçues, les motifs de refus et les gestes retenus. **De zéro** accompagne le nom proposé par le 3B. Feuillette les gestes pour les revoir au ralenti. Un nom différent ne suffit jamais à valider une création.
+5. Les mouvements classés **attaque** sont jouables au Temple en **Libre** ou **Menaces**. Un départ compte une utilisation, un impact compte des dégâts mesurés. Les autres mouvements se jouent au repos, près d’Alina. Le saut reste visuel.
+
+### Ce qui change
+
+Dans la 138, le relais montrait la réponse précédente au 3B lors des deux derniers essais. Le relais 139 isole les trois calculs. Le modèle reçoit le sens des articulations, les limites des valeurs et les compteurs du répertoire. Il choisit le nom, les quatorze courbes, le rythme et le saut. Le jeu ne lui fournit aucune pose. Il contrôle ensuite les trajectoires et les teste sur le squelette du jeu.
+
+Une simple accélération, un décalage, un changement d’amplitude, une lecture inversée, un miroir ou une retouche limitée à un bras ne suffisent pas. Alina compare les mouvements aux créations libres du carnet de douze gestes et aux 48 dernières créations libres sorties du carnet depuis cette mise à jour. Une série peut se terminer sans geste retenu. Auto poursuit les essais lors des créneaux suivants.
+
+Avec le relais **137b**, seule la première réponse part de zéro. La 139 écarte les deux autres, y compris après relance. Le 1,5B continue de proposer des variantes. Les anciens gestes et leurs compteurs restent lisibles. **STOP**, **Suspendre auto** et la déconnexion volontaire restent disponibles.
+
+[Résultats des essais et limites](../tests/139/README.md)
 
 ## 138 · Mouvements libres d’Ahsoka
 
