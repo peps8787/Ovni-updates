@@ -199,7 +199,10 @@ def pistes_vierges(prompt):
     secrets.SystemRandom().shuffle(pistes)
     ordre = debut + pistes
     nouveau = {**schema, "properties": {k:props[k] for k in ordre}, "required":ordre}
-    return {**prompt, "response_format": {**prompt["response_format"], "schema":nouveau}}
+    # La limite d'entrée de 230 reste compatible avec le protocole 117.
+    # Le titre et les pistes longues peuvent dépasser ce seuil en sortie.
+    return {**prompt, "max_tokens":320,
+            "response_format": {**prompt["response_format"], "schema":nouveau}}
 
 
 def experiences(path, ticket, prompt):
@@ -217,7 +220,16 @@ def experiences(path, ticket, prompt):
                 prompt["messages"] = prompt["messages"][:1] + [
                     {"role":"assistant", "content":result["essais"][-1]},
                     {"role":"user", "content":"Autre invention libre, différente. Pense aussi au second compagnon."}]
-            proposal = infer(demande, (), job)
+            try:
+                proposal = infer(demande, (), job)
+            except (ValueError, KeyError, TypeError, IndexError, RecursionError):
+                if not ticket.get("pistes_vierges"):
+                    raise
+                # Une case vide signale un refus. Ne jamais transmettre un
+                # extrait tronqué, ni priver les essais suivants de leur tour.
+                proposal = {"brut":""}
+                trace("Ahsoka • réponse", i+1, "illisible ou tronquée")
+
             if "brut" not in proposal:
                 result["etat"] = proposal.get("etat", "annule")
                 break
@@ -226,7 +238,7 @@ def experiences(path, ticket, prompt):
                 if job in cancelled:
                     return
                 save(path, result)
-                trace("atelier • idée", i+1, "/ 3 conservée")
+                trace("atelier • réponse", i+1, "/ 3 enregistrée")
         else:
             result["etat"] = "termine"
     except (ValueError, KeyError, TypeError, IndexError, OSError, RecursionError):

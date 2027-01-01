@@ -10,11 +10,13 @@ source = script.read_text().split("exec python3 -u - <<'PY'\n", 1)[1].rsplit("\n
 compile(source, script.name, "exec")
 
 
-def serie(libre):
+def serie(libre, coupe=False):
     appels = []
     etats = []
     def simuler(question, _, identifiant):
         appels.append(copy.deepcopy(question))
+        if coupe and len(appels) == 2:
+            raise ValueError("réponse tronquée")
         return {"brut":"SECRET-ESSAI-" + str(len(appels))}
     with tempfile.TemporaryDirectory() as dossier:
         params = dict(infer=simuler, save=lambda p, v: etats.append(copy.deepcopy(v)),
@@ -39,8 +41,11 @@ def serie(libre):
         assert fin.wait(3)
     assert etats[-1]["etat"] == "termine" and len(appels) == 3
     assert len(etats[-1]["essais"]) == 3 and not params["running"]
+    if coupe:
+        assert etats[-1]["essais"] == ["SECRET-ESSAI-1", "", "SECRET-ESSAI-3"]
     assert bool(ticket.get("pistes_vierges")) == libre
     for i, appel in enumerate(appels):
+        assert appel["max_tokens"] == (320 if libre else 230)
         contenu = appel["messages"]
         if libre or not i:
             assert contenu == [{"role":"user","content":"vierge"}]
@@ -55,3 +60,5 @@ def serie(libre):
 if __name__ == "__main__":
     serie(True)
     serie(False)
+    serie(True, coupe=True)
+    print("TRONCATURE_OK • troisième essai traité après une réponse tronquée")
