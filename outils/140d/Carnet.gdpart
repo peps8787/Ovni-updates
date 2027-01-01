@@ -1,0 +1,57 @@
+# Un seul fichier JSON et un seul renommage pour les gestes, progrès et ticket.
+# Les petits profils (dont la 140c) utilisent toujours le lecteur historique.
+# Pour les grands carnets, chaque ligne forme un bloc borné du même tableau.
+const BLOC_140D=128
+const OCTETS_140D=200000
+const DEBUT_140D=',"gestes":['
+
+func ligne140d(f):
+	var debut=f.get_position()
+	var bloc=f.get_buffer(mini(OCTETS_140D,f.get_length()-debut))
+	var fin=bloc.find(10)
+	if fin<0:return ""
+	f.seek(debut+fin+1)
+	return bloc.slice(0,fin).get_string_from_utf8()
+
+func lire140d(f):
+	if f.get_length()<=OCTETS_140D:
+		return JSON.parse_string(f.get_as_text())
+	var entete=ligne140d(f)
+	if not entete.ends_with(DEBUT_140D):return null
+	var x=JSON.parse_string(entete.trim_suffix(DEBUT_140D)+"}")
+	if not x is Dictionary or x.has("gestes"):return null
+	var n=x.get("nombre140d")
+	if not n is float or not is_finite(n) or n<1 or n!=floor(n) or n>f.get_length():return null
+	x.gestes=[]
+	while x.gestes.size()<n:
+		var ligne=ligne140d(f)
+		var attendu=mini(BLOC_140D,int(n)-x.gestes.size())
+		var fin="]}" if x.gestes.size()+attendu==n else ","
+		if not ligne.ends_with(fin):return null
+		var bloc=JSON.parse_string("["+ligne.trim_suffix(fin)+"]")
+		if not bloc is Array or bloc.size()!=attendu:return null
+		x.gestes.append_array(bloc)
+	if f.get_position()!=f.get_length():return null
+	return x
+
+func ecrire140d(f,profil):
+	if gestes.size()<=BLOC_140D:
+		profil.gestes=gestes
+		var texte=JSON.stringify(profil)
+		if texte.to_utf8_buffer().size()<=OCTETS_140D:
+			f.store_string(texte)
+			return f.get_error()==OK
+		profil.erase("gestes")
+	profil.nombre140d=gestes.size()
+	var entete=JSON.stringify(profil).left(-1)+DEBUT_140D
+	if not gestes or entete.to_utf8_buffer().size()>=OCTETS_140D:return false
+	f.store_line(entete)
+	if f.get_error()!=OK:return false
+	for i in range(0,gestes.size(),BLOC_140D):
+		var suite=i+BLOC_140D
+		var ligne=JSON.stringify(gestes.slice(i,suite)).substr(1).left(-1)
+		ligne+=("]}" if suite>=gestes.size() else ",")
+		if ligne.to_utf8_buffer().size()>=OCTETS_140D:return false
+		f.store_line(ligne)
+		if f.get_error()!=OK:return false
+	return true
