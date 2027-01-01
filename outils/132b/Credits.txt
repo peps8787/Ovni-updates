@@ -1,0 +1,7 @@
+Tenue de G2 • « Clone scout trooper » de thomas_125
+https://sketchfab.com/3d-models/clone-scout-trooper-631b759ce00a4496a1960ae0ff49cde0
+https://sketchfab.com/thomas_125
+Licence indiquée dans le GLB fourni • Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+Adaptation OVNI 132b • ajustement de la taille et de la pose, création du squelette,
+pondération des 13 segments, compression des textures pour mobile.

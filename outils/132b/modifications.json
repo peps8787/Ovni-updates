@@ -1,0 +1,398 @@
+[
+  {
+    "op": "anchor",
+    "path": "origine119/play/Operation.gd",
+    "anchor": "var original123i:=false",
+    "replacement": "var pont132b:=false\nvar original123i:=false"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Operation.gd",
+    "anchor": "\tif original123i:\n\t\tgame.pilot.cabine123e=",
+    "replacement": "\tpont132b=original123i or game.scene_file_path==\"res://v188bis/Parvis.tscn\"\n\tif pont132b:\n\t\tgame.pilot.cabine123e="
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Operation.gd",
+    "anchor": "\tfuel=12. if original123i else 4.",
+    "replacement": "\tfuel=12. if pont132b else 4."
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Operation.gd",
+    "anchor": "\t\tif g.health<=0. or g.allied or g.escaped or (g.deploying and not (original123i and g.has_meta(\"cabine123i\"))) or g.story_survival() or g.suspended: continue",
+    "replacement": "\t\tif g.health<=0. or g.allied or g.escaped or (g.deploying and not (pont132b and g.has_meta(\"cabine123i\"))) or g.story_survival() or g.suspended: continue"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Operation.gd",
+    "anchor": "\t\t\tif original123i:game.pilot.cabine123e.demander()",
+    "replacement": "\t\t\tif pont132b:game.pilot.cabine123e.demander()"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Operation.gd",
+    "anchor": "\tif tour or (game.tools52 and game.tools52.flying): fuel=12. if original123i else 4.",
+    "replacement": "\tif tour or (game.tools52 and game.tools52.flying): fuel=12. if pont132b else 4."
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Operation.gd",
+    "anchor": "\telif game.player_height<.015 or game.pilot.cabine123e.dedans: fuel=minf(12.,fuel+dt*3.) if original123i else minf(4.,fuel+dt*.667)",
+    "replacement": "\telif game.player_height<.015 or game.pilot.cabine123e.dedans: fuel=minf(12.,fuel+dt*3.) if pont132b else minf(4.,fuel+dt*.667)"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Operation.gd",
+    "anchor": "\t\telse: say([\"Escouades autonomes\"",
+    "replacement": "\t\t\tif pont132b and call_mode==\"Rex\" and preload(\"res://vol132b/Renfort.gd\").appeler(self):\n\t\t\t\tsay(\"Rex • quatre alliés en jetpack arrivent par navette\")\n\t\telse: say([\"Escouades autonomes\""
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Controls.gd",
+    "anchor": "\n\t\t\tif op.original123i:jet123i(h)\n\t\t\tfor i in 6:",
+    "replacement": "\n\t\t\tif op.pont132b:jet123i(h)\n\t\t\tfor i in 6:"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Controls.gd",
+    "anchor": "\n\t\t\tif op.original123i:jet123i(h)\n\t\t\tvar avatar=op.game.corps2284",
+    "replacement": "\n\t\t\tif op.pont132b:jet123i(h)\n\t\t\tvar avatar=op.game.corps2284"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Controls.gd",
+    "anchor": "\n\t\tfor row in [[\"PV\",op.game.pro_hp,100.,Color(\"85e1a3\")],[\"FORCE\",op.energy,op.capacity,CYAN],[\"JET\",op.fuel,12. if op.original123i else 4.,GOLD]]:\n\t\t\tvar y:=70.+26*i",
+    "replacement": "\n\t\tfor row in [[\"PV\",op.game.pro_hp,100.,Color(\"85e1a3\")],[\"FORCE\",op.energy,op.capacity,CYAN],[\"JET\",op.fuel,12. if op.pont132b else 4.,GOLD]]:\n\t\t\tvar y:=70.+26*i"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Controls.gd",
+    "anchor": "\n\tif op.original123i:jet123i(h)\n\telse:button(\"Jet\",\"Jetpack\",173,h-300,143,58,op.game.jet_on)",
+    "replacement": "\n\tif op.pont132b:jet123i(h)\n\telse:button(\"Jet\",\"Jetpack\",173,h-300,143,58,op.game.jet_on)"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Controls.gd",
+    "anchor": "\n\tif op.original123i and not (op.frozen or op.finished or menu or stats_open or combos_open or op.soutien188.pilote):\n\t\tif buttons.has(\"Jet\") and buttons[\"Jet\"].has_point(at):",
+    "replacement": "\n\tif op.pont132b and not (op.frozen or op.finished or menu or stats_open or combos_open or op.soutien188.pilote):\n\t\tif buttons.has(\"Jet\") and buttons[\"Jet\"].has_point(at):"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/play/Controls.gd",
+    "anchor": "else \"Appel Rex\",190,148,126,55,op.call_mode==\"Rex\"",
+    "replacement": "else \"Rex +4\" if op.pont132b and not op.fuite126 and not op.entered and op.game.walker.position.z>=41. and not op.game.has_meta(\"escouade132b\") else \"Appel Rex\",190,148,126,55,op.call_mode==\"Rex\""
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/engine/PlayerV2.gd",
+    "anchor": "and game.manual.original123i and not game.pro_mode",
+    "replacement": "and (game.manual.original123i or game.scene_file_path==\"res://v188bis/Parvis.tscn\") and not game.pro_mode"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/Parvis.gd",
+    "anchor": "\t\t\tif manual.original123i:\n\t\t\t\tactions.command_ai.game=self",
+    "replacement": "\t\t\tif manual.pont132b:\n\t\t\t\tactions.command_ai.game=self"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/Parvis.gd",
+    "anchor": "\tif manual and manual.original123i:\n\t\tif premiere123i:return",
+    "replacement": "\tif manual and (manual.original123i or scene_file_path==\"res://v188bis/Parvis.tscn\"):\n\t\tif premiere123i:return"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/Parvis.gd",
+    "anchor": "\tpremiere123i=false\n\treset()",
+    "replacement": "\tpremiere123i=false\n\tif has_meta(\"escouade132b\"):remove_meta(\"escouade132b\")\n\treset()"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/Parvis.gd",
+    "anchor": "\tguard.setup(i)\n\tguards.append(guard)",
+    "replacement": "\tguard.setup(i)\n\tif guard.rank==2 and scene_file_path in [\"res://origine119/Test188.tscn\",\"res://v188bis/Parvis.tscn\",\"res://fuite126/Extraction.tscn\"]:\n\t\tpreload(\"res://origine119/temple93/ArmureTest.gd\").sync(guard)\n\tguards.append(guard)"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/assaut/Escadrille.gd",
+    "anchor": "if get_parent().scene_file_path==\"res://origine119/Test188.tscn\":",
+    "replacement": "if get_parent().scene_file_path in [\"res://origine119/Test188.tscn\",\"res://v188bis/Parvis.tscn\"]:"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/assaut/Escadrille.gd",
+    "anchor": "s.flank_side!=0 and s.equipe123.has_method(\"vol\")",
+    "replacement": "s.flank_side!=0 and not s.is_queued_for_deletion() and (s.equipe123.has_method(\"vol\") or get_parent().scene_file_path==\"res://v188bis/Parvis.tscn\")"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/assaut/Escadrille.gd",
+    "anchor": "ombres[i].scale=Vector3.ONE*1.5",
+    "replacement": "ombres[i].scale=Vector3.ONE*.96"
+  },
+  {
+    "op": "anchor",
+    "path": "embarquement123i/Pont.gd",
+    "anchor": "const FACTEUR:=1.5",
+    "replacement": "const FACTEUR:=1.0"
+  },
+  {
+    "op": "anchor",
+    "path": "renfort123/Flotte.gd",
+    "anchor": "pivot.scale=Vector3.ONE*1.22",
+    "replacement": "pivot.scale=Vector3.ONE*(1.16 if monde is Node and monde.scene_file_path in [\"res://origine119/Test188.tscn\",\"res://v188bis/Parvis.tscn\",\"res://fuite126/Extraction.tscn\"] else 1.22)"
+  },
+  {
+    "op": "anchor",
+    "path": "jet126f/Jet.gd",
+    "anchor": "\t\tif not n.has_meta(\"pont123i\") and not n.get_parent().friendly:continue\n\t\tvar distance:float=w.global_position.distance_to(n.global_position)",
+    "replacement": "\t\t# Même sélection pour les deux camps, quel que soit le type de déploiement.\n\t\tvar distance:float=w.global_position.distance_to(n.global_position)"
+  },
+  {
+    "op": "anchor",
+    "path": "jet126f/Jet.gd",
+    "anchor": "if distance>85. or (vise<.72 and distance>23.):continue",
+    "replacement": "if distance>100. or (vise<.72 and distance>23.):continue"
+  },
+  {
+    "op": "anchor",
+    "path": "jet126f/Jet.gd",
+    "anchor": "\t# Un transport allié peut avoir la même coque sans le pont de collision.\n\tif not nav.has_meta(\"pont123i\"):\n\t\tnav.scale/=PONT.FACTEUR\n\t\tPONT.monter(nav)",
+    "replacement": "\t# Ajouter le pont une seule fois sans redimensionner sa coque.\n\tif not nav.has_meta(\"pont123i\"):PONT.monter(nav)"
+  },
+  {
+    "op": "anchor",
+    "path": "jet126f/Jet.gd",
+    "anchor": "\tnav.get_node(\"Pont123i\").force_update_transform()\n\tvar p:=corps.global_position",
+    "replacement": "\t# Le pont et les battants de G1 doivent être au même instant du vol.\n\tfor collider in nav.get_children():\n\t\tif collider is StaticBody3D:collider.force_update_transform()\n\tvar p:=corps.global_position"
+  },
+  {
+    "op": "anchor",
+    "path": "jet126f/Jet.gd",
+    "anchor": "\t\t# Décomposer un pas en montée et translation au bord d'une marche.",
+    "replacement": "\t\tif r.phase==3 and is_instance_valid(obstacle) and obstacle is Node and obstacle.has_meta(\"clone_actor\"):\n\t\t\tvar passager=obstacle.get_meta(\"clone_actor\")\n\t\t\tif is_instance_valid(passager) and passager.has_meta(\"a_bord123\"):return true\n\t\t# Décomposer un pas en montée et translation au bord d'une marche."
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/ztt/Battle53.gd",
+    "anchor": "if op.original123i and n.equipe123.has_method(\"vol\"):",
+    "replacement": "if is_instance_valid(n.equipe123.coque) and n.equipe123.coque.has_meta(\"pont123i\"):"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/Commandement.gd",
+    "anchor": "side:int=0,friendly:bool=false) -> Node3D:",
+    "replacement": "side:int=0,friendly:bool=false,secours132b:bool=false) -> Node3D:"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/Commandement.gd",
+    "anchor": "\tgame.add_child(ship)\n\tship.setup(game,point,manifest,rappel,side,friendly)",
+    "replacement": "\tif friendly and secours132b:ship.set_meta(\"secours132b\",true)\n\tgame.add_child(ship)\n\tship.setup(game,point,manifest,rappel,side,friendly)"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/RearGunship.gd",
+    "anchor": "\tif friendly:\n\t\tvar flotteBC=",
+    "replacement": "\tvar pont132b:bool=world.scene_file_path in [\"res://origine119/Test188.tscn\",\"res://v188bis/Parvis.tscn\",\"res://fuite126/Extraction.tscn\"]\n\tif friendly and pont132b and has_meta(\"secours132b\"):\n\t\tequipe123=preload(\"res://embarquement123i/Vol.gd\").new()\n\t\tequipe123.preparer(self)\n\t\tequipe123.en_cours=true\n\telif friendly:\n\t\tvar flotteBC="
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/RearGunship.gd",
+    "anchor": "\t\tadd_child(allieBC)\n\t\tallieBC.position.y=",
+    "replacement": "\t\tadd_child(allieBC)\n\t\tequipe123.coque=allieBC\n\t\tif pont132b:preload(\"res://embarquement123i/Pont.gd\").monter(allieBC)\n\t\tallieBC.position.y="
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/RearGunship.gd",
+    "anchor": "\t\tequipe123.preparer(self)\n\telif get_tree()",
+    "replacement": "\t\tequipe123.preparer(self)\n\t\tif pont132b:preload(\"res://embarquement123i/Pont.gd\").monter(equipe123.coque)\n\telif get_tree()"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/RearGunship.gd",
+    "anchor": "\tif world.enemies_static(): return\n\tif equipe123.has_method(\"vol\"):",
+    "replacement": "\tif world.enemies_static(): return\n\tif world.manual and (world.manual.finished or world.manual.frozen):return\n\tif has_meta(\"depart123g\"):\n\t\teloigner132b(dt)\n\t\treturn\n\tif equipe123.has_method(\"vol\"):"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/RearGunship.gd",
+    "anchor": "\t\tu.position=u.position.move_toward(passenger.goal,dt*(3.3 if rappel else 1.8))",
+    "replacement": "\t\tvar vitesse:=3.3 if rappel else 1.8\n\t\tif u.has_meta(\"appui132b\"):\n\t\t\tu.propulsion132b.en_descente=true\n\t\t\tvitesse=lerpf(1.35,6.2,smoothstep(0.,2.8,u.position.distance_to(passenger.goal)))\n\t\tu.position=u.position.move_toward(passenger.goal,dt*vitesse)"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/RearGunship.gd",
+    "anchor": "\tif manifest.is_empty() and passengers.is_empty() and elapsed>last_drop+2.:\n\t\tif equipe123.en_cours:\n\t\t\tif not has_meta(\"vide123g\"):set_meta(\"vide123g\",elapsed)\n\t\t\tif elapsed-float(get_meta(\"vide123g\"))<8.:return\n\t\t\tif world.manual and world.pilot.cabine123e.nav==equipe123.coque:return\n\t\t\tset_meta(\"depart123g\",true)\n\t\t\tdt*=.35 if equipe123.has_method(\"vol\") else .55\n\t\tposition+=(Vector3(7.*flank_side,4.,0.) if flank_side!=0 else Vector3(0,4.,7.))*dt\n\t\tif position.y>landing.y+24.: queue_free()\n",
+    "replacement": "\tif not manifest.is_empty() or not passengers.is_empty():\n\t\tvide132b=0.\n\t\treturn\n\tvide132b+=dt\n\tif vide132b<1.:return\n\t# Une visée périmée ne retient jamais l'appareil. Un vrai passager peut sortir.\n\tif world.manual and is_instance_valid(equipe123.coque):\n\t\tvar jet=world.pilot.cabine123e\n\t\tif jet.nav==equipe123.coque:\n\t\t\tif jet.dedans:return\n\t\t\tif jet.etape>0 and world.jet_on and vide132b<4.:return\n\t\t\tjet.libre()\n\tset_meta(\"depart123g\",true)\n\teloigner132b(dt)\n\nvar vide132b:=0.\nfunc eloigner132b(dt:float):\n\tposition+=(Vector3(7.*flank_side,5.,0.) if flank_side!=0 else Vector3(0,5.,7.))*dt\n\tif position.y>landing.y+24.:queue_free()\n"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/RearGunship.gd",
+    "anchor": "\tif has_meta(\"vol126\"):\n\t\tvar jet=world.pilot.cabine123e\n\t\tif jet.nav==equipe123.coque:jet.libre()\n\t\tfor p in passengers:",
+    "replacement": "\tif world.manual and is_instance_valid(equipe123.coque):\n\t\tvar jet=world.pilot.cabine123e\n\t\tif jet.nav==equipe123.coque:jet.libre()\n\tif equipe123.en_cours or has_meta(\"vol126\"):\n\t\tfor p in passengers:"
+  },
+  {
+    "op": "anchor",
+    "path": "embarquement123i/Vol.gd",
+    "anchor": "var u=v.world.spawn_unit(false,role+\"@\"+tenue,but)",
+    "replacement": "var u=v.world.spawn_unit(v.friendly,role+\"@\"+tenue,but)"
+  },
+  {
+    "op": "anchor",
+    "path": "embarquement123i/Vol.gd",
+    "anchor": "[-.54,.54,-1.095,1.095][ligne]",
+    "replacement": "[-.69,.69,-1.185,1.185][ligne]"
+  },
+  {
+    "op": "anchor",
+    "path": "marches126g/Vol.gd",
+    "anchor": "-.55 if i%2==0 else .55",
+    "replacement": "-.69 if i%2==0 else .69"
+  },
+  {
+    "op": "anchor",
+    "path": "marches126g/Vol.gd",
+    "anchor": "-.64 if rang%2==0 else .64",
+    "replacement": "-.69 if rang%2==0 else .69"
+  },
+  {
+    "op": "anchor",
+    "path": "renfort123/Equipage.gd",
+    "anchor": "\tif not v.rappel:return\n\tvar haut:=",
+    "replacement": "\tif not v.rappel or p.unit.has_meta(\"appui132b\"):return\n\tvar haut:="
+  },
+  {
+    "op": "anchor",
+    "path": "renfort123/Equipage.gd",
+    "anchor": "\tu.deploying=false\n\tif u.has_meta(\"a_bord123\"):",
+    "replacement": "\tu.deploying=false\n\tif u.has_meta(\"appui132b\") and u.propulsion132b:u.propulsion132b.poser(u)\n\tif u.has_meta(\"a_bord123\"):"
+  },
+  {
+    "op": "anchor",
+    "path": "renfort123/Equipage.gd",
+    "anchor": "\tu.global_position=coque.to_global(place)\n\tu.rotation.y=v.rotation.y+bord*PI/2.",
+    "replacement": "\tif coque.has_meta(\"pont123i\") and not v.equipe123.has_method(\"vol\"):\n\t\t# Deux rangs de chaque côté de l'allée, porte centrale libre en V188 bis.\n\t\tif garde:place=Vector3(bord*1.62,0.,-.69 if v.deployed==0 else .69)\n\t\telse:\n\t\t\tvar colonne:=floori(rang/2.)\n\t\t\tplace=Vector3(cote*(.98-.64*colonne),0.,-.69 if rang%2==0 else .69)\n\t\tporte=Vector3(bord*1.88,0.,-.26 if place.z<0. else .26)\n\tu.global_position=coque.to_global(place)\n\tu.rotation.y=v.rotation.y+bord*PI/2."
+  },
+  {
+    "op": "anchor",
+    "path": "marches126g/Marches.gd",
+    "anchor": "func orbite(v,dt:float):\n\tif not disponible(v) or not v.is_physics_processing():return",
+    "replacement": "# La navette de sortie attend le général. Sa couverture vide peut partir.\nfunc relayer132b(v)->bool:\n\tif v!=appui or not is_instance_valid(v) or v.is_queued_for_deletion():return false\n\tif not v.has_meta(\"vol126\"):return true\n\tif not v.passengers.is_empty() or not v.manifest.is_empty():return false\n\tv.remove_meta(\"vol126\")\n\tv.elapsed=19.\n\treturn true\n\nfunc orbite(v,dt:float):\n\tif not disponible(v) or not v.is_physics_processing() or relayer132b(v):return"
+  },
+  {
+    "op": "anchor",
+    "path": "marches126g/Marches.gd",
+    "anchor": "func equipage(v,dt:float):\n\tif not is_instance_valid(v) or v.is_queued_for_deletion() or not v.is_physics_processing():return",
+    "replacement": "func equipage(v,dt:float):\n\tif not is_instance_valid(v) or v.is_queued_for_deletion() or not v.is_physics_processing() or relayer132b(v):return"
+  },
+  {
+    "op": "anchor",
+    "path": "marches126g/Marches.gd",
+    "anchor": "-.55 if p.ordre%2==0 else .55",
+    "replacement": "-.69 if p.ordre%2==0 else .69"
+  },
+  {
+    "op": "anchor",
+    "path": "percee126e/Percee.gd",
+    "anchor": "\t\tif not disponible(v):continue\n\t\tv.rotation.y=0.",
+    "replacement": "\t\tif not disponible(v) or not v.has_meta(\"vol126\"):continue\n\t\tv.rotation.y=0."
+  },
+  {
+    "op": "anchor",
+    "path": "percee126e/Percee.gd",
+    "anchor": "\t\tv.remove_meta(\"vol126\")\n\t\tv.elapsed=19.",
+    "replacement": "\t\tif not v.has_meta(\"vol126\"):continue\n\t\tv.remove_meta(\"vol126\")\n\t\tv.elapsed=19."
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/Clone.gd",
+    "anchor": "var jet_height:=0.",
+    "replacement": "var jet_height:=0.\nvar propulsion132b"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/Clone.gd",
+    "anchor": "\tequipment_visual=null\n\tif gear!=\"\":",
+    "replacement": "\tequipment_visual=null\n\tpropulsion132b=null\n\tif gear!=\"\":"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/Clone.gd",
+    "anchor": "\t\tequipment_visual=pack\n\t\tif not badge:",
+    "replacement": "\t\tequipment_visual=pack\n\t\tif gear==\"jet\" and not indoor and get_parent() and get_parent().scene_file_path in [\"res://origine119/Test188.tscn\",\"res://v188bis/Parvis.tscn\",\"res://fuite126/Extraction.tscn\"]:\n\t\t\tpropulsion132b=preload(\"res://vol132b/Propulsion.gd\").new()\n\t\t\tpropulsion132b.equiper(self)\n\t\tif not badge:"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/Clone.gd",
+    "anchor": "\tif silhouette.visible and not vat_active: silhouette.follow(parts)",
+    "replacement": "\tif propulsion132b:propulsion132b.animer(self,dt)\n\tif silhouette.visible and not vat_active: silhouette.follow(parts)"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/characters/Clone.gd",
+    "anchor": "\tif not phase3 and (has_meta(\"regiment\")",
+    "replacement": "\tif rank==2 and has_node(\"CorpsBest/TenueScoutG2\"):force_segments=true\n\tif not phase3 and (has_meta(\"regiment\")"
+  },
+  {
+    "op": "anchor",
+    "path": "best/General.gd",
+    "anchor": "var armure:MeshInstance3D",
+    "replacement": "var armure:MeshInstance3D\nvar scout132b"
+  },
+  {
+    "op": "anchor",
+    "path": "best/General.gd",
+    "anchor": "\tarmure.skeleton=NodePath(\"..\")",
+    "replacement": "\tarmure.skeleton=NodePath(\"..\")\n\tif u.rank==2 and u.is_general and u.get_parent().scene_file_path in [\"res://origine119/Test188.tscn\",\"res://v188bis/Parvis.tscn\",\"res://fuite126/Extraction.tscn\"]:\n\t\tvar scout=preload(\"res://vol132b/Scout.gd\").new()\n\t\tadd_child(scout)\n\t\tif scout.installer(u):\n\t\t\tscout132b=scout\n\t\t\tarmure.hide()\n\t\telse:scout.queue_free()"
+  },
+  {
+    "op": "anchor",
+    "path": "best/General.gd",
+    "anchor": "\tarmure.visible=not os",
+    "replacement": "\tarmure.visible=not os and scout132b==null\n\tif scout132b:scout132b.visible=not os"
+  },
+  {
+    "op": "anchor",
+    "path": "best/General.gd",
+    "anchor": "\tif armure:\n\t\tfor i in [12,0,1,2,3,4,5,6,7,8,9,10,11]:",
+    "replacement": "\tif scout132b and not os:\n\t\tscout132b.poser()\n\t\treturn\n\tif armure:\n\t\tfor i in [12,0,1,2,3,4,5,6,7,8,9,10,11]:"
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/powers/Actions.gd",
+    "anchor": "\t\t\tif g.gear==\"jet\":\n\t\t\t\tvar airborne:bool=",
+    "replacement": "\t\t\tif g.gear==\"jet\" and g.allied and g.propulsion132b and game.manual:\n\t\t\t\tvar appel:bool=g.is_rex and game.manual.called(g) and v.length()>3.5\n\t\t\t\tvar menace:bool=is_instance_valid(enemy) and g.position.distance_squared_to(enemy.position)<900.\n\t\t\t\tg.propulsion132b.avancer(g,game.manual,motion_dt,v.length()>7. or appel,age<g.fear_until or (menace and (g.is_rex or g.has_meta(\"appui132b\"))),GROUND.height_at(g.position.z,true)+.012)\n\t\t\telif g.gear==\"jet\":\n\t\t\t\tvar airborne:bool="
+  },
+  {
+    "op": "anchor",
+    "path": "origine119/powers/Actions.gd",
+    "anchor": "\tvar gap:Vector3=g.position-game.walker.position\n\tgap.y=0.",
+    "replacement": "\tif g.propulsion132b and g.jet_height>.5 and g.propulsion132b.actif:\n\t\tspeed=maxf(speed,8.)\n\tvar gap:Vector3=g.position-game.walker.position\n\tgap.y=0."
+  },
+  {
+    "op": "anchor",
+    "path": "combat123n/Equipe.gd",
+    "anchor": "\t\tu.set_meta(MARQUE,true)",
+    "replacement": "\t\tif u.get(\"propulsion132b\"):\n\t\t\tu.position.y-=u.jet_height\n\t\t\tu.propulsion132b.poser(u)\n\t\tu.set_meta(MARQUE,true)"
+  },
+  {
+    "op": "anchor",
+    "path": "combat123n/Equipe.gd",
+    "anchor": "\tu.rotation.y=atan2(axe.x,axe.z)\n\tif not cible",
+    "replacement": "\tif u.get(\"propulsion132b\") and d.decalage!=Vector3.ZERO:\n\t\tu.propulsion132b.avancer(u,d.op,dt,axe.length()>9.,rex and axe.length()>3.,u.position.y-u.jet_height)\n\tu.rotation.y=atan2(axe.x,axe.z)\n\tif not cible"
+  },
+  {
+    "op": "anchor",
+    "path": "combat123n/Equipe.gd",
+    "anchor": "\tif ennemis.is_empty():return\n\tsoutenir(d,ennemis)",
+    "replacement": "\tif ennemis.is_empty():\n\t\tfor u in postes:\n\t\t\tif actif(u) and u.get(\"propulsion132b\") and u.jet_height>0.:\n\t\t\t\tu.propulsion132b.poussee=0.\n\t\t\t\tu.propulsion132b.avancer(u,d.op,dt,false,false,u.position.y-u.jet_height)\n\t\treturn\n\tsoutenir(d,ennemis)"
+  },
+  {
+    "op": "anchor",
+    "path": "combat123n/Equipe.gd",
+    "anchor": "\t\tif is_instance_valid(u) and u.has_meta(MARQUE):u.remove_meta(MARQUE)",
+    "replacement": "\t\tif is_instance_valid(u) and u.has_meta(MARQUE):\n\t\t\tu.remove_meta(MARQUE)\n\t\t\tif actif(u) and u.get(\"propulsion132b\") and u.jet_height>0.:\n\t\t\t\tu.position.y-=u.jet_height\n\t\t\t\tu.propulsion132b.poser(u)"
+  }
+]
