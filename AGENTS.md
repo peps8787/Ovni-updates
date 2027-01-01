@@ -1,3 +1,5 @@
+> **Priorité 140c → 140d** · Lire la [passation du diagnostic Android](docs/Passation140c.md) et lancer `python3 -B tests/140d/diagnostic.py`. Le 32B répond HTTP 200. La 140c refuse deux copies identiques puis les 9 hors échelle. Le diagnostic du téléphone est déjà disponible. Vérifier le dernier état de main avant de reprendre.
+
 > **140a** · [Passation](docs/Passation140a.md) · [Construction](outils/140a/build.py) · [Tests](tests/140a/README.md). Conserver la 140 et la 140a publiées, les deux variantes de Guardian, le secours par essai et le quota UTC. Épingler chaque révision du relais par son commit et son SHA-256. Ne jamais collecter de jeton, de code d’association ni de fichier privé.
 
 > **140** · [Passation à jour](docs/Passation140.md) · [Activation de Workers AI et abris du duo](docs/JT-correctifs.md) · [tests et limites](tests/140/README.md). Conserver le relais épinglé, le secours 3B et les deux parcours de la 139. Aucun identifiant ou jeton dans le dépôt.
