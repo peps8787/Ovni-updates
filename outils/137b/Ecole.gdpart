@@ -1,0 +1,77 @@
+const Geste=preload("res://auto134/Geste.gd")
+const BancGestes=preload("res://auto134/BancGestes.gd")
+var gestes=[]
+var dernier={}
+var retour=""
+var priorite_geste=false
+var rotation_geste=0
+
+func charger_gestes(liste):
+	if not liste is Array or liste.size()>Geste.MAX_GESTES:return false
+	var lus=[]
+	for g in liste:
+		if not g is Dictionary or not Geste.lire(g.get("poses")):return false
+		for k in ["id","departs","impacts"]:
+			var v=g.get(k)
+			if not v is float or not is_finite(v) or v<0 or v>2147483647 or floor(v)!=v:return false
+		if g.id<1 or (lus and g.id<=lus.back().id) or g.impacts>g.departs:return false
+		var origine=g.get("modele","Qwen")
+		if origine not in ["Qwen","Qwen 1,5B","Qwen 3B"]:return false
+		lus.append({"modele":origine,"id":int(g.id),"poses":Geste.lire(g.poses),"departs":int(g.departs),"impacts":int(g.impacts)})
+	gestes=lus
+	return true
+
+func debut_geste():
+	if not gestes or not autorise():return {}
+	# Commencer par le plus récent, puis donner sa chance à tout le répertoire.
+	var g=gestes[gestes.size()-1-rotation_geste%gestes.size()]
+	rotation_geste+=1
+	g.departs+=1
+	pending=true
+	return g
+
+func cible_serie():
+	if priorite_geste or (is_instance_valid(panneau) and panneau.is_visible_in_tree() and panneau.selection=="Ahsoka"):return "Ahsoka"
+	return eleve136(suivant)
+
+func creer_geste():
+	if not autorise() or not s.diag.verifier68():return
+	if s.serie.ticket and s.serie.nom=="Ahsoka":return
+	priorite_geste=true
+	prochaine_idee=maintenant
+	noter("Ahsoka • nouveau geste demandé à la prochaine disponibilité de Termux")
+
+func reserver():
+	var nom=eleve136(suivant)
+	suivant+=1
+	prochaine_idee=maintenant+30.
+	return nom
+
+func proposition(nom,texte,mouvement,modele="Qwen"):
+	var j=JSON.new()
+	var brut=texte.strip_edges().trim_prefix("```json").trim_suffix("```").strip_edges()
+	var candidat=j.data if j.parse(brut)==OK else null
+	var ok=false
+	if mouvement:
+		var poses=Geste.lire(candidat)
+		var motif=BancGestes.tester(self,poses) if poses else "pose ou valeur invalide"
+		if motif:
+			retour="refusé • "+motif
+		else:
+			var id=1 if gestes.is_empty() else gestes.back().id+1
+			gestes.append({"modele":modele,"id":id,"poses":poses,"departs":0,"impacts":0})
+			if gestes.size()>Geste.MAX_GESTES:gestes.pop_front()
+			rotation_geste=0
+			var v=programmes.Ahsoka
+			v.version=int(v.version)+1
+			v.origine=modele+" • geste %d"%id
+			retour="v%d • geste %d appris • 6 cibles sur 6 au banc 3D"%[v.version,id]
+			ok=true
+		dernier[nom]=retour
+		noter(nom+" • "+modele+" • "+retour)
+	else:
+		ok=evaluer(nom,candidat,"Qwen")
+		dernier[nom]=faits.back().get_slice("Qwen • ",1)
+	sauver()
+	if pending:dernier[nom]+=" • sauvegarde non écrite"
+	return ok

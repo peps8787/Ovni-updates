@@ -1,3 +1,5 @@
+> **137b en passation** · Lire [la passation pour le prochain Codex](docs/Passation137b.md). Le candidat est dans `outils/137b/candidat/`. La validation du vrai 3B et du téléphone reste ouverte.
+
 > **137a** · Deux laboratoires existent sous le même numéro de menu. La 137a standard part de la 121p. La [variante 121y-bis](docs/JT-correctifs.md) part de l’Atelier `64216e89…` et conserve ses propres scripts Guardian. Pour une évolution de ces fichiers, vérifier les deux jeux d’empreintes et leurs secours. Le ZIP historique est dans le commit `44fc9ca`. Le test de file est dans `tests/137a/Compat.gd`.
 
 > **121p** · Lire [Parvis et Temple](docs/V188bis121p.md). Rejouer les tests de tests/121p sur une copie de 121o. Garder la formation extérieure de TEST 188, les 45 puis 50 défenseurs, la réserve finie, l’étage historique et le compteur propre au mode bis.

@@ -1,0 +1,61 @@
+const Profils=preload("res://auto134/Modeles.gd")
+var copie_jusque=0
+
+func copier_3b():
+	if not ecole.s.autorise() or not ecole.s.diag.verifier68():return
+	DisplayServer.clipboard_set(Profils.COMMANDE_3B)
+	copie_jusque=Time.get_ticks_msec()+20000
+	texte_gestes()
+
+var bouton_gestes
+var outils_gestes=HFlowContainer.new()
+var numero_geste=-1
+
+func ouvrir_gestes():
+	if selection!="Ahsoka":return
+	if origine:basculer_pose()
+	page="Gestes"
+	historique=false
+	portrait=false
+	outils.hide()
+	cours.hide()
+	outils_gestes.show()
+	numero_geste=-1
+	lecteur.scroll_vertical=0
+	cadrer()
+	rejouer()
+	actualiser()
+
+func feuilleter(pas):
+	if not ecole.gestes:return
+	numero_geste=posmod(numero_geste+pas,ecole.gestes.size())
+	rejouer()
+	actualiser()
+
+func creer():
+	ouvrir_gestes()
+	ecole.creer_geste()
+
+func texte_gestes():
+	var n=ecole.gestes.size()
+	titre.text="Ahsoka   •   Gestes de Qwen   •   %d/12"%n
+	texte.text=ecole.dernier.get("Ahsoka","Aucune réponse de Qwen pour Ahsoka dans cette session.")
+	if Time.get_ticks_msec()<copie_jusque:texte.text=Profils.AIDE+"\n\n"+texte.text
+	elif ecole.s.a.termux121h and not ecole.s.relais_serie():texte.text="Relais incompatible avec les gestes • utilise le lanceur 130i ou 137b.\n"+texte.text
+	if not n:
+		texte.text+="\n\nAucun geste appris. Garde Termux ouvert avec Qwen 1,5B ou 3B. Le premier essai part automatiquement hors combat.\n\nChaque geste doit changer la trajectoire des sabres et atteindre les six cibles du banc 3D."
+		mesure.text="En attente du premier geste"
+		return
+	var g=ecole.gestes[numero_geste%n]
+	texte.text+="\n\n"+ecole.Geste.source(g)
+	texte.text+="\n\nLes poses se lisent de −2 à +2. Les genoux vont de 0 à 2. Le ralenti alterne main gauche et main droite.\n\nAu Temple, les gestes alternent à chaque attaque, en commençant par le plus récent."
+	texte.text+="\nLes 12 derniers gestes sont conservés."
+
+func montrer_geste(dt,ralenti):
+	temps+=dt
+	var g=ecole.gestes[numero_geste%ecole.gestes.size()] if ralenti else ecole.gestes.back()
+	var periode=2.7 if ralenti else 1.65
+	var t=fposmod(temps,periode)/(periode*.78)
+	var main=int(temps/periode)%2
+	modele.animer(dt,false,{"code":source,"geste":t if t<=1. else -1.,"cible":true,"main":main,"poses":g.poses})
+	mesure.text=g.modele+" • geste %d • "%g.id+("main gauche" if main==0 else "main droite")+(" • ralenti" if ralenti else "")

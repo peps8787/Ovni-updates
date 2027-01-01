@@ -1,6 +1,8 @@
 # Ovni-updates
 Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
+**[Passation 137b pour le prochain Codex](docs/Passation137b.md)** · Sources, ZIP de travail, tests et comparaison vidéo des gestes. La 137a reste la version diffusée par Mise facile.
+
 ## Mise facile
 
 **[137a · Compatibilité avec la 121y-bis](docs/JT-correctifs.md)** · Si l’installation s’est arrêtée sur `ovni/Atelier109.gd` avec l’empreinte `64216e89…`, touche **Mise facile • vérifier maintenant**. Après « 1 correctif(s) installé(s) », ferme et rouvre le projet sans enregistrer les anciens scripts. Le numéro affiché reste **137a**. Conserve ta session Termux.

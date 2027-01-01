@@ -1,0 +1,1 @@
+[{"departs": 0, "id": 1, "impacts": 0, "poses": {"contact": {"arc_d": 0, "arc_g": 1, "bras_d": -1, "bras_g": 2, "genoux": 1, "pivot": 0}, "elan": {"arc_d": 1, "arc_g": 0, "bras_d": -1, "bras_g": 1, "genoux": 1, "pivot": 0}, "retour": {"arc_d": 0, "arc_g": 1, "bras_d": -2, "bras_g": 2, "genoux": 1, "pivot": 0}}}]

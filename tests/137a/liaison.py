@@ -33,12 +33,19 @@ class Modele(BaseHTTPRequestHandler):
                 return self.send_json({"status":"loading"},503)
             return self.send_json({"status":"ok"})
         if self.path == "/v1/models":
-            return self.send_json({"data":[{"id":"qwen2.5-1.5b-instruct"}]})
+            tag = os.environ.get("TAILLE_BANC", "1.5b")
+            return self.send_json({"data":[{"id":f"qwen2.5-{tag}-instruct"}]})
         self.send_error(404)
 
     def do_POST(self):
         assert self.path == "/v1/chat/completions"
         demande = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if "contact" in demande["response_format"]["schema"]["properties"]:
+            assert demande["max_tokens"] == 230 and "Ahsoka" in demande["messages"][0]["content"]
+            time.sleep(.8)
+            code = {key:dict(bras_g=x, bras_d=-x, arc_g=1, arc_d=0, pivot=x, genoux=abs(x))
+                    for key,x in zip(("elan","contact","retour"),(2,1,-1))}
+            return self.send_json({"choices":[{"finish_reason":"stop","message":{"content": json.dumps(code)}}]})
         ctx = json.loads(demande["messages"][1]["content"])
         assert ctx["compagnon134"] == "Ahsoka"
         code = ctx["programme"]
@@ -55,18 +62,21 @@ def run(args):
             with socket.socket() as sock:
                 sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
                 sock.bind(("127.0.0.1",port))
-        script = HERE.parents[1] / "docs/alina130i.sh"
+        taille = "3b" if args.trois else "1.5b"
+        lanceur = "137b" if args.trois else "130i"
+        env.update(TAILLE_BANC=taille, STOP_BANC="1" if args.stop else "0")
+        script = HERE.parents[1] / f"docs/alina{lanceur}.sh"
         cle = home/".local/share/alina109i/code"
         env["CLE_BANC"] = str(cle)
         if args.gguf:
-            modele = home/".local/share/chronos70/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+            modele = home/f".local/share/chronos70/qwen2.5-{taille}-instruct-q4_k_m.gguf"
             modele.parent.mkdir(parents=True)
             modele.symlink_to(args.gguf.resolve(strict=True))
             cmd = ["bash",str(script)]
         else:
             relais = script.read_text().split("exec python3 -u - <<'PY'\n",1)[1].rsplit('\nPY',1)[0]
             (home/"relais.py").write_text(relais)
-            (home/"chronos130i.sh").write_text('exec "$PYTHON_BANC" "$BANC" --modele\n')
+            (home/f"chronos{lanceur}.sh").write_text('exec "$PYTHON_BANC" "$BANC" --modele\n')
             env.update(PYTHON_BANC=sys.executable,BANC=str(Path(__file__).resolve()),
                        RETARD=str(args.retard),CHARGE=str(args.charge))
             cmd = [sys.executable,"-u",str(home/"relais.py")]
@@ -86,22 +96,31 @@ def run(args):
                 assert process.poll() is None,"Démarrage du relais impossible"
                 time.sleep(.02)
             assert cle.exists()
-            p=subprocess.run(["godot","--headless","--max-fps","60","-s",str(HERE/"Liaison.gd")],
-                             env=env,cwd=args.projet,timeout=125,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            test = HERE.parent/"137b/Liaison.gd" if args.ecole else HERE/"Liaison.gd"
+            p=subprocess.run(["godot","--headless","--max-fps","60","-s",str(test)],
+                             env=env,cwd=args.projet,timeout=240 if args.ecole else 125,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             assert cle.read_bytes() not in p.stdout
             print(p.stdout.decode())
             assert not p.returncode and b"LIAISON_OK" in p.stdout and b"ERROR:" not in p.stdout
+            if args.ecole:
+                tickets = list((cle.parent/"brouillons").glob("*.json"))
+                assert len(tickets)==1
+                attendu = "annule" if args.stop else "termine"
+                assert json.loads(tickets[0].read_bytes())["etat"]==attendu
         finally:
             if process.poll() is None:os.killpg(process.pid,signal.SIGTERM)
             process.wait(timeout=10)
             lecteur.join(timeout=3)
         assert not interruptions, interruptions
-        print("Relais 130i • aucune coupure signalée")
+        print(f"Relais {lanceur} • aucune coupure signalée")
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("projet",nargs="?",type=Path)
+    parser.add_argument("--ecole",action="store_true")
+    parser.add_argument("--trois",action="store_true")
+    parser.add_argument("--stop",action="store_true")
     parser.add_argument("--gguf",type=Path)
     parser.add_argument("--retard",type=float,default=0)
     parser.add_argument("--charge",type=float,default=0)
