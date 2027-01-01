@@ -1,29 +1,35 @@
-#!/bin/bash
-set -eu
-cd /workspace/scratch
-repo=/workspace/Ovni-updates
-base="$1"
-prefix="$2"
-cp -a --reflink=auto "$base" "$prefix"
-cd "$prefix"
-case "$base" in *441) export PATH=/workspace/scratch/godot441:$PATH;; *) export PATH=/usr/local/bin:$PATH;; esac
+#!/usr/bin/env bash
+# Lancer avec une copie importée 137a, un chemin de sortie neuf et Godot dans le PATH.
+set -euo pipefail
+banc=$(cd "$(dirname "$0")" && pwd)
+repo=$(cd "$banc/../../.." && pwd)
+base=$(realpath "${1:?Indiquer la copie 137a importée}")
+sortie=$(realpath -m "${2:?Indiquer un dossier de sortie neuf}")
+[[ -f "$base/project.godot" && -d "$base/.godot" && ! -e "$sortie" && "$sortie/" != "$base/"* ]]
+mkdir "$sortie"
+export PROFILS="$sortie/profils"
+cp -a --reflink=auto "$base" "$sortie/jeu"
+cd "$sortie/jeu"
+
 jeu() {
   local lib="$1" test="$2" profil="$3"
   shift 3
-  local fich="../$prefix-$lib.log"
-  PROFILE="$prefix-$profil" bash ../godot-test --quit-after 1500 -s "$test.gd" "$@" > "$fich" 2>&1 || { tail -12 "$fich"; return 1; }
-  if grep -qE 'ERROR:|^ERROR|SCRIPT ERROR|Assertion failed' "$fich"; then head -14 "$fich"; return 1; fi
-  grep -E '^INSTALLATION|^RELANCE|^[A-Z_É]+_OK' "$fich" |cut -c1-90 || { tail -12 "$fich"; return 1; }
+  local fich="$sortie/$lib.log"
+  PROFILE="$profil" bash "$banc/godot-test" --quit-after 1500 -s "$repo/tests/$test.gd" "$@" > "$fich" 2>&1 || { tail -12 "$fich"; return 1; }
+  if grep -qE 'ERROR:|Assertion failed' "$fich"; then head -14 "$fich"; return 1; fi
+  grep -E '^INSTALLATION|^RELANCE|^[A-Z_É]+_OK' "$fich" | cut -c1-90 || { tail -12 "$fich"; return 1; }
 }
-jeu Installation Installation inst -- "$repo/correctifs" 137b-Programme-Termux.zip
-grep -q 'INSTALLATION 1' "../$prefix-Installation.log"; grep -q 'RELANCE 0 • Jeu à jour' "../$prefix-Installation.log"
-sed -i 's@CHRONOS   /   137a"@CHRONOS   /   137b"@' Menu.gd Pause.gd Inventions.gd
-jeu Menu Menu Menu
-jeu Profils "$repo/tests/137b/Profils" Profils
-jeu Combat "$repo/tests/137b/Combat" Combat
-jeu Pause Pause Pause
-jeu Reprise Pause Pause -- reprise
-for test in Inventions Attente Relais Interruptions Consignes Mission Terrain Scores; do
-  if [ -f "$test.gd" ]; then jeu "$test" "$test" "$test"; fi
+jeu Installation 137b/banc/Installation inst -- "$repo/correctifs" 137b-Programme-Termux.zip
+grep -q 'INSTALLATION 1' "$sortie/Installation.log"
+grep -q 'RELANCE 0 • Jeu à jour' "$sortie/Installation.log"
+grep -q 'JOURNAL_OK 11 fichiers, 7 sauvegardes' "$sortie/Installation.log"
+jeu Menu 137b/banc/Menu Menu
+jeu Profils 137b/Profils Profils
+jeu Serie 137b/Reprise Serie
+jeu Combat 137b/Combat Combat
+jeu Pause 137b/banc/Pause Pause
+jeu Reprise 137b/banc/Pause Pause -- reprise
+for test in 137b/banc/Inventions 136c/Attente 136b/Relais 137a/Interruptions 137/Consignes 136/Mission 136b/Terrain 136c/Scores; do
+  jeu "${test##*/}" "$test" "${test##*/}"
 done
-echo "$prefix FIN_OK"
+echo "FIN_OK"

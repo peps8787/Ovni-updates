@@ -1,5 +1,7 @@
 # Passation 137b · Alina, Ahsoka et Termux
 
+> **Archive de travail** · Pour la 137b diffusée, voir le [guide du joueur](JT-correctifs.md) et les [résultats du 3B](../tests/137b/README.md). Le ZIP candidat ci-dessous est antérieur à la reprise après fermeture de Godot.
+
 **État au transfert** — Le joueur a demandé de remettre les travaux à un autre Codex. La 137b est une version de travail. La dernière version diffusée par Mise facile reste la 137a. Le lanceur Termux 3B est déjà sur `main` au commit `66b082c777912031ca2b5e6f74b19d0ae28795d6`. Le jeu 137b n’a pas été validé sur son téléphone.
 
 ## Ce que le joueur attend

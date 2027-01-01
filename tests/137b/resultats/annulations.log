@@ -1,0 +1,24 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ÉCOLE 3563 ms • Qwen • Démarrage • création différée
+ÉCOLE 10294 ms • Qwen disponible • prochain essai pour Ahsoka
+ÉCOLE 10344 ms • Vérification du modèle local
+ÉCOLE 10429 ms • Vérification du profil Qwen
+ÉCOLE 10511 ms • Ahsoka • Qwen 3B • envoi au relais • en attente de confirmation
+ÉCOLE 10594 ms • Ahsoka • Qwen 3B • ticket confirmé • propositions reçues 0/3 • retenues 0
+STOP_OK
+LIAISON_OK
+
+Relais 137b • aucune coupure signalée
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+ÉCOLE 3225 ms • Qwen • Démarrage • création différée
+ÉCOLE 9843 ms • Qwen disponible • prochain essai pour Ahsoka
+ÉCOLE 9993 ms • Vérification du modèle local
+ÉCOLE 10077 ms • Vérification du profil Qwen
+ÉCOLE 10161 ms • Ahsoka • Qwen 3B • envoi au relais • en attente de confirmation
+ÉCOLE 10260 ms • Ahsoka • Qwen 3B • ticket confirmé • propositions reçues 0/3 • retenues 0
+SUSPENDRE_OK
+LIAISON_OK
+
+Relais 137b • aucune coupure signalée

@@ -75,7 +75,9 @@ func relais_serie():
 		if is_instance_valid(a):
 			a.tree_exiting.connect(serie.depart.bind(self,a),CONNECT_ONE_SHOT)
 ''')
-    patch(S,"	var raison=attente(requete_ecole",'''	if serie.ticket!="":
+    patch(S,"	var raison=attente(requete_ecole",'''	if serie.ticket=="" and is_instance_valid(ecole) and ecole.reprise_serie:
+		serie.reprendre(self,ecole)
+	if serie.ticket!="":
 		serie.cycle(self,ecole)
 		return
 	var raison=attente(requete_ecole''')
@@ -115,8 +117,9 @@ func annuler():
 		return
 ''')
     patch(E,"	actif=x.actif",'''	if not charger_gestes(x.get("gestes",[])):return
+	reprise_serie=x.serie if x.get("serie") is Dictionary else {}
 	actif=x.actif''')
-    patch(E,'"faits":faits','"faits":faits,"gestes":gestes')
+    patch(E,'"faits":faits','"faits":faits,"gestes":gestes,"serie":reprise_serie')
     patch(E,"	var cible=eleve136(suivant)","	var cible=cible_serie() if s.relais_serie() else eleve136(suivant)")
     patch(E,"	if is_instance_valid(s.req) and s.requete_ecole:return s.etat",'''	if s.serie.ticket!="":
 		var attente_serie=s.serie.motif(s,self)

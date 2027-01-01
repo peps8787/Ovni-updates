@@ -1,4 +1,32 @@
-# JT des correctifs · 137a
+# JT des correctifs · 137b
+
+## 137b · Gestes d’Ahsoka et reprise de Qwen
+
+### Sur le téléphone
+
+1. Au lancement, touche **Mise facile • vérifier maintenant**. Après l’installation, ferme et rouvre le projet Godot **sans enregistrer les anciens scripts**. Vérifie **CHRONOS / 137b**. Le laboratoire protégé peut encore afficher **137a**. Cette mise à jour conserve les deux variantes de Guardian et leurs fichiers de secours.
+2. Active Alina et l’atelier. Ouvre **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes**. Tu peux garder la création des cartes en pause. Ferme la vue des cartes et reste hors combat pour lancer les essais.
+3. Si Qwen 1,5B fonctionne déjà, tu peux le garder. Pour passer à **Qwen 2.5 3B**, touche **Copier 3B**. Dans Termux, arrête l’ancien relais avec **Ctrl+C** puis colle la commande. Le premier téléchargement fait **2,10 Go**. Garde Termux ouvert et attends le message de disponibilité. Pour les lancements suivants, utilise `bash ~/alina137b.sh`. Le 1,5B installé se relance avec `bash ~/alina130i.sh`. Un seul relais à la fois. Garde ton association et ton code privé.
+4. Retourne dans **Gestes**. Le premier essai part automatiquement quand le modèle est prêt. **Créer avec Qwen** donne la priorité à Ahsoka à la prochaine disponibilité. Le bandeau indique le modèle détecté, le motif d’attente ou le nombre de réponses. Tu peux parcourir les gestes retenus et les revoir au ralenti, main gauche puis main droite.
+5. Dans **TEST 188** ou **TEST V188 bis**, choisis **Libre** ou **Menaces**, puis avance pour engager le combat. Ahsoka alterne les attaques apprises en commençant par la plus récente. De retour dans **Gestes**, regarde le numéro du geste, les **départs au Temple** et les **impacts**. L’aperçu ne modifie aucun de ces compteurs.
+
+### Comprendre le résultat
+
+| Affichage | Ce qui a été vérifié |
+| --- | --- |
+| Invention locale, 112,62 points, décisions 6/6 | Le jeu a testé les tactiques et les approches du compagnon. |
+| Ticket confirmé | Le relais a reçu la demande. Le calcul peut prendre du temps. |
+| Propositions reçues et retenues | Le modèle propose trois séquences. Le journal explique chaque refus, y compris les doublons. |
+| Geste appris | Les positions du corps et des deux lames ont passé le banc 3D sur six cibles. Le jeu garde les douze dernières séquences validées. |
+| Départ, puis impact | Le compagnon a commencé une attaque dans le Temple. Un impact est compté si la cible perd des points de vie. |
+
+Les gestes sont des variantes de frappe à deux sabres. Qwen choisit les bras, les arcs des sabres, le pivot et la flexion pendant l’élan, le contact et le retour. Le jeu conserve ses règles de contact, de sécurité des alliés et de dégâts. Il écarte les poses invalides et les trajectoires dont l’écart moyen de pointe reste sous 16 cm.
+
+Si Godot se ferme pendant une série, rouvre le jeu avec la même association et la connexion automatique active. Le jeu retrouve dans le carnet la série et le nombre de réponses déjà examinées. Il lit les résultats encore disponibles chez Termux. Si le relais a lui aussi redémarré, il peut signaler une interruption. Le journal distingue ce cas d’un refus de geste. **STOP** et **Suspendre auto** effacent la reprise locale et demandent l’annulation du calcul au relais joignable.
+
+### Vérification sous Linux
+
+Les [essais de la version diffusée](../tests/137b/README.md) décrivent l’installation, la reprise après fermeture forcée et les deux scènes de combat. La disponibilité du modèle en arrière-plan, le rendu et la fluidité sur téléphone restent à vérifier sur l’appareil.
 
 ## 137a · Installation sur une base 121y-bis
 

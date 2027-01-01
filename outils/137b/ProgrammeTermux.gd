@@ -8,6 +8,7 @@ var nom=""
 var modele=""
 var question={}
 var confirme=false
+var relecture=false
 var recus=0
 var retenus=0
 var mouvement=false
@@ -16,6 +17,52 @@ var etat=""
 
 func meme_lien(a):
 	return is_instance_valid(a) and a.cle_i!="" and a.signature_i(ticket,a.cle_i)==empreinte
+
+# Même fichier atomique que les gestes. Aucune clé ni consigne sauvegardée.
+func memoriser(a,e):
+	var contenu=JSON.stringify({"id":ticket,"nom":nom,"modele":modele,"recus":recus,"retenus":retenus,"suivant":e.suivant})
+	var sceau=a.signature_i("ecole137b:"+contenu,a.cle_i)
+	if sceau=="":return false
+	e.reprise_serie={"contenu":contenu,"sceau":sceau}
+	e.pending=true
+	e.sauver()
+	return not e.pending
+
+func verifier_reprise(a,e):
+	var contenu=e.reprise_serie.get("contenu")
+	if not contenu is String or contenu.length()>512 or not a.auto121i or not a.cle_i or not e.actif:return {}
+	var sceau=a.signature_i("ecole137b:"+contenu,a.cle_i)
+	if not sceau or sceau!=e.reprise_serie.get("sceau"):return {}
+	var x=JSON.parse_string(contenu)
+	if not x is Dictionary or not x.get("id") is String or x.id.length()!=32 or not x.id.is_valid_hex_number(false):return {}
+	if x.get("nom") not in e.P.NOMS or not e.programmes.has(x.nom) or x.get("modele") not in ["Qwen 1,5B","Qwen 3B"]:return {}
+	for k in ["recus","retenus","suivant"]:
+		var v=x.get(k)
+		if not v is float or not is_finite(v) or v<0 or v>2147483647 or floor(v)!=v:return {}
+	if x.retenus>x.recus or x.recus>3:return {}
+	return x
+
+func reprendre(s,e):
+	var x=verifier_reprise(s.a,e)
+	if not x:
+		e.reprise_serie={}
+		e.noter("Termux • reprise ignorée • série invalide, désactivée ou association différente")
+		e.sauver()
+		return
+	ticket=x.id
+	empreinte=s.a.signature_i(ticket,s.a.cle_i)
+	nom=x.nom
+	modele=x.modele
+	mouvement=nom=="Ahsoka"
+	recus=int(x.recus)
+	retenus=int(x.retenus)
+	e.suivant=int(x.suivant)
+	# Même si le premier accusé a été perdu, ne jamais recréer une demande au redémarrage.
+	relecture=true
+	confirme=false
+	prochain=0
+	etat="reprise de la série • vérification auprès de Termux"
+	e.noter(nom+" • "+modele+" • reprise après fermeture • %d/3 déjà examinées"%recus)
 
 func commencer(s,e):
 	nom=e.cible_serie()
@@ -36,14 +83,25 @@ func commencer(s,e):
 	ticket=Crypto.new().generate_random_bytes(16).hex_encode()
 	empreinte=s.a.signature_i(ticket,s.a.cle_i)
 	confirme=false
+	relecture=false
 	recus=0
 	retenus=0
 	prochain=0
 	etat="envoi au relais • en attente de confirmation"
 	s.annuler()
+	if not memoriser(s.a,e):
+		e.reprise_serie={}
+		effacer(s)
+		s.echec("Sauvegarde impossible • aucune demande envoyée")
+		return
 	cycle(s,e)
 
 func arreter(s,a):
+	var e=s.get_node_or_null("/root/BibliothequeAlina128/Ecole134") if s.is_inside_tree() else null
+	if is_instance_valid(e) and e.reprise_serie:
+		e.reprise_serie={}
+		e.pending=true
+		e.sauver()
 	if ticket=="":return
 	if meme_lien(a) and s.is_inside_tree():
 		var sortie=a.requete_i(s.get_tree().root)
@@ -79,12 +137,13 @@ func cycle(s,e):
 		s.etat=raison
 		return
 	if is_instance_valid(s.req) or Time.get_ticks_msec()<prochain:return
-	if not confirme and s.motif_occupation():
+	var lecture=confirme or relecture
+	if not lecture and s.motif_occupation():
 		etat=s.motif_occupation()
 		return
 	if not s.diag.verifier68():return
-	var envoi={"action":"lire" if confirme else "creer117","id":ticket}
-	if not confirme:envoi.requete=question
+	var envoi={"action":"lire" if lecture else "creer117","id":ticket}
+	if not lecture:envoi.requete=question
 	# Une nouvelle signature à chaque lecture. L'identifiant de série ne change pas.
 	envoi.nonce=Crypto.new().generate_random_bytes(16).hex_encode()
 	var corps=JSON.stringify(envoi)
@@ -122,6 +181,9 @@ func recevoir(resultat,http,headers,body,s,e,r,corps):
 	if phase not in ["analyse","termine"] and phase not in FIN:
 		finir(s,e,"état de série inconnu")
 		return
+	if phase in ["absent","annule"]:
+		finir(s,e,FIN[phase])
+		return
 	var essais=rep.get("essais",[])
 	if not essais is Array or essais.size()>3 or essais.size()<recus or (phase=="termine" and essais.size()!=3):
 		finir(s,e,"série incomplète ou illisible")
@@ -130,15 +192,17 @@ func recevoir(resultat,http,headers,body,s,e,r,corps):
 		confirme=true
 		question={}
 		e.noter(nom+" • "+modele+" • Termux a confirmé la série")
+	var avant=recus
 	for i in range(recus,essais.size()):
 		if not essais[i] is String or essais[i].length()>2500:
 			finir(s,e,"proposition illisible")
 			return
 		recus+=1
-		if e.proposition(nom,essais[i],mouvement,modele):retenus+=1
+		if e.proposition(nom,essais[i],mouvement,modele,true):retenus+=1
 	etat="ticket confirmé • propositions reçues %d/3 • retenues %d"%[recus,retenus]
 	prochain=Time.get_ticks_msec()+2000
 	if phase!="analyse":finir(s,e,FIN.get(phase,""))
+	elif recus!=avant and not memoriser(s.a,e):etat+=" • sauvegarde en attente"
 
 func finir(s,e,raison):
 	var bilan=modele+" • propositions reçues %d/3 • retenues %d"%[recus,retenus]
@@ -146,6 +210,8 @@ func finir(s,e,raison):
 	e.noter(nom+" • "+bilan)
 	e.dernier[nom]=bilan+("\n"+e.dernier.get(nom,"") if recus else "")
 	e.prochaine_idee=e.maintenant+30.
+	e.reprise_serie={}
 	e.sauver()
+	if e.pending:e.dernier[nom]+=" • sauvegarde en attente"
 	effacer(s)
 	s.etat=raison if raison else "Essai des compagnons terminé"

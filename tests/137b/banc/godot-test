@@ -1,8 +1,9 @@
-#!/bin/bash
-export HOME=/workspace/scratch/home-${PROFILE:-one}
-export XDG_DATA_HOME=$HOME/local
-export XDG_CACHE_HOME=$HOME/cache
-export XDG_CONFIG_HOME=$HOME/config
+#!/usr/bin/env bash
+set -eu
+export HOME="${PROFILS:?Indiquer le répertoire de profils jetables}/${PROFILE:?Indiquer le profil de test}"
+export XDG_DATA_HOME="$HOME/local"
+export XDG_CACHE_HOME="$HOME/cache"
+export XDG_CONFIG_HOME="$HOME/config"
 export TEST_DUO=1
 mkdir -p "$HOME" "$XDG_CACHE_HOME"
 timeout 60s godot --headless --fixed-fps 60 "$@"

@@ -1,11 +1,11 @@
 # Ovni-updates
 Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
-**[Passation 137b pour le prochain Codex](docs/Passation137b.md)** · Sources, ZIP de travail, tests et comparaison vidéo des gestes. La 137a reste la version diffusée par Mise facile.
-
 ## Mise facile
 
-**[137a · Compatibilité avec la 121y-bis](docs/JT-correctifs.md)** · Si l’installation s’est arrêtée sur `ovni/Atelier109.gd` avec l’empreinte `64216e89…`, touche **Mise facile • vérifier maintenant**. Après « 1 correctif(s) installé(s) », ferme et rouvre le projet sans enregistrer les anciens scripts. Le numéro affiché reste **137a**. Conserve ta session Termux.
+**[137b · Les gestes d’Ahsoka et Qwen 3B](docs/JT-correctifs.md)** · Touche **Mise facile • vérifier maintenant**. Rouvre Godot sans enregistrer les anciens scripts et vérifie **CHRONOS / 137b**. Dans **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes**, regarde les attaques apprises et leurs impacts au Temple. **Copier 3B** permet de passer au grand modèle dans Termux. La reprise conserve les propositions déjà traitées si Godot se ferme.
+
+**[137a · Compatibilité avec la 121y-bis](docs/JT-correctifs.md)** · Si l’installation s’est arrêtée sur `ovni/Atelier109.gd` avec l’empreinte `64216e89…`, touche **Mise facile • vérifier maintenant**. Après « 1 correctif(s) installé(s) », ferme et rouvre le projet sans enregistrer les anciens scripts. Le correctif suivant porte le menu à **137b**. Conserve ta session Termux.
 
 **[137a · Reconnexion d’Alina à Termux](docs/JT-correctifs.md)** · Lance **Mise facile • vérifier maintenant**, puis ferme et rouvre le projet sans enregistrer les anciens scripts. Garde le relais 130i ouvert. En cas de **HTTP 403**, ouvre **Relais Termux**, saisis le code privé de la session active et touche **Associer**. Alina réessaie automatiquement si le modèle démarre encore.
 

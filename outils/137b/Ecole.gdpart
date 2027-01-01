@@ -1,6 +1,7 @@
 const Geste=preload("res://auto134/Geste.gd")
 const BancGestes=preload("res://auto134/BancGestes.gd")
 var gestes=[]
+var reprise_serie={}
 var dernier={}
 var retour=""
 var priorite_geste=false
@@ -47,7 +48,7 @@ func reserver():
 	prochaine_idee=maintenant+30.
 	return nom
 
-func proposition(nom,texte,mouvement,modele="Qwen"):
+func proposition(nom,texte,mouvement,modele="Qwen",dans_serie=false):
 	var j=JSON.new()
 	var brut=texte.strip_edges().trim_prefix("```json").trim_suffix("```").strip_edges()
 	var candidat=j.data if j.parse(brut)==OK else null
@@ -72,6 +73,8 @@ func proposition(nom,texte,mouvement,modele="Qwen"):
 	else:
 		ok=evaluer(nom,candidat,"Qwen")
 		dernier[nom]=faits.back().get_slice("Qwen • ",1)
-	sauver()
-	if pending:dernier[nom]+=" • sauvegarde non écrite"
+	# Le relais enregistre le résultat et son numéro dans la même écriture.
+	if not dans_serie:
+		sauver()
+		if pending:dernier[nom]+=" • sauvegarde non écrite"
 	return ok

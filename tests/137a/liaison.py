@@ -42,7 +42,7 @@ class Modele(BaseHTTPRequestHandler):
         demande = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if "contact" in demande["response_format"]["schema"]["properties"]:
             assert demande["max_tokens"] == 230 and "Ahsoka" in demande["messages"][0]["content"]
-            time.sleep(.8)
+            time.sleep(1.7 if os.environ.get("BALISE_BANC") else .8)
             code = {key:dict(bras_g=x, bras_d=-x, arc_g=1, arc_d=0, pivot=x, genoux=abs(x))
                     for key,x in zip(("elan","contact","retour"),(2,1,-1))}
             return self.send_json({"choices":[{"finish_reason":"stop","message":{"content": json.dumps(code)}}]})
@@ -51,6 +51,25 @@ class Modele(BaseHTTPRequestHandler):
         code = ctx["programme"]
         code["main"] = "gauche" if code["main"] == "droite" else "droite"
         self.send_json({"choices":[{"finish_reason":"stop","message":{"content": json.dumps(code)}}]})
+
+
+def couper_jeu(cmd, env, projet, home):
+    """Interrompre uniquement le Godot du banc, avec le relais toujours actif."""
+    balise = home / "partiel"
+    with (home / "debut.log").open("wb") as sortie:
+        jeu = subprocess.Popen(cmd, cwd=projet, env=dict(env, RELANCE_BANC="couper"),
+                               stdout=sortie, stderr=subprocess.STDOUT)
+        try:
+            fin = time.monotonic() + 220
+            while jeu.poll() is None and not balise.exists() and time.monotonic() < fin:
+                time.sleep(.05)
+            assert balise.exists() and jeu.poll() is None, "Aucun résultat partiel"
+        finally:
+            if jeu.poll() is None:
+                jeu.kill()
+            jeu.wait(timeout=10)
+    print("Fermeture forcée de Godot après résultat partiel. Relais maintenu.")
+    env["RELANCE_BANC"] = "retour"
 
 
 def run(args):
@@ -65,6 +84,10 @@ def run(args):
         taille = "3b" if args.trois else "1.5b"
         lanceur = "137b" if args.trois else "130i"
         env.update(TAILLE_BANC=taille, STOP_BANC="1" if args.stop else "0")
+        if args.suspendre:
+            env["SUSPENDRE_BANC"] = "1"
+        if args.relance:
+            env["BALISE_BANC"] = str(home / "partiel")
         script = HERE.parents[1] / f"docs/alina{lanceur}.sh"
         cle = home/".local/share/alina109i/code"
         env["CLE_BANC"] = str(cle)
@@ -97,16 +120,30 @@ def run(args):
                 time.sleep(.02)
             assert cle.exists()
             test = HERE.parent/"137b/Liaison.gd" if args.ecole else HERE/"Liaison.gd"
-            p=subprocess.run(["godot","--headless","--max-fps","60","-s",str(test)],
+            jeu = ["godot","--headless","--max-fps","60","-s",str(test)]
+            if args.relance:
+                couper_jeu(jeu,env,args.projet,home)
+            p=subprocess.run(jeu,
                              env=env,cwd=args.projet,timeout=240 if args.ecole else 125,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
             assert cle.read_bytes() not in p.stdout
             print(p.stdout.decode())
             assert not p.returncode and b"LIAISON_OK" in p.stdout and b"ERROR:" not in p.stdout
+            if args.temple:
+                for mode in ("Test188", "Test188Bis"):
+                    combat = subprocess.run(["godot","--headless","--fixed-fps","60","--quit-after","350",
+                                        "-s",str(HERE.parent/"137b/Temple.gd"),"--",mode],
+                                       env=env,cwd=args.projet,timeout=100,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+                    assert cle.read_bytes() not in combat.stdout
+                    print(combat.stdout.decode())
+                    assert not combat.returncode and b"TEMPLE_OK" in combat.stdout and b"ERROR:" not in combat.stdout
             if args.ecole:
                 tickets = list((cle.parent/"brouillons").glob("*.json"))
                 assert len(tickets)==1
-                attendu = "annule" if args.stop else "termine"
+                attendu = "annule" if args.stop or args.suspendre else "termine"
                 assert json.loads(tickets[0].read_bytes())["etat"]==attendu
+                if args.relance:
+                    assert b"REPRISE_OK" in p.stdout
+                    print("Une seule série sur le relais après la relance.")
         finally:
             if process.poll() is None:os.killpg(process.pid,signal.SIGTERM)
             process.wait(timeout=10)
@@ -120,7 +157,11 @@ if __name__=="__main__":
     parser.add_argument("projet",nargs="?",type=Path)
     parser.add_argument("--ecole",action="store_true")
     parser.add_argument("--trois",action="store_true")
-    parser.add_argument("--stop",action="store_true")
+    parser.add_argument("--temple",action="store_true")
+    interruption = parser.add_mutually_exclusive_group()
+    interruption.add_argument("--stop",action="store_true")
+    interruption.add_argument("--suspendre",action="store_true")
+    interruption.add_argument("--relance",action="store_true")
     parser.add_argument("--gguf",type=Path)
     parser.add_argument("--retard",type=float,default=0)
     parser.add_argument("--charge",type=float,default=0)
@@ -132,5 +173,9 @@ if __name__=="__main__":
             serveur.pret=time.monotonic()+float(os.environ["CHARGE"])
             serveur.serve_forever()
     else:
+        if (args.relance or args.stop or args.suspendre or args.temple) and not args.ecole:
+            parser.error("Le scénario nécessite --ecole")
+        if args.temple and (args.stop or args.suspendre):
+            parser.error("--temple nécessite une série terminée")
         assert args.projet and (args.projet/"project.godot").is_file()
         run(args)
