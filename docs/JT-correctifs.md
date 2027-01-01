@@ -1,4 +1,17 @@
-# JT des correctifs · 136
+# JT des correctifs · 136a
+
+## Essais en pleine partie
+
+Après Mise facile, fermer et rouvrir le projet. Activer l’atelier des compagnons et le mode Libre ou Menaces dans le Temple. Dans **Mes compagnons → Ahsoka • Auto → Journal des essais**, chercher « Combat local ». Le journal garde les 24 dernières entrées. Les séances complètes du modèle 3D et les propositions Qwen reprennent hors combat. Les avis tactiques de Termux restent disponibles.
+
+- En partie, Alina teste une variante locale d’Ahsoka à la fois, sur la vitesse d’approche ou la distance de déclenchement du sabre. Elle prépare puis évalue sur deux passages distincts du minuteur. Elle attend la fin de la frappe pour appliquer un réglage.
+- Après au moins trois secondes, la cadence visée est de 15 s dès 20 FPS et de 30 s à 10–19 FPS. Sous 10 FPS ou après une image de plus de 120 ms, le prochain essai attend au moins deux secondes de retour au calme. La surchauffe, la suspension ou STOP interrompent les essais. Aucun rattrapage en rafale.
+- Le banc existant vérifie les trois approches, la couverture, le rappel et le détour. Un score inférieur reste refusé. À égalité, une distance plus courte peut être retenue si elle aurait conservé tous les départs réussis observés (au moins un) et différé au moins deux ratés. Cette estimation sur les douze derniers arcs exploitables du réglage en cours ne prédit pas les touches futures.
+- Les fenêtres interrompues sans résultat sont ignorées. Les impacts sont pris en compte immédiatement. Les échantillons de combat restent en mémoire. Les programmes et leur journal utilisent la sauvegarde de la 136 à la sortie du combat, à la suspension ou à la fermeture normale. Un arrêt brutal peut perdre les dernières modifications.
+- Les règles générales d’Alina et les corrections manuelles sont inchangées.
+
+Pour reconstruire, exécuter `python3 outils/136a/build.py` depuis la racine. Sur une copie importée avec Godot 4.4.1 et un profil de test vide, appliquer le ZIP après la 136. Copier `tests/136a/Combat.gd` à la racine du jeu et lancer `TEST_DUO=1 godot --headless --fixed-fps 60 -s Combat.gd -- Test188`, puis répéter avec `Test188Bis` et un autre profil. Ce test contrôle les scènes en injectant les FPS, des événements de frappe et une alerte thermique. Il ne mesure pas les performances sur Android.
+
 
 ## Mission 1 en test
 
