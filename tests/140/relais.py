@@ -1,6 +1,7 @@
 """Tester les trois emplacements sur le vrai code du relais. Aucune clé réelle."""
 from pathlib import Path
-import tempfile, json, os, copy, threading, time
+import tempfile, json, os, threading
+from unittest.mock import patch
 SCRIPT=Path(__file__).resolve().parents[2]/"docs/alina140.sh"
 def exercice():
     with tempfile.TemporaryDirectory() as dossier:
@@ -23,6 +24,27 @@ def exercice():
         g.update(idee="Eclair",saut=1,rythme="128")
         bonne=(200,dict(success=True, result=dict(response=json.dumps(g))))
         quota=(429,dict(success=False,errors=[dict(code=3036)]))
+        # Intercepter curl avant toute connexion et vérifier le périmètre des données.
+        with patch("subprocess.Popen") as popen:
+            process=popen.return_value
+            process.returncode=0
+            process.communicate.return_value=(json.dumps(bonne[1]).encode()+b"\n200",None)
+            assert env["transmettre"]("test")==bonne
+            argv=popen.call_args.args[0]
+            assert argv[:4]==["curl","-q","--config","-"] and "--location" not in argv
+            assert not any(secret in a or compte in a for a in argv)
+            cfg=process.communicate.call_args.args[0].decode()
+            assert cfg.splitlines()==[
+                f'url = "https://api.cloudflare.com/client/v4/accounts/{compte}/ai/run/@cf/qwen/qwen2.5-coder-32b-instruct"',
+                f'header = "Authorization: Bearer {secret}"']
+            body=json.loads(argv[argv.index("--data-binary")+1])
+            assert len(body["messages"])==1 and "INTERDIT" not in str(body)
+            assert all(piste in body["messages"][0]["content"] for piste in env["PISTES"])
+            assert env["valider140"](bonne[1]["result"]["response"])
+            env["running"].pop("test")
+            env["cancelled"].add("test")
+            assert env["transmettre"]("test")== (0,{}) and popen.call_count==1
+        print("TRANSPORT_OK • hôte, données bornées, clé hors arguments, annulation")
         appels=[]
         def local(*args):
             appels.append("3")

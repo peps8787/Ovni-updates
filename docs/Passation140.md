@@ -1,3 +1,5 @@
+> **Mise à jour** · La suite de cette note décrit la situation de départ en 139. Pour la 140, voir le [mode d’emploi](JT-correctifs.md) et les [tests](../tests/140/README.md).
+
 # Passation 140 · Alina, Qwen 32B distant et secours 3B
 
 **Dernière version publiée et contrôlée au moment de la passation — 139.** La 140 reste à programmer, tester et publier. Cette note regroupe les travaux livrés, les recherches et le plan de reprise. Aucun lanceur 140, correctif 140 ou essai Cloudflare réel n’a été produit à ce stade.

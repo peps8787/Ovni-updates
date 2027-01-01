@@ -1,4 +1,4 @@
-> **140 · À reprendre** — Lire la [passation 140](docs/Passation140.md) pour les travaux de la 139, les recherches Cloudflare et les tests de bascule 32B → 3B. La 140 reste à coder, tester et publier via Mise facile.
+> **140** · [Activation de Workers AI et abris du duo](docs/JT-correctifs.md) · [tests et limites](tests/140/README.md). Conserver le relais épinglé, le secours 3B et les deux parcours de la 139. Aucun identifiant ou jeton dans le dépôt.
 
 > **137b** · Les [essais Linux](tests/137b/README.md) couvrent le vrai Qwen 3B et la reprise de série. Vérifier encore sur Android. La [passation](docs/Passation137b.md) et les archives de `outils/137b/candidat/` décrivent le prototype antérieur. Le paquet de Mise facile est dans `correctifs/`.
 

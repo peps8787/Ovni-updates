@@ -31,7 +31,7 @@ func run():
 	e.rng.seed=177
 	for i in 35:await process_frame
 	var version_banc=OS.get_environment("VERSION_BANC")
-	assert(d.bouton114.get_parent().get_child(0).text=="CHRONOS   /   "+(version_banc if version_banc in ["138","139"] else "137b"))
+	assert(d.bouton114.get_parent().get_child(0).text=="CHRONOS   /   "+(version_banc if version_banc in ["138","139","140"] else "137b"))
 	for service in ["SecoursAlina109","SecoursRecherche109g","SecoursAtelier109k"]:
 		assert(root.get_node(service).controle().is_empty())
 	var a=s.a

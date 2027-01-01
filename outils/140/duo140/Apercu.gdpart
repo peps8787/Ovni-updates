@@ -1,0 +1,49 @@
+var navigation140
+var lecture140={}
+var catalogue140=[]
+
+func inventions140():
+	lecture140={}
+	if not is_instance_valid(modele):return
+	ouvrir_etude("Inventions")
+	lire140(0)
+
+func lire140(delta):
+	if not is_instance_valid(modele):return
+	catalogue140=ecole.inventions.catalogue(selection)
+	var actuel=catalogue140.find(lecture140)
+	if catalogue140:
+		var i=posmod(maxi(0,actuel)+delta,catalogue140.size())
+		lecture140=catalogue140[i]
+	else:lecture140={}
+	temps=0.
+	lecteur.scroll_vertical=0
+	actualiser()
+
+func fiche140():
+	var inv=ecole.inventions
+	if not lecture140:
+		texte.text=inv.statut+"\nLa première création apparaît hors combat, atelier actif."
+		mesure.text="En préparation"
+		return
+	var f=lecture140
+	titre.text="%s • %s n°%d"%[selection,f.usage,f.id]
+	var b=inv.bilan(selection)
+	texte.text="%s • %s\n%d poses • %.2f s • %d lancements en partie\n"%[f.origine,f.date.replace("T"," "),f.poses.size(),preload("res://duo140/Inventions.gd").duree(f),f.lectures]
+	if f.usage=="abri":texte.text+="Abris vérifiés pour %s • %d/%d • priorité %s • rayon %.2f m\n"%[selection,b.atteints,b.essais,"gauche" if f.cote<0 else "droite",.94+.48*f.rayon]
+	texte.text+="\n"+inv.CANAUX+"\n"
+	for p in f.poses:texte.text+="\n"+str(p)
+	texte.text+="\n\n"+inv.statut
+
+func jouer140(dt):
+	if not lecture140:
+		if ecole.inventions.catalogue(selection):lire140(0)
+		return
+	temps+=dt
+	var duree=preload("res://duo140/Inventions.gd").duree(lecture140)
+	var t=fposmod(temps,duree+.4)
+	var p=preload("res://duo140/Inventions.gd").lire(lecture140,t)
+	mesure.text="Mouvement n°%d • %.1f / %.1f s"%[lecture140.id,minf(t,duree),duree]
+	modele.position.y=0.
+	modele.animer(dt,false,{})
+	preload("res://duo140/Pose.gd").duo(modele,p)

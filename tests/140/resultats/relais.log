@@ -1,0 +1,5 @@
+TRANSPORT_OK • hôte, données bornées, clé hors arguments, annulation
+MIXTE_OK ['Qwen 32B', 'Qwen 3B', 'Qwen 3B'] ['', 'quota', 'quota']
+MINUIT_OK • quota durable par compte, puis trois réponses distantes
+SECOURS_OK • 3040, 429, accès, réseau, JSON, schéma, sans jeton, anciens clients
+CHALEUR_OK • aucun appel local

@@ -1,3 +1,29 @@
+# JT des correctifs · 140
+
+## 140 · Ahsoka avec Qwen 32B et abris du B2 et du 212
+
+### Activer le 32B sur le téléphone
+
+1. Installe la 139 si nécessaire, puis ouvre **Mise facile → Vérifier maintenant**. Après la mise à jour, rouvre le projet sans enregistrer les anciens scripts. Vérifie **CHRONOS / 140**. Le numéro du laboratoire protégé peut rester à 137a.
+2. Sur le compte Cloudflare voulu, vérifie le forfait **Workers Free**. Ouvre [Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai) puis **Use REST API**. Prépare un jeton limité à ce compte, avec les droits Workers AI Read et Edit. [Instructions officielles](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Garde le jeton privé. Un identifiant de compte seul ne donne aucun droit.
+3. Dans **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes**, touche **Copier 32B**. Attends la fin du calcul en cours. Dans Termux, arrête l’ancien relais avec **Ctrl+C** puis colle la commande du jeu. Donne l’adresse du compte ou son identifiant, puis colle le jeton uniquement à la saisie masquée de Termux. Le relais réutilise le 3B vérifié ou le télécharge au premier lancement (2,10 Go). Le 32B s’exécute chez Cloudflare.
+4. Garde Termux ouvert et l’association existante. Si nécessaire, utilise le code local à 12 chiffres dans **Relais Termux**. Laisse Alina, l’atelier et Auto actifs hors combat, vue des cartes fermée. Une série peut aussi être demandée avec **Créer avec Qwen**.
+5. Contrôle **Gestes → Dernière série du relais 140**. Chaque résultat affiche son origine. Seule la mention **Qwen 32B** sur un essai confirme la réception d’un mouvement distant valide. Le banc peut encore refuser un doublon ou une pose inadéquate. Le 3B reste chargé, même quand les trois essais viennent du 32B.
+
+### Quota et confidentialité
+
+- Le [relais 140](alina140.sh) envoie seulement la consigne de création libre d’Ahsoka et les noms des pistes. Les journaux, les combats, les sauvegardes, les anciennes poses et les autres compagnons restent locaux. Guardian, STOP et la validation manuelle des correctifs du jeu sont conservés.
+- Au code Cloudflare 3036, le 3B reprend l’essai en cours et les suivants. Au prochain essai après minuit UTC, le relais retente le 32B. Les surcharges, pertes de réseau, refus d’accès et réponses invalides déclenchent un secours temporaire avec motif. Le [quota gratuit](https://developers.cloudflare.com/workers-ai/platform/pricing/) est partagé par compte. Un compte Workers Paid peut être facturé au-delà de l’allocation gratuite. Le relais ne vérifie pas le forfait.
+- Relance normale avec `bash ~/alina140.sh`. Utilise `bash ~/alina140.sh --local` pour une session locale ou `bash ~/alina140.sh --cloudflare` pour reconfigurer. Après arrêt, `bash ~/alina140.sh --oublier` efface la configuration locale. Révoque aussi le jeton chez Cloudflare si nécessaire.
+
+### Voir le duo apprendre et se déplacer
+
+Dans **Ahsoka • Auto**, choisis **B2** ou **212** puis **Inventions**. Une fois les trois programmes disponibles, Alina compose localement des gestes libres et des gestes d’abri. Le carnet conserve 16 créations. L’aperçu ne compte pas comme un lancement en combat.
+
+En partie, chaque compagnon cherche un emplacement accessible qui coupe la ligne de vue de sa menace. Il rejoint l’abri par ses déplacements habituels et joue son geste une fois protégé. Le bilan distingue essais et abris atteints. Les réussites par côté influencent les créations suivantes. Sans abri valide, le compagnon poursuit sa tactique. La création s’arrête quand le jeu est fermé.
+
+[Sources du correctif](../outils/140/build.py) · [Essais et limites](../tests/140/README.md)
+
 # JT des correctifs · 139
 
 ## 139 · Alina invente de zéro avec Qwen 3B

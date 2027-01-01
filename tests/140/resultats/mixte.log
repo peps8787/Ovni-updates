@@ -1,0 +1,52 @@
+Workers AI simulé • première réponse du banc, puis erreur 3036. Les gestes 2 et 3 sont produits par Qwen 2.5 3B Instruct Q4_K_M.
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+REPRISE_OK • 1 déjà examinée(s)
+ÉCOLE 12251 ms • Qwen • Démarrage • création différée
+ÉCOLE 13138 ms • Ahsoka • relais 3B • reprise de la série • vérification auprès de Termux
+ÉCOLE 13479 ms • Ahsoka • relais 3B • ticket confirmé • propositions reçues 1/3 • retenues 1 • Qwen 32B • pistes vierges
+ÉCOLE 113584 ms • Ahsoka • relais 3B • ticket confirmé • propositions reçues 2/3 • retenues 2 • Qwen 3B • quota atteint • reprise à 00 h 00 UTC • pistes vierges
+ÉCOLE 223584 ms • Qwen 3B • Ahsoka dans 30 s au plus tôt
+FIN Essai des compagnons terminé
+14:04:48   Essai 2/3 • Qwen 3B • quota atteint • reprise à 00 h 00 UTC
+14:04:48   Ahsoka • Qwen 3B • v8 • geste 2 • création libre • contact au banc 3D • de zéro • VortexSwipe
+14:06:38   Essai 3/3 • Qwen 3B • quota atteint • reprise à 00 h 00 UTC
+14:06:38   Ahsoka • Qwen 3B • v9 • geste 3 • création libre • hors combat • de zéro • BladeSentry
+14:06:38   Ahsoka • Qwen 3B • quota atteint • reprise à 00 h 00 UTC • propositions reçues 3/3 • retenues 3
+PROGRAMME RECHARGÉ v9 • gestes 3
+De zéro • Onde libre
+Geste 1 • Qwen 32B • création libre • 1.44 s • attaque
+0 départs au Temple • 0 impacts
+Rythme 7555 • saut 0 • orientation 22224
+Buste 664 • tête 424 • pas 364
+Genoux (flexion G/D) 2444 / 534
+G • bras 5744 • hauteur 624 • coude 645 • lame 644
+D • bras 1344 • hauteur 264 • coude 744 • lame 324
+De zéro • VortexSwipe
+Geste 2 • Qwen 3B • création libre • 2.37 s • attaque
+0 départs au Temple • 0 impacts
+Rythme 143414 • saut 1 • orientation 42626
+Buste 626 • tête 23 • pas 12
+Genoux (flexion G/D) 48 / 474
+G • bras 282 • hauteur 38 • coude 878 • lame 161
+D • bras 28 • hauteur 161 • coude 87 • lame 111
+De zéro • BladeSentry
+Geste 3 • Qwen 3B • création libre • 1.25 s • hors combat
+0 départs au Temple • 0 impacts
+Rythme 234 • saut 2 • orientation 426
+Buste 262 • tête 424 • pas 606
+Genoux (flexion G/D) 686 / 606
+G • bras 808 • hauteur 606 • coude 666 • lame 888
+D • bras 484 • hauteur 202 • coude 000 • lame 888
+APERÇU Qwen 3B • création libre 3 • 1.25 s • ralenti ×½
+LIAISON_OK
+SERIE_OK • un seul ticket, trois essais ['Qwen 32B', 'Qwen 3B', 'Qwen 3B']
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Test188 • Qwen 3B • geste 2 • départs +1 • impacts +1
+TEMPLE_OK Test188
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Test188Bis • Qwen 3B • geste 2 • départs +1 • impacts +1
+TEMPLE_OK Test188Bis
