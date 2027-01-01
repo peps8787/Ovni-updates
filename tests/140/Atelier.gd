@@ -14,7 +14,10 @@ func run():
 		ticket.origines[0]=origine
 		assert(not M.valider140(ticket,true,1))
 	assert(M.valider140({},true,3))
-	assert(M.COMMANDE_32B.ends_with("alina140.sh --cloudflare") and M.COMMANDE_3B.ends_with("alina140.sh --local"))
+	assert(M.COMMANDE_3B.ends_with("alina140.sh --local"))
+	if OS.get_environment("VERSION_BANC")=="140a":
+		assert(M.COMMANDE_32B.ends_with("bash ~/alina140a.sh") and "--cloudflare" not in M.COMMANDE_32B)
+	else:assert(M.COMMANDE_32B.ends_with("alina140.sh --cloudflare"))
 	var livre=Livre.new()
 	livre.rng.seed=1234
 	for tour in 36:

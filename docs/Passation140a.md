@@ -1,21 +1,21 @@
-# Relais Termux 140a • suite pour Codex
+# Passation du relais 140a
 
-Repars du dernier main de peps8787/Ovni-updates. Lis AGENTS.md et la passation 140. Le joueur veut qu’Alina invente des gestes sur pistes vierges pour Ahsoka avec Qwen 32B puis le 3B local en secours. Il a déjà installé la 140 et Termux. Évite de lui faire recommencer.
+Le [correctif 140a](../correctifs/140a-Relais-32B.zip) s’ajoute à `140-cloudflare-22f41cf833de` sans remplacer l’archive précédente. Son identifiant est `140a-relais-fb9f31476c31`. Voir la [procédure courte sur téléphone](JT-correctifs.md#140a--relais-32b), les [essais et limites](../tests/140a/README.md) et la [construction](../outils/140a/build.py).
 
-Workers AI a répondu deux fois. L’ancien installateur a refusé la forme du geste et annoncé « Jeton non enregistré ». Une tentative ultérieure a ignoré ce contrôle initial. Son résultat est inconnu. Ne déduis ni le format exact du JSON ni une activation réussie de ces messages. Deux jetons ont été exposés. Recommande leur révocation et une nouvelle clé limitée au compte saisie dans Termux. Ne collecte aucun secret, historique, capture de terminal ou contenu du fichier privé.
+## Continuité de l’installation
 
-## Utilisation avec le jeu 140
+Mise facile change quatre scripts, avec vérification des empreintes et sauvegarde des quatre originaux. Le menu indique 140a. Les fichiers de Guardian, les secours, la mémoire, le format du carnet et le bouton Copier 3B restent inchangés. L’association, la configuration privée, le blocage de quota par compte et le modèle local restent dans leurs emplacements habituels. Godot n'écrit pas dans le dossier privé de Termux.
 
-Le [relais 140a](alina140a.sh) est indépendant du ZIP. Il sait lire un objet, une chaîne JSON, du texte autour d’un objet simple, des tableaux de chiffres et certaines enveloppes de chat. Il conserve le contrôle des 14 courbes, du saut et du rythme. Vérification hors ligne avec `python3 -B tests/140/lecture.py`. Sept formats acceptés, huit refus, transport, annulation, quota UTC, chaleur et secours simulés. Aucun succès distant réel confirmé sur 140a.
+Le bouton **Copier 32B** installe [alina140a.sh au commit e3c43f7](https://github.com/peps8787/Ovni-updates/blob/e3c43f7f27880130cbd7c6735f713241a2c8457e/docs/alina140a.sh). La première [révision 555b268](https://github.com/peps8787/Ovni-updates/blob/555b26830ccd20e3613c84b75328e17b98df5ecc/docs/alina140a.sh) lisait déjà sept formats. La révision intégrée ajoute la demande structurée et les motifs anonymes. Le bouton contrôle le SHA-256 avant de remplacer le lanceur. Il lance le script sans forcer la reconfiguration. Si cette révision tourne déjà, ne répète pas la copie. Si le fichier d’accès est absent, la saisie se fait localement. Un fichier privé illisible ou trop ouvert est préservé et le relais reste local.
 
-Après arrêt du relais précédent, sur Workers Free, coller une seule fois dans Termux.
+Deux anciens jetons ont été signalés comme exposés. Recommander leur révocation et, si nécessaire, le remplacement local par un jeton Workers AI limité au compte. Ne jamais collecter de secret, d’historique, de capture de terminal ou de fichier privé. Le test d’activation de la 140 est historique et épinglé à l’ancien lecteur. Ne pas le faire relancer pour la 140a.
 
-```bash
-cd "$HOME" && curl -fsS https://raw.githubusercontent.com/peps8787/Ovni-updates/555b26830ccd20e3613c84b75328e17b98df5ecc/docs/alina140a.sh -o alina140a.sh.part && echo '3c015fd809b1ae3f4fec870a4eea32e9c42e8110706c120edd8a63795dd51324  alina140a.sh.part' | sha256sum -c - && mv alina140a.sh.part alina140a.sh && bash ~/alina140a.sh
-```
+## Chemin d’une réponse
 
-Le relais réutilise la configuration privée, l’association et le GGUF disponibles. Si la configuration manque, il propose la saisie locale. Pour remplacer un accès révoqué, utiliser `bash ~/alina140a.sh --cloudflare`. Relance normale avec `bash ~/alina140a.sh`. Le bouton Copier 32B de la 140 installe encore le relais historique.
+Seules les demandes de mouvement sur pistes vierges conformes au schéma du jeu sont éligibles. Qwen choisit le titre, le saut, le rythme et les quatorze courbes à chaque essai. Les pistes changent d’ordre. Aucune pose ni réponse précédente n’est fournie. Le mode JSON structuré est demandé au service. En cas de refus HTTP 400 ou 422 hors quota, le relais refait la demande sans l’option de schéma et conserve cette compatibilité pour la session. Une sortie inutilisable déclenche le secours local sans réparation des valeurs.
 
-## Mission suivante
+Dans **Gestes**, une ligne **Qwen 32B** confirme que le jeu a reçu un geste distant lisible. Le banc de nouveauté et de contact décide ensuite de son entrée au carnet. Un impact reste une mesure de combat distincte. Une ligne 3B affiche le motif du secours, y compris le format, la troncature ou les pistes refusées. La 140 reçoit le motif générique qu’elle connaît. Au code 3036, le 3B reprend l’essai courant et les suivants jusqu’au prochain jour UTC. STOP et la suspension annulent le ticket.
 
-Intègre la commande épinglée ci-dessus dans Copier 32B via un nouveau correctif Mise facile dépendant de 140-cloudflare-22f41cf833de. Conserve la 140 publiée, les sauvegardes, Guardian, STOP, les deux parcours standard et 121y-bis, le secours par essai et le quota UTC. Vérifie les deux installations et la publication. Teste le trajet complet de la réponse jusqu’au carnet. Si la lecture échoue encore, distingue enveloppe, troncature et piste refusée par des motifs anonymes sans afficher le corps. Ne fabrique aucune piste manquante. Distingue réponse du service, geste lisible, validation au banc et impact en combat. Sur Android, seul un essai marqué Qwen 32B dans Gestes confirme la réception dans le jeu.
+La forme exacte des deux anciennes réponses du joueur reste inconnue. Les essais publics en flux, les essais locaux et les transports simulés ne prouvent pas l’activation REST de son compte. Sur Android, seule la prochaine série de **Gestes** peut confirmer cette réception. Ne jamais demander au joueur de recommencer l’installation ni d’exposer ses données pour obtenir cette preuve.
+
+[Passation historique de la 140](Passation140.md)

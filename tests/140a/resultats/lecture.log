@@ -1,0 +1,13 @@
+LECTURE_OK • 7 formats, 8 refus
+TRANSPORT_OK • hôte, données bornées, clé hors arguments, annulation
+MIXTE_OK ['Qwen 32B', 'Qwen 3B', 'Qwen 3B'] ['', 'quota', 'quota']
+MINUIT_OK • quota durable par compte, puis trois réponses distantes
+SECOURS_OK • 3040, 429, accès, réseau, JSON, schéma, sans jeton, anciens clients
+CHALEUR_OK • aucun appel local
+DEMANDE_OK • contexte vierge, 17 champs requis
+REFUS_OK • enveloppe, troncature, piste, doublons, aucun corps journalisé
+DIAGNOSTIC_OK • nouveau motif, ancien client et trois secours indépendants
+COMPAT_OK • schéma refusé, quota sans double appel
+alina140a.sh.part: OK
+ZIP_OK 140a-relais-fb9f31476c31 f76ce8c9c5553be7fba480c92997afad8fa04fba714f73a1536882fbbb4d410e
+COMMANDE_OK • relais public vérifié, remplacement refusé si altéré

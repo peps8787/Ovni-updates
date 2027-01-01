@@ -58,6 +58,7 @@ def verifier():
             process.communicate.return_value = (body + b"\n" + str(statut).encode(), None)
             resultat = e["tenter140"]("test")
             assert popen.call_count == 1
+            e["running"].pop("test")
             return resultat
 
     for r, motif in [
@@ -79,6 +80,45 @@ def verifier():
     assert reponse(json.dumps(ok).replace('"saut":', '"saut":0,"saut":').encode()) == (None,"enveloppe")
     assert all(x not in str(traces) for x in ("SENTINELLE", compte, "x"*40))
     print("REFUS_OK • enveloppe, troncature, piste, doublons, aucun corps journalisé")
+
+    # Le même refus doit déclencher trois essais locaux sans transmettre la
+    # demande du jeu ni réinjecter la première création dans la suivante.
+    question = dict(model="local", stream=False, max_tokens=230, pistes_vierges=True,
+                    cloudflare140=True, diagnostic140a=True,
+                    messages=[dict(role="user",content="SENTINELLE")],
+                    response_format=dict(type="json_object", schema=schema))
+    appels = []
+    def local(prompt, targets, job):
+        assert prompt["messages"] == question["messages"] and prompt["max_tokens"] == 320
+        appels.append("3")
+        return {"brut":"local"}
+    def refuse(job, payload):
+        assert "SENTINELLE" not in str(payload)
+        appels.append("32")
+        return 200, {"success":True, "result":{"response":dict(v, hautD="99")}}
+    original = e["experiences"]
+    def serie(diagnostic):
+        import threading
+        fini = threading.Event()
+        def faire(*args):
+            try:
+                original(*args)
+            finally:
+                fini.set()
+        e.update(infer=local, envoyer140=refuse, experiences=faire, pause_cf=(0, ""))
+        path = e["root"] / "test.json"
+        with e["lock"]:
+            e["commencer"](path, "test", {"requete":dict(question, diagnostic140a=diagnostic)})
+        assert fini.wait(30)
+        resultat = json.loads(path.read_bytes())
+        assert resultat["origines"] == ["Qwen 3B"]*3 and resultat["essais"] == ["local"]*3
+        assert "SENTINELLE" not in str(resultat)
+        return resultat["motifs"]
+    assert serie(True) == ["piste"]*3
+    assert serie(False) == ["invalide"]*3
+    assert appels == ["32", "3", "3", "3"]*2
+    e.update(envoyer140=transport, experiences=original)
+    print("DIAGNOSTIC_OK • nouveau motif, ancien client et trois secours indépendants")
 
     assert reponse(b'{"errors":[{"code":"3036"}]}', 400) == (None, "quota")
     assert e["mode_schema"] and e["tenter140"]("test") == (None, "quota")

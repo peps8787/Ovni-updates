@@ -1,3 +1,36 @@
+# JT des correctifs · 140a
+
+## 140a · Relais 32B
+
+### Depuis la 140
+
+1. Lance **Mise facile → Vérifier maintenant** puis ferme et rouvre le projet sans enregistrer les anciens scripts. Le menu affiche **CHRONOS / 140a**. Conserve le carnet et l’association. Le laboratoire protégé peut encore afficher 137a.
+2. Pour mettre à jour le script de Termux, ouvre **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes → Copier 32B**. Attends la fin du calcul, arrête l’ancien relais dans Termux avec **Ctrl+C** puis colle la commande une fois. Le bouton installe le [relais vérifié](alina140a.sh) dans le dossier privé de Termux. Si la révision actuelle affiche déjà « Alina 140a », garde-la. Aux prochains démarrages, utilise simplement `bash ~/alina140a.sh`.
+3. Sur **Workers Free**, un accès privé enregistré est repris automatiquement. Si le fichier manque, saisis l’adresse du compte et le jeton limité à Workers AI uniquement dans Termux. Le jeton est masqué. Le relais ne vérifie pas ton forfait. Workers Paid peut entraîner des frais. [Documentation Cloudflare](https://developers.cloudflare.com/workers-ai/get-started/rest-api/).
+4. Laisse Termux ouvert et Auto actif hors combat, vue des cartes fermée. Le prochain essai vérifie l’accès sans test supplémentaire. **Créer avec Qwen** permet de le demander tout de suite.
+
+Révoque tout jeton déjà exposé. Si l’un d’eux était enregistré, après arrêt du relais utilise `bash ~/alina140a.sh --cloudflare` pour enregistrer son remplaçant. La commande normale ne redemande pas un accès présent. Pour une session entièrement locale, utilise `bash ~/alina140a.sh --local`. Ne partage ni le jeton, ni le code, ni le contenu de Termux.
+
+### Lire le résultat dans Gestes
+
+**Dernière série • origine de chaque essai** conserve le bilan. Le profil de connexion indique le modèle local chargé, même si les pistes viennent du 32B.
+
+| Affichage | Ce que le jeu a reçu |
+| --- | --- |
+| Qwen 32B | Le relais a lu les quatorze pistes, le titre, le saut et le rythme. Le banc contrôle ensuite la nouveauté et le contact. |
+| Qwen 3B • quota atteint | Le code 3036 déclenche le secours pour cet essai et les suivants. Au prochain essai après minuit UTC, le relais retente le 32B. |
+| Qwen 3B • 32B • format de réponse inconnu, réponse tronquée ou piste ou champ refusé | Le relais a écarté la réponse. Le 3B repart de zéro. Aucun champ manquant n’est inventé par le relais. |
+| Qwen 3B • accès Cloudflare refusé | Vérifie la validité du jeton et ses droits sur le bon compte. |
+| Qwen 3B • mode local | Session locale ou configuration privée absente ou illisible. |
+
+Chaque demande part de pistes vierges, sans pose enregistrée ni réponse précédente. Seule la consigne générique et son schéma vont à Workers AI. Les autres ateliers restent locaux. Un geste retenu rejoint le carnet. Un impact exige une rencontre en combat.
+
+[Tests et limites de la 140a](../tests/140a/README.md) · [Passation](Passation140a.md)
+
+---
+
+Les procédures ci-dessous sont historiques. Pour le relais actuel, utilise [la procédure 140a](#140a--relais-32b).
+
 # JT des correctifs · 140
 
 ## 140 · Ahsoka avec Qwen 32B et abris du B2 et du 212

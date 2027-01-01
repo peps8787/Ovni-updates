@@ -1,0 +1,12 @@
+Godot 4.4.1 • 32B et quota simulés, deux calculs réels du 3B Q4_K_M
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+REPRISE_OK • 1 déjà examinée(s)
+ÉCOLE 53173 ms • Ahsoka • relais 3B • ticket confirmé • propositions reçues 1/3 • retenues 1 • Qwen 32B • pistes vierges
+ÉCOLE 261544 ms • Ahsoka • relais 3B • ticket confirmé • propositions reçues 2/3 • retenues 2 • Qwen 3B • quota atteint • reprise à 00 h 00 UTC • pistes vierges
+ÉCOLE 407617 ms • Qwen 3B • Ahsoka dans 30 s au plus tôt
+FIN Essai des compagnons terminé
+15:22:22   Ahsoka • Qwen 3B • refusé • trop peu de courbes indépendantes
+PROGRAMME RECHARGÉ v8 • gestes 2
+LIAISON_OK
+PRIVE_OK • association et configuration conservées, aucune donnée privée dans les traces
+SERIE_OK • un seul ticket, trois essais ['Qwen 32B', 'Qwen 3B', 'Qwen 3B']

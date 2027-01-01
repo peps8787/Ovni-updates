@@ -19,7 +19,7 @@ func run():
 	var titre=d.bouton114.get_parent().get_child(0).text
 	print(titre)
 	var version=OS.get_environment("VERSION_BANC")
-	assert(titre=="CHRONOS   /   "+(version if version in ["138","139","140"] else "137b"))
+	assert(titre=="CHRONOS   /   "+(version if version in ["138","139","140","140a"] else "137b"))
 	for service in ["SecoursAlina109","SecoursRecherche109g","SecoursAtelier109k"]:
 		assert(root.get_node(service).controle().is_empty())
 	assert(e.programmes.size()==3 and e.autorise())
