@@ -59,3 +59,35 @@ with tempfile.TemporaryDirectory() as h,patch.dict(os.environ,HOME=h,ALINA_LOCAL
         assert lancer(6+i)["etat"]=="invalide"
     assert e["model"] is None
     print("PROTOCOLE_OK • bilan numérique, température, quota partagé, UTC, doublon de ticket, validation et refus")
+
+# Annulation d'une création en vol et conservation du plafond après redémarrage.
+import threading
+with tempfile.TemporaryDirectory() as h,patch.dict(os.environ,HOME=h,ALINA_LOCAL_140=""):
+    e=charger("147")
+    debut=threading.Event()
+    fin=threading.Event()
+    appels=[]
+    def attendre(job,payload):
+        appels.append(job)
+        debut.set()
+        fin.wait(3)
+        return 200,miroir(json.dumps(reponse))
+    e["envoyer140"]=attendre
+    job="a"*32
+    demande=dict(action="iska147",id=job,nonce="b"*32,bilan=[])
+    assert e["dispatch"](demande)["etat"]=="analyse" and debut.wait(2)
+    assert e["dispatch"](demande)["etat"]=="analyse"
+    assert e["dispatch"](dict(demande,id="e"*32))["etat"]=="occupe"
+    assert e["dispatch"](dict(action="annuler",id=job))["etat"]=="annule"
+    fin.set()
+    for _ in range(100):
+        if not e["running"]:break
+        threading.Event().wait(.01)
+    assert not e["running"] and e["dispatch"](demande)["etat"]=="annule"
+    nouveau=charger("147")
+    nouveau["envoyer140"]=attendre
+    job="c"*32
+    path=nouveau["drafts"]/(job+".json")
+    nouveau["strategie147"](job,path,{"id":job},[],[])
+    assert json.loads(path.read_bytes())["etat"]=="pause" and len(appels)==1
+    print("ARRET_OK • STOP pendant la création, réponse tardive ignorée, budget persistant")

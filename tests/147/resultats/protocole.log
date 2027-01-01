@@ -1,0 +1,5 @@
+CASCADE_OK • gestes et cartes, réponse finale seule, 503, illisible, 429, double panne
+ENDPOINTS_OK • ordre des URL Workers AI, aucun jeton dans les arguments
+DUREE_OK • 17 et 18 champs, décimales, 1234567.89 s, copie doublée, refus invalides, 120B et 32B simulés, schéma 3B
+PROTOCOLE_OK • bilan numérique, température, quota partagé, UTC, doublon de ticket, validation et refus
+ARRET_OK • STOP pendant la création, réponse tardive ignorée, budget persistant
