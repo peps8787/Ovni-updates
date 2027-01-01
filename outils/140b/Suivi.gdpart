@@ -1,0 +1,15 @@
+# N'afficher que les codes connus. Une requête en cours ne vaut pas
+# confirmation de l'origine d'un geste reçu.
+static func suivi(rep,n):
+	var x=rep.get("en_cours")
+	if n>=3 or rep.get("etat")!="analyse" or not x is Dictionary:return ""
+	var t=x.get("secondes")
+	if not (t is int or t is float) or not is_finite(t) or t<0 or t>86400:return ""
+	var motif=x.get("motif")
+	var texte=""
+	if x.get("moteur")=="32B" and motif=="":
+		texte="32B • demande en cours"
+	elif x.get("moteur")=="3B" and motif is String and MOTIFS.has(motif):
+		texte="3B local" if motif=="local" else "Secours 3B • "+MOTIFS[motif]
+	if not texte:return ""
+	return "%s • essai %d/3 • %d s"%[texte,n+1,int(t)]

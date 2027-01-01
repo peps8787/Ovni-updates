@@ -1,0 +1,16 @@
+# La série peut avoir disparu du menu avant la réponse de Termux.
+# Une seule répétition de STOP sur le même identifiant reste sans effet
+# sur la série suivante. Ne jamais renvoyer une demande de création ici.
+static func annulation(a,racine,id,sceau,reste):
+	if not is_instance_valid(a) or not is_instance_valid(racine) or not a.cle_i:return
+	if not sceau or a.signature_i(id,a.cle_i)!=sceau:return
+	var sortie=a.requete_i(racine)
+	sortie.use_threads=true
+	sortie.timeout=20
+	var corps=JSON.stringify({"action":"annuler","id":id})
+	var retour=func(resultat,http,_entetes,_b):
+		sortie.queue_free()
+		if reste and is_instance_valid(a) and a.transitoire137a(resultat,http):
+			annulation(a,racine,id,sceau,false)
+	sortie.request_completed.connect(retour,CONNECT_ONE_SHOT)
+	if a.envoyer_i(sortie,corps,a.cle_i)!=OK:retour.call(-1,0,[],PackedByteArray())

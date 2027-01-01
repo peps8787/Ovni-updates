@@ -1,0 +1,31 @@
+# Une ligne décrit les arguments de agir() puis la décision attendue.
+# Les six situations initiales restent obligatoires. Aucun point de combat
+# ni impact n'est écrit par ces simulations.
+const DEFIS=[
+	["blocage à 11 m",100,2.,11.,true,7,0.,"inverser"],
+	["couverture pendant la reprise",65,2.,1.,false,0,.4,"couvrir"],
+	["soutien à 10 m",65,3.,10.,false,0,0.,"couvrir"],
+	["poursuite à 70 PV",70,5.5,4.,false,0,0.,"approcher"],
+	["rappel à 7,5 m",100,7.5,3.,false,0,0.,"suivre"],
+	["frappe à 66 PV",66,2.,1.45,false,0,0.,"frapper"]
+]
+
+static func defis(code,nom,acquis,points):
+	var reussis=[]
+	if nom=="Ahsoka" and acquis.size()==CAS.size() and is_equal_approx(points,112.62):
+		for d in DEFIS:
+			if agir(code,nom,d[1],d[2],d[3],d[4],d[5],d[6])==d[7]:
+				reussis.append(d[0])
+	return reussis
+
+# Un seuil de couverture plus bas peut imposer d'étendre simultanément
+# le renfort. Sinon le refus des égalités bloque les deux changements.
+static func ajuster(rng,parent,i):
+	var c=parent.duplicate(true)
+	var k=["rappel","soin","priorite"][i%3]
+	var choix=DOMAINE[k].duplicate()
+	choix.erase(c[k])
+	c[k]=choix[rng.randi_range(0,choix.size()-1)]
+	if k=="soin" and rng.randf()<.65:
+		c=inventer(rng,c,2)
+	return c
