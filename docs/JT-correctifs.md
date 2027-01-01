@@ -1,4 +1,15 @@
-# JT des correctifs · 140d
+# JT des correctifs · 141
+
+## 141 · Cartes 3D de zéro
+
+1. Termine la série en cours. Depuis la 140d, lance **Mise facile → Vérifier maintenant**. Ferme et rouvre Godot sans enregistrer les anciens scripts. Vérifie **CHRONOS / 141**.
+2. Ouvre **test map à Lina → Copier 32B**. Dans la session Termux de l’ancien relais, fais **Ctrl+C** et colle la commande une fois. Vérifie **Alina 141**. Garde la session ouverte. Tes paramètres Workers AI, ton association et ton 3B sont réutilisés. Les prochains démarrages du relais se font avec `bash ~/alina141.sh`.
+3. Reste dans **test map à Lina** hors combat. Si le bouton affiche **Reprendre**, touche-le. Une série de compagnons déjà lancée finit d’abord. La création démarre toute seule et reprend après 90 secondes entre deux cartes. **Créer de zéro** permet de démarrer plus tôt. **Pause** suspend les créations. Quitter la galerie rend le relais aux compagnons.
+4. Regarde la nouvelle carte. **Qwen 32B** sur sa fiche confirme une création distante acceptée. **Qwen 3B** accompagne une création locale et son motif. Le message de configuration seul ne confirme aucune création. **Test libre 3D** permet de parcourir la carte. Tu peux conserver une ancienne sélection pendant une création et retrouver la plus récente dans le menu.
+
+Les mondes utilisent des formes 3D, des collisions, des hauteurs variées et des missions au sol. Un plan refusé ne remplace jamais une ancienne carte. Le quota quotidien de Workers AI est partagé avec les gestes. Quand il est épuisé, Alina utilise le 3B jusqu’au changement de jour UTC.
+
+[Essais et limites](../tests/141/README.md) · [Passation](Passation141.md)
 
 ## 140d · Qwen 32B et carnet de gestes
 

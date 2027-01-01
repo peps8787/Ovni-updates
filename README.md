@@ -3,9 +3,11 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
-**[140d · Qwen 32B et carnet de gestes](docs/JT-correctifs.md#140d--qwen-32b-et-carnet-de-gestes)** · Depuis la 140c, lance **Mise facile → Vérifier maintenant**, ferme et rouvre Godot. Dans **Gestes → Copier 32B**, copie la commande. Après la série en cours, arrête l’ancien relais dans Termux avec **Ctrl+C** puis colle la commande une fois. Vérifie **Alina 140d** et la nouvelle ligne **Qwen 32B** dans le bilan. Les gestes appris restent consultables après le douzième. [Essais et limites](tests/140d/README.md).
+**[141 · Cartes 3D de zéro](docs/JT-correctifs.md#141--cartes-3d-de-zéro)** · Depuis la 140d, installe la mise à jour et rouvre Godot. Dans **test map à Lina → Copier 32B**, copie la commande du nouveau relais. Après le calcul en cours, fais **Ctrl+C** dans Termux puis colle la commande. Garde la galerie ouverte hors combat. **Test libre 3D** ouvre la nouvelle carte. [Vérifications](tests/141/README.md).
 
 ### Versions précédentes
+
+**[140d · Qwen 32B et carnet de gestes](docs/JT-correctifs.md#140d--qwen-32b-et-carnet-de-gestes)** · Depuis la 140c, lance **Mise facile → Vérifier maintenant**, ferme et rouvre Godot. Dans **Gestes → Copier 32B**, copie la commande. Après la série en cours, arrête l’ancien relais dans Termux avec **Ctrl+C** puis colle la commande une fois. Vérifie **Alina 140d** et la nouvelle ligne **Qwen 32B** dans le bilan. Les gestes appris restent consultables après le douzième. [Essais et limites](tests/140d/README.md).
 
 **[140c · Réponses chat du 32B](docs/JT-correctifs.md#140c--réponses-chat-du-32b)** · Depuis la 140b, lance **Mise facile → Vérifier maintenant** et rouvre le projet. Dans **Gestes → Copier 32B**, copie la commande. Après la série en cours, arrête l’ancien relais dans Termux avec **Ctrl+C** et colle la commande une fois. Vérifie **Alina 140c**, puis **Qwen 32B** dans le bilan du nouvel essai. [Essais et limites](tests/140c/README.md).
 

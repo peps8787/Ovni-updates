@@ -1,0 +1,22 @@
+# Habillage dérivé des volumes choisis par le modèle, sans coût de collision.
+# Réutiliser les lots MultiMesh et les formes de la scène libre.
+func ambiance141(p,env,lampe):
+	var h=p.volumes141[0][7]/360.
+	env.environment.background_color=Color.from_hsv(h,.48,.32)
+	env.environment.ambient_light_color=Color.from_hsv(h,.21,.97)
+	lampe.rotation_degrees.y=fmod(p.volumes141.back()[7],360.)
+	var base=Color.from_hsv(h,.34,.25)
+	volume("sol",Vector3(taille.x*.5,-.15,taille.z*.5),Vector3(taille.x,.3,taille.z),0,base,0,true)
+	for i in range(0,int(taille.x),3):
+		volume("",Vector3(i,.003,taille.z*.5),Vector3(.034,.005,taille.z),0,base.lightened(.14),0,false)
+	for i in range(0,int(taille.z),3):
+		volume("",Vector3(taille.x*.5,.003,i),Vector3(taille.x,.005,.034),0,base.lightened(.14),0,false)
+	for a in p.volumes141:
+		var centre=Vector3(a[0]+a[2]*.5,a[5],a[1]+a[3]*.5)
+		var couleur=Color.from_hsv(a[7]/360.,.54,1.)
+		var forme_v=int(a[6])
+		if forme_v==2:continue
+		var taille_v=Vector3(a[2]+.045,.075,a[3]+.045)
+		volume("",centre+Vector3.UP*(a[4]-.14),taille_v,0,couleur.lightened(.22),forme_v,false,true)
+		for n in range(2,int(a[4]),2):
+			volume("",centre+Vector3.UP*n,taille_v,0,couleur.darkened(.69),forme_v,false)
