@@ -1,0 +1,38 @@
+func motif_combat():
+	if get_tree().paused:return "Jeu en pause"
+	var raison=blocage()
+	if raison:return raison
+	if not programmes.has("B2"):return "Programme B2 à préparer hors combat"
+	if not programmes.has("212"):return "Programme 212 à préparer hors combat"
+	var c=s.diag.get("corps70")
+	if not is_instance_valid(c):return "Alina absente du combat"
+	if c.rendu:return "Alina a quitté le combat"
+	if c.suspendue:return "Alina suspendue"
+	if c.conclu:return "Combat terminé"
+	if c.vie<=0.:return "Alina hors de combat"
+	if not c.is_physics_processing():return "Physique d’Alina arrêtée"
+	if not is_instance_valid(c.jeu) or not is_instance_valid(c.jeu.manual):return "Opération indisponible"
+	var op=c.jeu.manual
+	if op.finished:return "Opération terminée"
+	if op.frozen:return "Opération en pause"
+	if c.jeu.duo.actif:return "Mode duo actif"
+	if op.get("fuite126"):return "Évacuation en cours"
+	if op.visite92:return "Mode visite actif"
+	if not op.temple_v9:return "Essais réservés au Temple"
+	if c.autonomie not in ["Libre","Menaces"]:return "Choisis Libre ou Menaces"
+	if not c.permis():
+		if c.pacifique:return "Alina en mode pacifique"
+		if c.geste>0.:return "Geste d’Alina en cours"
+		if not c.jeu.actions.moving:return "Avance pour engager le combat"
+		if c.jeu.enemies_static():return "Ennemis immobiles"
+		if op.bubble_held:return "Bulle active"
+		if c.jeu.pro_hp<=0.:return "Joueur hors de combat"
+		return "Combat non autorisé par Alina"
+	if not c.has_meta("escouade134"):
+		if not s.diag.verifier68():return "Contrôle Guardian refusé"
+		c.set_meta("escouade134",true)
+		suivi.clear()
+	return ""
+
+func en_combat():
+	return motif_combat()==""

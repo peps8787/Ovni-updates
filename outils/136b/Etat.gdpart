@@ -1,0 +1,40 @@
+func blocage():
+	if verrou:return "Carnet des programmes illisible • sauvegarde conservée"
+	if not actif:return "Essais suspendus • touche Reprendre auto"
+	if not is_instance_valid(s):return "Service d’Alina en cours de démarrage"
+	if s.suspendu:return "Application en veille"
+	var raison=s.motif_acces()
+	if raison:return raison
+	if not s.g:return "Galerie en cours de chargement"
+	if not s.g.get("studio131"):return s.g.erreur if s.g.erreur else "Studio d’Alina non initialisé"
+	var duo=s.a.duo117
+	if not is_instance_valid(duo):return "Atelier des compagnons indisponible"
+	if not duo.initialise:return "Atelier des compagnons non initialisé"
+	if duo.en_veille:return "Atelier des compagnons en veille"
+	if duo.carnet.bloque:return "Carnet des compagnons • "+duo.carnet.message
+	if not duo.carnet.etat.libre:return "Atelier suspendu • Mes compagnons → Activer l’atelier"
+	if s.a.memoire.recuperation:return "Mémoire d’Alina en récupération • sauvegarde précédente chargée"
+	return ""
+
+func autorise():
+	return blocage()==""
+
+func suspendre_essais(raison):
+	terrain.quitter()
+	if corps.banc:corps.interrompre()
+	etat="Auto en pause • "+raison
+	if pending:sauver()
+
+func motif_thermique():
+	# La décision de suspendre appartient toujours à l'atelier.
+	if s.a.thermique.call()<0:return "Pause thermique • sonde Android indisponible"
+	return "Pause thermique • température élevée"
+
+func etat_qwen():
+	var raison=s.attente(true)
+	if raison:return "Qwen • "+raison
+	if is_instance_valid(s.req) and s.requete_ecole:return s.etat
+	if s.vue.visible:return "Qwen • ferme la vue des cartes"
+	if s.reprise18771>Time.get_ticks_msec() or s.prochain>Time.get_unix_time_from_system():return s.etat
+	if s.occupe():return "Qwen • modèle occupé"
+	return "Qwen disponible"

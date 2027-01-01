@@ -1,6 +1,29 @@
-# JT des correctifs · 136a
+# JT des correctifs · 136b
 
-## Essais en pleine partie
+## 136b · Apprendre avec les cartes en pause
+
+Après la 136a, installe **Mise facile** et rouvre le projet sans enregistrer les anciens scripts. Vérifie **CHRONOS / 136b**. Garde **test map à Lina** en pause et ferme cette vue. Ouvre **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto**. Hors combat, le premier programme validé remplace « En préparation ». Le **Journal des essais** montre aussi les propositions refusées.
+
+- **Essais locaux actifs** confirme que les essais continuent sur l’appareil. Qwen est facultatif. Le bandeau précise par exemple si le relais Termux est sans association ou si sa connexion automatique est coupée.
+- **Auto en pause** indique le premier blocage rencontré. Si le message indique « Atelier suspendu », reviens à **Mes compagnons → Activer l’atelier**. Si tu as suspendu les essais dans le panneau d’Ahsoka, touche **Reprendre auto**.
+- La pause des cartes laisse fonctionner l’école commune et les essais légers d’Ahsoka en combat. Elle conserve le réglage des cartes et ne coupe plus une demande Qwen de l’école en cours. Les contrôles de Guardian, STOP, la veille, les protections thermiques et la déconnexion volontaire restent en place.
+
+### Contrôles de la 136b
+
+Exécuter `python3 outils/136b/build.py` depuis la racine du dépôt. Sur une copie importée de la 136a, utiliser [Installation.gd](../tests/129/Installation.gd) avec le dossier absolu de `correctifs` puis `136b-Ecole-Alina.zip` en arguments après `--`. Fermer puis relancer Godot. Copier les trois scripts de [tests/136b](../tests/136b) à la racine du projet de test. Utiliser uniquement des profils temporaires vierges, en réutilisant celui de Pause pour sa reprise.
+
+```bash
+export TEST_DUO=1
+profils=$(mktemp -d)
+XDG_DATA_HOME="$profils/pause" godot --headless --fixed-fps 60 -s Pause.gd
+XDG_DATA_HOME="$profils/pause" godot --headless --fixed-fps 60 -s Pause.gd -- reprise
+XDG_DATA_HOME="$profils/relais" godot --headless --fixed-fps 60 -s Relais.gd
+XDG_DATA_HOME="$profils/terrain" godot --headless --fixed-fps 60 -s Terrain.gd
+```
+
+Sur des copies reconstituées du laboratoire sous Linux avec Godot 4.4.1 et 4.7.2, le lanceur installe le correctif une fois puis indique « Jeu à jour ». Les sept empreintes du journal concordent. Les contrôles du menu, de Guardian, des secours, du premier programme avec les cartes en pause, de la séance de mouvements, de la reprise, des motifs de suspension et de STOP ont réussi. Le relais utilise une réponse simulée. L’arène plane sans adversaires vérifie la présence d’Ahsoka et l’évaluation tactique. Les combats complets du Temple, le vrai modèle Termux et Android restent à vérifier.
+
+## 136a · Essais en pleine partie
 
 Après Mise facile, fermer et rouvrir le projet. Activer l’atelier des compagnons et le mode Libre ou Menaces dans le Temple. Dans **Mes compagnons → Ahsoka • Auto → Journal des essais**, chercher « Combat local ». Le journal garde les 24 dernières entrées. Les séances complètes du modèle 3D et les propositions Qwen reprennent hors combat. Les avis tactiques de Termux restent disponibles.
 
