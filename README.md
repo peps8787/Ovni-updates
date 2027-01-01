@@ -3,9 +3,11 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
-**[140c · Réponses chat du 32B](docs/JT-correctifs.md#140c--réponses-chat-du-32b)** · Depuis la 140b, lance **Mise facile → Vérifier maintenant** et rouvre le projet. Dans **Gestes → Copier 32B**, copie la commande. Après la série en cours, arrête l’ancien relais dans Termux avec **Ctrl+C** et colle la commande une fois. Vérifie **Alina 140c**, puis **Qwen 32B** dans le bilan du nouvel essai. [Essais et limites](tests/140c/README.md).
+**[140d · Qwen 32B et carnet de gestes](docs/JT-correctifs.md#140d--qwen-32b-et-carnet-de-gestes)** · Depuis la 140c, lance **Mise facile → Vérifier maintenant**, ferme et rouvre Godot. Dans **Gestes → Copier 32B**, copie la commande. Après la série en cours, arrête l’ancien relais dans Termux avec **Ctrl+C** puis colle la commande une fois. Vérifie **Alina 140d** et la nouvelle ligne **Qwen 32B** dans le bilan. Les gestes appris restent consultables après le douzième. [Essais et limites](tests/140d/README.md).
 
 ### Versions précédentes
+
+**[140c · Réponses chat du 32B](docs/JT-correctifs.md#140c--réponses-chat-du-32b)** · Depuis la 140b, lance **Mise facile → Vérifier maintenant** et rouvre le projet. Dans **Gestes → Copier 32B**, copie la commande. Après la série en cours, arrête l’ancien relais dans Termux avec **Ctrl+C** et colle la commande une fois. Vérifie **Alina 140c**, puis **Qwen 32B** dans le bilan du nouvel essai. [Essais et limites](tests/140c/README.md).
 
 **[140b · Suivi du 32B et défis tactiques](docs/JT-correctifs.md#140b--relais-et-progression)** · Depuis la 140a, lance **Mise facile → Vérifier maintenant**, ferme et rouvre le projet. Dans **Gestes → Copier 32B**, copie la nouvelle commande. Une fois la série finie, arrête l’ancien relais dans Termux avec **Ctrl+C** et colle la commande. Le bandeau suit le calcul actif. Le bilan de chaque essai indique son origine. [Essais et limites](tests/140b/README.md).
 

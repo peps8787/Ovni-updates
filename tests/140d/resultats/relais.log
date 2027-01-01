@@ -10,6 +10,7 @@ ANDROID_OK • 17 lignes intactes, un objet, 6 courbes converties, 8 intactes, s
 ORDRE_OK • trois permutations, repères simples et doublés, zéros et répétitions conservés
 REFUS_OK • conflit brut 8/9, choix multiples, contenu supplémentaire, fin, rôle, refus, outil, paire et JSON invalides
 TRANSPORT_OK • trois HTTP 200 simulés, trois essais 32B, aucun calcul local, clé répétée rejetée
+REPLI_OK • conflit, accès, troncature, saut, surcharge, pause thermique avant le secours
 DISTANT_OK • chat, prompt unique, STOP, chaleur, refus, quota UTC, clé hors arguments
 SERIE_DISTANTE_OK • reprise du chat, trois réponses 32B bien attribuées, aucun appel local
 SERIE_OK • HTTP signé, même ticket, bascule 32B → 3B, délai isolé

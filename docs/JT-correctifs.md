@@ -1,4 +1,18 @@
-# JT des correctifs · 140c
+# JT des correctifs · 140d
+
+## 140d · Qwen 32B et carnet de gestes
+
+1. Une fois la série en cours terminée, lance **Mise facile → Vérifier maintenant** depuis la 140c. Ferme et rouvre Godot sans enregistrer les anciens scripts. Vérifie **CHRONOS / 140d**.
+2. Ouvre **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes → Copier 32B**. Dans la session Termux où tourne l’ancien relais, fais **Ctrl+C** puis colle la commande une fois. Vérifie **Alina 140d**. L’association, les paramètres Workers AI et le 3B existants sont réutilisés.
+3. Garde Termux ouvert et Auto actif hors combat. **Créer avec Qwen** permet de demander une série. Dans **Gestes → Dernière série**, regarde la nouvelle ligne de chaque essai. **Qwen 32B** confirme que le jeu a reçu une proposition distante valide. **Qwen 3B** indique le calcul local et son motif. « 32B configuré » confirme uniquement la configuration.
+
+Les prochains démarrages du relais se font avec `bash ~/alina140d.sh`. Le bouton **Copier 3B** sélectionne le fonctionnement local. En cas de quota quotidien épuisé, le 3B prend le relais jusqu’au prochain jour UTC. Une panne temporaire suit sa propre temporisation.
+
+Les deux copies identiques renvoyées par Cloudflare comptent pour un seul geste. Les chiffres 8 et 9 désignent la même position maximale dans les courbes D à Q du texte distant. Le saut, le rythme et les règles du banc 3D restent inchangés. Le jeu peut refuser une variante ou retenir un geste hors combat. Un contact au banc et un impact en bataille se mesurent séparément.
+
+Le carnet conserve les gestes déjà présents et ne retire plus le plus ancien à la treizième création. Le compteur de **Gestes** indique la position dans le carnet et le nombre actuel de gestes. Les flèches permettent de passer du dernier au premier. Le nombre d’essais par série reste de trois. Les anciens gestes déjà retirés avant la mise à jour ne sont pas reconstitués.
+
+[Publication](https://github.com/peps8787/Ovni-updates/releases/tag/maj-d4bda30fba89ea2c) · [Vérifications et limites](../tests/140d/README.md) · [Construction](../outils/140d/build.py)
 
 ## 140c · Réponses chat du 32B
 

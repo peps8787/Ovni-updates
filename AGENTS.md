@@ -1,5 +1,4 @@
-> **Reprise 140d** · Commencer par les [instructions complètes pour le prochain Codex](docs/Passation140c.md). Le diagnostic Android et les 17 lignes du 32B sont dans [tests/140d/diagnostic.py](tests/140d/diagnostic.py). La passation décrit le travail à faire et les critères de publication. Vérifier le dernier état de main avant de reprendre.
-
+> **140d** · Lire la [passation 140d](docs/Passation140d.md) et les [contrôles de publication](tests/140d/README.md). Conserver le [diagnostic historique](tests/140d/diagnostic.py) et son [rejeu](tests/140d/rejeu.py). Comparer les copies Workers AI avant conversion des courbes D à Q. Maintenir le secours par essai et le carnet au-delà de 12 gestes. Vérifier la relecture des grands fichiers et les deux variantes de Guardian. Aucun secret à collecter.
 
 > **140a** · [Passation](docs/Passation140a.md) · [Construction](outils/140a/build.py) · [Tests](tests/140a/README.md). Conserver la 140 et la 140a publiées, les deux variantes de Guardian, le secours par essai et le quota UTC. Épingler chaque révision du relais par son commit et son SHA-256. Ne jamais collecter de jeton, de code d’association ni de fichier privé.
 

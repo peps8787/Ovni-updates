@@ -96,6 +96,33 @@ def serie(e):
         e["activite"].pop("doublon")
     print("TRANSPORT_OK • trois HTTP 200 simulés, trois essais 32B, aucun calcul local, clé répétée rejetée")
 
+    conflit = miroir()
+    conflit["result"]["response"] = TEXTE.replace("59371", "58371")
+    for statut, rep, motif in [(200, conflit, "enveloppe"), (403, {}, "acces"),
+                              (200, miroir(fin="length"), "tronquee"),
+                              (200, miroir(TEXTE.replace("B 2", "B 9")), "piste"),
+                              (429, {"errors": [{"code": 3040}]}, "charge")]:
+        appels = []
+        def distant(job, payload):
+            appels.append("32B")
+            return statut, rep
+        def secours(prompt, targets, job):
+            assert prompt["messages"] == q["messages"] and prompt["max_tokens"] == 320
+            appels.append("3B")
+            return {"brut":"local"}
+        with patch.dict(e, envoyer140=distant, infer=secours, pause_cf=(0,"")):
+            e["experiences"](fichier, ticket, q)
+        fin = json.loads(fichier.read_bytes())
+        assert fin["etat"] == "termine" and fin["origines"] == ["Qwen 3B"]*3
+        assert fin["motifs"] == [motif]*3 and appels == ["32B","3B","3B","3B"]
+        # La chaleur apparaît pendant le premier appel. Aucun modèle ne doit reprendre.
+        appels.clear()
+        with patch.dict(e, envoyer140=distant, infer=secours, pause_cf=(0,""), chaud=lambda:bool(appels)):
+            e["experiences"](fichier, ticket, q)
+        fin = json.loads(fichier.read_bytes())
+        assert fin["etat"] == "chaleur" and not fin["essais"] and appels == ["32B"]
+    print("REPLI_OK • conflit, accès, troncature, saut, surcharge, pause thermique avant le secours")
+
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home, ALINA_LOCAL_140=""):
