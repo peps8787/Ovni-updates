@@ -36,7 +36,8 @@ jeu Apres 143/Carnet carnet -- apres "$sortie/exemple.json"
 jeu MenuApres 144/Menu carnet -- 144
 jeu Ecran 143/Ecran ecran
 jeu Duree 143/Duree Duree
-jeu Duel 144/Duel Duel
+jeu Duel 144/Duel Duel -- gauche
+jeu Droite 144/Duel Droite -- droite
 jeu Parvis 144/Temple temple -- "${4:-Test188}"
 jeu Libre 138/Libre libre
 integrite apres

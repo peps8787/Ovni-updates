@@ -31,4 +31,10 @@ Pour contrôler la distribution, exécuter `python3 -B tests/144/publication.py 
 
 [Parcours standard](resultats/std.log) · [Parcours bis](resultats/bis.log)
 
-Les deux parcours sous Godot 4.4.1 sans affichage ont validé l’installation, la relance, les cinq sauvegardes, Guardian, STOP, le carnet synthétique de 768 gestes et l’intégrité des 232 fichiers du dossier ovni. Sur le parvis, le contrôleur a enregistré une touche dans chaque variante pendant l’assaut. Le test de parade a lancé un tir vers le torse d’Alina et contrôlé sa disparition au contact de la lame. Le contrôle distinct sur une attaque de 8,5 s a enregistré une seule touche à 7,66 s.
+Les deux parcours sous Godot 4.4.1 sans affichage ont validé l’installation, la relance, les cinq sauvegardes, Guardian, STOP, le carnet synthétique de 768 gestes et l’intégrité du dossier ovni (229 fichiers sur la version standard, 232 sur la variante bis). Sur le parvis, le contrôleur a enregistré une touche dans chaque variante pendant l’assaut. Le test de parade a lancé un tir vers le torse d’Alina et contrôlé sa disparition au contact de la lame. Le contrôle distinct sur une attaque de 8,5 s a enregistré une seule touche à 7,66 s.
+
+## Vérification de Mise facile
+
+[Version publique 144](https://github.com/peps8787/Ovni-updates/releases/tag/maj-9866efe4903cbfa5) · [Résultats de réinstallation](resultats/publication.log) · [Construction GitHub](https://github.com/peps8787/Ovni-updates/actions/runs/53193363046)
+
+Le paquet public de 25 686 octets, identifiant `144-duel-e2a387e3ae90`, est identique au ZIP du commit `082f9dd`. Son SHA-256 est `9866efe4903cbfa591cd1a643bbe15c560eca8e3946bb85b7da026fb229a0c16`. Le téléchargement, l’installation sur deux autres copies de la 143, la relance, le test de protection et les deux rencontres au Temple ont réussi. Deux contrôles complémentaires sur les premières installations ont vérifié une parade à gauche et une à droite, ainsi que l’absence de blocage sur un projectile renvoyé ou derrière un mur. Ces scénarios mesurent la mécanique de combat sous Godot sans affichage. Ils ne mesurent pas la qualité visuelle sur le téléphone.

@@ -3,7 +3,7 @@
 ## 144 · Duel à deux lames pendant la bataille du Temple
 
 1. Depuis la 143, ouvre **Mise facile → Vérifier maintenant**, ferme le projet et rouvre-le. Le titre doit indiquer **CHRONOS / 144**. Le relais 143 reste compatible.
-2. Garde **Ahsoka • Auto** actif. Lance **Test 188** ou **Test 188 bis** avec Alina en **Libre** ou **Menaces**, les ennemis mobiles et le combat autorisé.
+2. Garde **Ahsoka • Auto** actif. Lance **Test 188** ou **Test 188 bis** avec Alina en **Libre** ou **Menaces**, les ennemis mobiles et le combat autorisé. Si Alina est en mode pacifique, donne-lui l’ordre **« Reprends le combat »**, puis **« Attaque les ennemis »** pour passer en **Menaces**.
 3. En approche, regarde les pas, les deux bras et la garde. Au contact, la lame laisse un sillage bref pendant les mouvements rapides. Ahsoka enchaîne les attaques du carnet et se replace. Si un adversaire arrive sur Alina ou qu’un tir menace son torse, Ahsoka peut revenir la couvrir. Une parade peut échouer si la lame arrive trop tard.
 
 Les gestes sans contact servent aussi en approche. Une urgence peut les interrompre. Une animation compte comme un départ, seule une baisse réelle de PV compte comme un impact. Les gestes déjà présents se jouent sans demander de nouveau calcul à Termux. Le carnet, la durée des gestes, les choix d’Alina et les règles de validation restent en place.

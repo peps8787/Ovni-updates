@@ -85,9 +85,20 @@ func run():
 	a.decision=0.
 	var tir=Node3D.new()
 	jeu.add_child(tir)
-	tir.position=Vector3(.06,1.14,8.)
+	var droite="droite" in OS.get_cmdline_user_args()
 	var rayon={"node":tir,"source":c.menace,"direction":Vector3.FORWARD,"left":8.,"returned":false}
 	jeu.actions.shots.append(rayon)
+	# Aucun crédit de parade pour un tir déjà renvoyé ou derrière un mur.
+	tir.position=a.aspect.segment(1)[0]
+	rayon.returned=true
+	a.defendre(c)
+	assert(not a.blocages and jeu.actions.shots.size()==1)
+	rayon.returned=false
+	jeu.mur=true
+	a.defendre(c)
+	assert(not a.blocages and jeu.actions.shots.size()==1)
+	jeu.mur=false
+	tir.position=Vector3(-.06 if droite else .06,1.14,8.)
 	for i in 20:
 		a.jouer(c,.01)
 		if a.blocages>0:break
@@ -95,10 +106,11 @@ func run():
 		tir.position.z-=.38
 		rayon.left-=.38
 	assert(a.blocages==1 and jeu.rendus==1 and jeu.etincelles==1 and not jeu.actions.shots)
+	assert(a.main_parade==int(droite))
 	var pointe=a.aspect.segment(a.main_parade)[1]
 	for i in 14:a.jouer(c,.01)
 	assert(a.aspect.segment(a.main_parade)[1].distance_to(pointe)>.16)
-	print("PARADE_OK • tir vers Alina, interposition et contact réel, riposte du poignet")
+	print("PARADE_OK • tir vers Alina, contact du côté ", "droit" if droite else "gauche", " et réaction du poignet")
 	var distant=c.menace
 	c.proche121=Combat.Cible.new()
 	jeu.add_child(c.proche121)
