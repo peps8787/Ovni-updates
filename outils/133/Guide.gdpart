@@ -1,0 +1,45 @@
+
+# Exemples observés et résultats personnels sont deux signaux distincts.
+var lecons133={}
+var soutien133=0
+var cible133=0
+var donnees133={"frappes":0,"parades":0,"assauts":0,"replis_evites":0,"succes":0,"echecs":0,"dernier":{}}
+
+func reprendre133(n):
+	var lu=n.cerveau.get("ahsoka133",{})
+	if not lu is Dictionary or lu.size()>54:return
+	for k in lu:
+		if not k is String or not restaurer({k:[0,0]}).has(k):continue
+		var v=lu[k]
+		if (v is float or v is int) and is_finite(v) and absf(v)<=1.:lecons133[k]=float(v)
+
+func memoriser133(k,delta):
+	var n=reseau_actif.get_ref()
+	if not n or n.lecture_seule or k=="":return
+	lecons133[k]=clampf(.9*lecons133.get(k,0.)+delta,-1.,1.)
+	n.cerveau.ahsoka133=lecons133
+	n.modifie=true
+
+func observer133(a,c,quoi):
+	if not lien or not permis() or not autorisation or not reseau_actif.get_ref():return
+	if c!=lien.get_ref().diag.corps70 or c.menace!=a.cible or not is_instance_valid(c.menace) or c.menace.get_instance_id()!=cible133:return
+	if c.global_position.distance_to(a.global_position)>6.5 or c.jeu.manual.blocked(c.global_position+Vector3.UP,a.global_position+Vector3.UP):return
+	if c.savoir.zone!=cle.get_slice("/",0) or not c.degage(c.menace):return
+	if quoi=="frappe":donnees133.frappes+=1
+	else:donnees133.parades+=1
+	memoriser133(situation,.09 if quoi=="frappe" else .05)
+
+func soutien_possible133():
+	if not lien or not permis():return 0
+	var c=lien.get_ref().diag.corps70
+	if not c.has_meta("appui133") or c.vie<48. or c.energie<32. or c.epuisee or c.epargne or c.degats_recents>=12.:return 0
+	var a=c.get_meta("appui133").get_ref()
+	if not is_instance_valid(a) or not a.soutient(c):return 0
+	return c.menace.get_instance_id()
+
+func retour133(preuve,succes):
+	if not preuve[3] or preuve[3]!=soutien_possible133():return
+	memoriser133(preuve[1],.32 if succes else -.70)
+	if succes:donnees133.succes+=1
+	else:donnees133.echecs+=1
+	donnees133.dernier={"action":"assaut","succes":succes,"situation":preuve[1],"acquis":lecons133[preuve[1]]}

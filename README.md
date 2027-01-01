@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[133 et 134 · Ahsoka et Mes compagnons](docs/Compagnons134.md)** · Lance **Mise facile**, puis ferme et rouvre Godot sans enregistrer les anciens scripts. Ouvre **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto** pour voir Alina programmer et tester les trois alliés. Dans le Temple, en **Libre** ou **Menaces**, Ahsoka l’accompagne à l’assaut. B2 et 212 avancent, tirent et peuvent la soigner.
+
 **132 et 132a · Tactique adaptative** · Lance **Mise facile** puis ferme et rouvre Godot sans enregistrer les scripts déjà ouverts. Dans **Menu IA → Alina → test map à Lina → Journal**, la tactique adaptative est activée par défaut. En mode **Libre** ou **Menaces**, Alina s’appuie sur les bilans, les impacts en début d’assaut et les résultats confirmés pour choisir entre garde et assaut quand les deux sont permis. Les ordres imposés et la retraite prioritaire sont conservés. La 132a rétablit la lecture des leçons après redémarrage. Le profil de création reste Qwen 1,5B.
 
 **[131 · Alina crée sa mission avec Qwen 1,5B](docs/Studio131.md)** · Lance **Mise facile**, ferme puis rouvre le projet sans enregistrer les anciens scripts. Dans **Alina → test map à Lina**, touche **Créer de zéro**. Le **Journal** montre les essais, les corrections et la comparaison avant/après. Si tu dois changer de modèle, ouvre **Bibliothèque 3D → Copier 1,5B**.
