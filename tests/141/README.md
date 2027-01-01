@@ -11,6 +11,14 @@
 | ZIP | `141-Cartes-3D.zip` · 32 658 octets |
 | SHA-256 du ZIP | `e9e38d4bef6dacc53d5261abf3c7f13d68dc47ce5f00b1f78d03d458d6a1a290` |
 
+## Livraison vérifiée
+
+Le [workflow 53179372762](https://github.com/peps8787/Ovni-updates/actions/runs/53179372762) a réussi sur [2008bef](https://github.com/peps8787/Ovni-updates/commit/2008bef3d6f8eeca856a15ac594d0c74e88b4144). Le [ZIP public](https://github.com/peps8787/Ovni-updates/releases/tag/maj-e9e38d4bef6dacc5) suit la 140d dans le catalogue. Le [contrôle](resultats/publication.log) a comparé les octets et le SHA-256 avant les installations [standard](resultats/public-normal.log) et [121y-bis](resultats/public-bis.log). Chaque copie a reçu un correctif puis affiché « Jeu à jour ». Aucun fichier de `ovni/` modifié. Les résultats publiés regroupent les lignes de contrôle des bancs.
+
+Le [secours réel](resultats/dernier.log) a produit [Sable Verticale](sable.json), 22 × 22 m, six volumes, avec une réponse de quota 3036 simulée puis le vrai Qwen 2.5 3B Q4_K_M sur CPU. Son [rejeu Godot](resultats/sable.log) a trouvé une route jusqu’à la destination, avec 82 polygones de navigation. Des essais de développement ont aussi produit des plans refusés, notamment une scène dont tous les objets étaient en hauteur. La production de cartes valides n’est pas garantie à chaque tentative. Les [contrôles du relais](resultats/robuste.log) couvrent aussi l’échec des deux propositions locales et la persistance du quota après redémarrage.
+
+La première vérification du trajet après deux trames physiques s’est révélée trop précoce lors d’un essai. Le banc attend désormais la synchronisation du maillage et vérifie toujours la destination. Les deux réinstallations publiques ont passé ce contrôle. [Archive vérifiée](resultats/archives.log).
+
 ## Nature des essais
 
 - Linux et Godot 4.4.1 sans affichage. Deux copies importées de la 140d avec le modèle de la 135. Aucun appel au compte Cloudflare du joueur ni essai sur son téléphone. Les essais ne renseignent pas sur le débit, les FPS ou la chauffe Android.
@@ -31,5 +39,6 @@ python3 -B outils/141/build.py
 python3 -B tests/141/publication.py "$PUBLIC"
 bash tests/141/verifier.sh "$BASE_140D" "$SORTIE" "$PUBLIC"
 bash tests/141/verifier.sh "$BASE_140D_BIS" "$SORTIE_BIS" "$PUBLIC"
+python3 -B tests/141/relais.py
 python3 -B tests/141/secours.py
 ```

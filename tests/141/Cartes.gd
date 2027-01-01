@@ -3,10 +3,11 @@ extends SceneTree
 func _initialize():run.call_deferred()
 
 func attendre(s,n):
-	var fin=Time.get_ticks_msec()+15000
+	var fin=Time.get_ticks_msec()+18000
+	s.set_process(true)
 	while s.g.cartes.size()<n and Time.get_ticks_msec()<fin:
-		s.cycle()
 		await create_timer(.08).timeout
+	s.set_process(false)
 	assert(s.g.cartes.size()==n,s.etat)
 	assert(s.cartes141.ticket=="")
 	s.vue.actualiser_etat()
@@ -29,12 +30,18 @@ func immersion(s,p):
 		var b=t.solides["v%d"%i][0]
 		assert(b is StaticBody3D and b.get_child(0) is CollisionShape3D)
 		assert(b.position.is_equal_approx(Vector3(a[0]+a[2]*.5,a[5]+a[4]*.5,a[1]+a[3]*.5)))
-	await physics_frame
-	await physics_frame
+	# Le calcul du maillage et sa synchronisation avec le serveur physique
+	# sont asynchrones. Attendre la publication effective du chemin.
 	var carte=t.region.get_navigation_map()
 	var dest=monde.jeu.but()
-	var chemin=NavigationServer3D.map_get_path(carte,t.point(p.depart[0],p.depart[1]),t.point(dest.x,dest.y),true)
-	assert(chemin.size()>=2 and chemin[-1].distance_to(t.point(dest.x,dest.y))<1.)
+	var chemin=PackedVector3Array()
+	var arrivee=t.point(dest.x,dest.y)
+	for i in 180:
+		await physics_frame
+		if NavigationServer3D.map_get_iteration_id(carte)==0:continue
+		chemin=NavigationServer3D.map_get_path(carte,t.point(p.depart[0],p.depart[1]),arrivee,true)
+		if chemin.size()>=2 and chemin[-1].distance_to(arrivee)<1.:break
+	assert(chemin.size()>=2 and chemin[-1].distance_to(arrivee)<1.,str(chemin))
 	print("IMMERSION_OK • ",p.nom," • ",p.origine141," • ",p.volumes141.size()," volumes • ",t.region.navigation_mesh.get_polygon_count()," polygones • arrivée accessible")
 	monde.fermer()
 	await process_frame
@@ -61,7 +68,7 @@ func run():
 	a.source121i="121h"
 	a.auto121i=true
 	a.duo117.ancien_relais=false
-	a.hors_combat=func():return true
+	var hors_combat=a.hors_combat
 	s.repos130h=0
 	d.choix71=false
 	s.ouvrir()
@@ -78,7 +85,7 @@ func run():
 	a.hors_combat=func():return false
 	s.cycle()
 	assert(not c.ticket)
-	a.hors_combat=func():return true
+	a.hors_combat=hors_combat
 	assert(c.attente(s)=="",c.attente(s))
 	var p=await attendre(s,1)
 	assert(p.origine141=="Qwen 32B" and p.motif141=="" and p.volumes141[4][5]==5)

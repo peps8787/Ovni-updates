@@ -45,7 +45,7 @@ def verifier(e):
     print("PROTOCOLE_OK • contrôle du JSON, fin, outils, copies, limites, silence des secrets")
 
 
-def tester(jeu):
+def tester(jeu,source="astre-brut.json"):
     with tempfile.TemporaryDirectory() as home, patch.dict(os.environ, HOME=home,ALINA_LOCAL_140=""):
         e=charger("141")
         verifier(e)
@@ -63,7 +63,7 @@ def tester(jeu):
             appels.append("3")
             if len(appels)>3:
                 delai.wait(8)
-            return {"brut":(ici/"astre-brut.json").read_text()}
+            return {"brut":(ici/source).read_text()}
         e.update(envoyer140=distant,infer=local)
         server=e["Serveur"](("127.0.0.1",18771),e["Relay"])
         threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -88,4 +88,4 @@ def tester(jeu):
 
 
 if __name__=="__main__":
-    tester(sys.argv[1])
+    tester(*sys.argv[1:])
