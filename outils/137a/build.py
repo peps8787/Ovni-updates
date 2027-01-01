@@ -1,7 +1,10 @@
-"""Construit la mise à jour 137a depuis les ZIP publiés sur main."""
+"""Construit la 137a standard ou sa variante --compat-121y-bis."""
+import argparse
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
+import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 HERE = Path(__file__).resolve().parent
@@ -12,6 +15,9 @@ EXAMEN = "examen127/Examen.gd"
 EXT = "atelier128/Extension.gd"
 SECOURS = ["AtelierSecours109k", "RechercheSecours109g", "Secours109"]
 PROTEGES = {LAB, DIAG, *("ovni/" + s + ".gd" for s in SECOURS)}
+ARCHIVE_BIS = "44fc9cafeac7305daf4cf10cedc591af4830bc54:correctifs/121y-bis.zip"
+SHA_BIS = "9a05bedaf650e9f2be4bd44f048ef99e66ec2939ecf5f8e2e21c514a1e80413e"
+ATELIER_BIS = "64216e89db8f857d5fc77f5d7b59f300e07f27aa4824adfca017fd294cf00a0a"
 
 
 def digest(data):
@@ -42,9 +48,21 @@ def distribution():
     return base, manifest["id"]
 
 
-def atelier(s):
-    s = swap(s, "Laboratoire 121p", "Laboratoire 137a")
-    s = swap(s, "Alina 121p • combat", "Alina 137a • combat")
+def charger_bis(base):
+    # Les anciens paquets 121t à 122 restent hors du répertoire de publication.
+    data = subprocess.check_output(["git", "show", ARCHIVE_BIS], cwd=HERE)
+    if digest(data) != SHA_BIS:
+        raise ValueError("Archive 121y-bis inattendue")
+    with ZipFile(BytesIO(data)) as archive:
+        for path in PROTEGES:
+            base[path] = archive.read("payloads/" + path + ".bin").decode()
+    if digest(base[LAB].encode()) != ATELIER_BIS or ATELIER_BIS not in base[DIAG]:
+        raise ValueError("Atelier 121y-bis incompatible avec son menu")
+
+
+def atelier(s, version):
+    s = swap(s, f"Laboratoire {version}", "Laboratoire 137a")
+    s = swap(s, f"Alina {version} • combat", "Alina 137a • combat")
     s = swap(s, "Sinon, lance bash ~/alina121h.sh ou copie la commande ci-dessous.",
              "Pour Qwen 1,5B déjà installé, relance bash ~/alina130i.sh si la session est arrêtée.")
     s = s[:s.index("func erreur_relais121g(")] + (HERE / "Liaison.gdpart").read_text() + "\n" + s[s.index("func tester121g("):]
@@ -67,13 +85,19 @@ def atelier(s):
              '''		incident_relais137a(resultat,http,cle==cle_i)''')
     i = s.index("\tvar j:=JSON.new()", s.index("func modele121h("))
     s = s[:i] + "\tif not sante137a(resultat,http,body,true):return\n" + s[s.index("\tvar menu=get_parent()", i):]
+    if version == "121y-bis":
+        # Le contrôle initial de 18770 précède maintenant le test du relais.
+        # Le même réveil facultatif doit aussi fonctionner à cette étape.
+        s = swap(s, '\tvar charge:=http==503 or etat=="loading"',
+                 '\tif resultat==HTTPRequest.RESULT_CANT_CONNECT:reveil121x()\n'
+                 '\tvar charge:=http==503 or etat=="loading"')
     s = swap(s, 'if auto121i:differer121i("relais non vérifié","Code incorrect. Réassocie le relais Termux.",false)',
              "if auto121i:incident_relais137a(resultat,http,true)")
     return s
 
 
-def secours(base, out, uid):
-    # Même chaîne de secours que la 121p, y compris les index de la Recherche.
+def secours(base, out, uid, version):
+    # Chaque branche garde sa table de secours et ses propres copies.
     copies = {LAB: "AtelierSecours109k-137a.dat", DIAG: "Secours109-D137a.dat"}
     for k, name in copies.items():
         out["ovni/" + name] = out[k]
@@ -82,16 +106,19 @@ def secours(base, out, uid):
         s = base[path]
         start = s.index("[", s.index("const VERSIONS")) + 1
         entry = json.JSONDecoder().raw_decode(s[start:].lstrip())[0]
-        assert entry["version"] == "121p" and entry["diag"] == digest(base[DIAG].encode())
+        assert entry["version"] == version and entry["diag"] == digest(base[DIAG].encode())
         entry.update(id=uid, version="137a", diag=digest(out[DIAG]))
         if script == "AtelierSecours109k":
             entry.update(sha=digest(out[LAB]), source=copies[LAB])
         elif script == "RechercheSecours109g":
-            for i in (13, 31, 37):
+            table = json.JSONDecoder().raw_decode(s[start-1:])[0]
+            for ref in ("121c", "109r", "109f"):
+                i = next(i for i, v in enumerate(table) if v["version"] == ref)
                 s = swap(s, f"VERSIONS[{i}]", f"VERSIONS[{i+1}]")
-            s = swap(s, '"121p"]', '"121p","137a"]')
+            s = swap(s, f'"{version}"]', f'"{version}","137a"]')
         else:
-            s = swap(s, '"121p"]', '"121p","137a"]', 6)
+            assert entry["auto"] in base[DIAG]
+            s = swap(s, f'"{version}"]', f'"{version}","137a"]', 6)
             s = swap(s, "const SOURCES := {", f'const SOURCES := {{\n  "{digest(out[DIAG])}": "{copies[DIAG]}",')
         out[path] = (s[:start] + "\n  " + json.dumps(entry) + "," + s[start:]).encode()
 
@@ -152,19 +179,34 @@ def ecole(base):
     return entries
 
 
-def construire():
+def construire(compat=False):
     base, parent = distribution()
-    out = {LAB: atelier(base[LAB]).encode()}
+    version = "121y-bis" if compat else "121p"
+    if compat:
+        charger_bis(base)
+    out = {LAB: atelier(base[LAB], version).encode()}
     menu = swap(base[DIAG], digest(base[LAB].encode()), digest(out[LAB]))
-    menu = swap(menu, "CHRONOS 121p", "CHRONOS 137a", 3)
-    out[DIAG] = swap(menu, "CHRONOS   /   121p", "CHRONOS   /   137a").encode()
+    menu = swap(menu, f"CHRONOS {version}", "CHRONOS 137a", 3)
+    out[DIAG] = swap(menu, f"CHRONOS   /   {version}", "CHRONOS   /   137a").encode()
     entries = ecole(base)
-    uid = "137a-liaison-" + digest(b"".join(out.values()) + json.dumps(entries).encode())[:12]
-    secours(base, out, uid)
+    dest = PACKS / "137a-Liaison-Alina.zip"
+    if compat:
+        # Le lanceur réserve les chemins d'un paquet refusé jusqu'au succès
+        # d'une variante du même id. Les deux installent la même étape logique.
+        with ZipFile(dest) as archive:
+            standard = json.loads(archive.read("manifest.json"))
+        assert standard["requires"] == [parent]
+        assert [e for e in standard["entries"] if e["op"] == "anchor"] == entries
+        uid = standard["id"]
+        dest = PACKS / "137a-Compat-121y-bis.zip"
+    else:
+        uid = "137a-liaison-" + digest(b"".join(out.values()) + json.dumps(entries).encode())[:12]
+    secours(base, out, uid, version)
     manifest = dict(id=uid, requires=[parent], entries=entries,
                     title="137a • Reconnexion d’Alina à Termux",
                     summary="Ferme et rouvre le projet. Garde une seule session Termux. En cas de refus HTTP 403, ouvre Relais Termux et associe le code de cette session.")
-    dest = PACKS / "137a-Liaison-Alina.zip"
+    if compat:
+        manifest["title"] += " • compatibilité 121y-bis"
     with ZipFile(dest, "w") as archive:
         def write(path, data):
             archive.writestr(ZipInfo(path), data, compress_type=ZIP_DEFLATED)
@@ -181,4 +223,6 @@ def construire():
 
 
 if __name__ == "__main__":
-    construire()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--compat-121y-bis", action="store_true")
+    construire(parser.parse_args().compat_121y_bis)

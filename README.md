@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[137a · Compatibilité avec la 121y-bis](docs/JT-correctifs.md)** · Si l’installation s’est arrêtée sur `ovni/Atelier109.gd` avec l’empreinte `64216e89…`, touche **Mise facile • vérifier maintenant**. Après « 1 correctif(s) installé(s) », ferme et rouvre le projet sans enregistrer les anciens scripts. Le numéro affiché reste **137a**. Conserve ta session Termux.
+
 **[137a · Reconnexion d’Alina à Termux](docs/JT-correctifs.md)** · Lance **Mise facile • vérifier maintenant**, puis ferme et rouvre le projet sans enregistrer les anciens scripts. Garde le relais 130i ouvert. En cas de **HTTP 403**, ouvre **Relais Termux**, saisis le code privé de la session active et touche **Associer**. Alina réessaie automatiquement si le modèle démarre encore.
 
 **[137 · Alina invente des tactiques pour Ahsoka, B2 et le 212](docs/JT-correctifs.md)** · Sur la 136c, installe la 137 puis rouvre Godot sans enregistrer les anciens scripts. Dans **Mes compagnons → Ahsoka • Auto**, choisis un compagnon. **Code** affiche ses consignes et **Programme** affiche ses résultats sur six situations, même au plafond du test d’approche.

@@ -1,5 +1,19 @@
 # JT des correctifs · 137a
 
+## 137a · Installation sur une base 121y-bis
+
+Si **Mise facile** a affiché « Version incompatible pour ovni/Atelier109.gd » avec une empreinte commençant par `64216e89` et finissant par `cf00a0a`, la mise à jour s’est arrêtée avant toute écriture. Ce fichier appartient au laboratoire 121y-bis, qui peut encore être présent avec le menu 137.
+
+Touche **Mise facile • vérifier maintenant**. Le lanceur essaie les deux variantes dans le même passage. La console peut encore afficher le refus du premier ZIP. Vérifie le bilan final du lanceur. Après « 1 correctif(s) installé(s) », ferme puis rouvre le projet sans enregistrer les anciens scripts. Vérifie **CHRONOS / 137a** et **Laboratoire 137a**. Garde le relais et le code déjà enregistrés.
+
+La variante conserve le réveil facultatif de Termux, la préférence de réflexion et les versions de la mémoire, des révisions et de l’autonomie propres à cette installation. Le lanceur contrôle les empreintes des cinq scripts protégés avant de les remplacer. Les deux ZIP partagent le même identifiant de mise à jour. Une installation ayant déjà la 137a reste intacte.
+
+### Vérification sur copies
+
+Depuis un dépôt contenant le commit historique `44fc9ca`, lancer `python3 outils/137a/build.py --compat-121y-bis`. Le constructeur lit le ZIP historique dans Git et vérifie son empreinte. Seule la variante de compatibilité est générée. Le ZIP standard reste inchangé.
+
+Sur des copies importées de la 137, utiliser un profil isolé par copie. Lancer [Compat.gd](../tests/137a/Compat.gd) avec `TEST_DUO=1`, en passant après `--` le chemin absolu de `correctifs` puis `121y-bis` ou `121p` selon le laboratoire. Le test actionne le bouton du lanceur et remplace les téléchargements par les ZIP locaux. Sur 121y-bis, il vérifie d’abord le refus de la 137a standard seule, puis l’installation avec les deux ZIP. Relancer sur le même profil avec `deja` et contrôler le menu et Guardian. Les essais sous Linux couvrent Godot 4.4.1 et 4.7.2.
+
 ## 137a · Alina se reconnecte à Termux
 
 ### Sur le téléphone
