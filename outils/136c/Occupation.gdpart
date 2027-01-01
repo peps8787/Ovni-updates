@@ -1,0 +1,35 @@
+# Même ordre de priorité que le contrôle avant envoi. Aucun contenu de requête
+# ni identifiant de ticket ne doit être affiché dans le laboratoire.
+func motif_occupation():
+	if a.actif:return "entraînement du laboratoire d’Alina"
+	if is_instance_valid(a.demande_c):
+		if a.ticket_i:return "analyse de combat par le relais Termux"
+		return "analyse directe de combat"
+	if is_instance_valid(a.association_i):return "vérification de la liaison Termux"
+	if is_instance_valid(a.requete121i):return "avis tactique en cours"
+	if a.ticket_i:return "ticket d’analyse de combat en attente"
+	if diag.charge75:return "chargement du modèle intégré"
+	if is_instance_valid(diag.demande70):return "demande de code de CHRONOS" if diag.requete_code70 else "dialogue CHRONOS en cours"
+	if is_instance_valid(diag.amorce72):return "préparation du dialogue CHRONOS"
+	var duo=a.duo117
+	if is_instance_valid(duo):
+		if is_instance_valid(duo.requete):
+			match duo.derniere_action:
+				"lire":return "lecture du résultat des compagnons"
+				"creer117":return "envoi d’une série des compagnons"
+				"direct":return "essai direct des compagnons"
+			return "requête de l’atelier des compagnons"
+		if duo.carnet.etat.ticket!="":return "série des compagnons en attente de réponse"
+	return ""
+
+func occupe():
+	return motif_occupation()!=""
+
+var cause_reprise=""
+
+func delai_relais():
+	var ms=reprise18771-Time.get_ticks_msec()
+	if ms>0:return motif18771+" • reprise dans %d s"%ceili(ms/1000.)
+	var reste=ceili(prochain-Time.get_unix_time_from_system())
+	if reste>0 and cause_reprise:return cause_reprise+" • reprise dans %d s"%reste
+	return ""

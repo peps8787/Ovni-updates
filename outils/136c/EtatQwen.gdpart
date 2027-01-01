@@ -1,0 +1,15 @@
+func etat_qwen():
+	var raison=s.attente(true)
+	if raison:return "Qwen • "+raison
+	if is_instance_valid(s.req) and s.requete_ecole:return s.etat
+	if s.vue.visible:return "Qwen • ferme la vue des cartes"
+	var reprise=s.delai_relais()
+	if reprise:return "Qwen • "+reprise
+	var occupation=s.motif_occupation()
+	var cible=eleve136(suivant)
+	var reste=maxi(ceili(prochaine_idee-maintenant),ceili(s.prochain-Time.get_unix_time_from_system()))
+	var attente="Qwen • "+cible
+	if reste>0:attente+=" dans %d s au plus tôt"%reste
+	if occupation:return attente+" • "+occupation
+	if reste>0:return attente
+	return "Qwen disponible • prochain essai pour "+cible

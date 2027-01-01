@@ -1,4 +1,23 @@
-# JT des correctifs · 136b
+# JT des correctifs · 136c
+
+## 136c · Lire les essais et l’attente de Qwen
+
+Dans **Mes compagnons → Ahsoka • Auto**, « Essais locaux actifs » indique que les recherches locales sont autorisées. Le bandeau indique aussi l’activité qui retarde Qwen et, le cas échéant, le délai minimal avant une nouvelle demande. Une analyse de combat, un avis tactique ou la lecture d’une série de compagnons peuvent par exemple réserver le modèle. Le délai ne garantit pas que la tâche précédente sera finie.
+
+Le numéro de version compte les programmes retenus. La 136c conserve la sélection de la 136b et précise dans le journal quand le score reste identique, y compris si une variante de Qwen est retenue. Les entrées déjà enregistrées gardent leur libellé d’origine.
+
+Le test tactique d’Ahsoka commence à 5, 8 et 11 mètres. Il vérifie aussi le rappel, le contournement et la couverture. À 112,62 points, l’écran affiche « plafond du test d’approche ». Plusieurs programmes peuvent atteindre cette note. Elle ne mesure ni les performances en combat réel ni la qualité des mouvements évaluée dans **École**.
+
+### Contrôles de la 136c
+
+Reconstruire avec `python3 outils/136c/build.py` depuis la racine. Installer `136c-Essais-Alina.zip` sur une copie de la 136b comme indiqué plus bas, puis rouvrir le projet. Copier les deux scripts de [tests/136c](../tests/136c) à la racine du projet de test et utiliser un profil temporaire distinct pour chacun.
+
+```bash
+TEST_DUO=1 XDG_DATA_HOME="$(mktemp -d)" godot --headless --fixed-fps 60 -s Attente.gd
+TEST_DUO=1 XDG_DATA_HOME="$(mktemp -d)" godot --headless --fixed-fps 60 -s Scores.gd
+```
+
+Le premier test simule les tâches concurrentes et une réponse de chargement du modèle sans envoyer de requête. Le second vérifie les quinze couples vitesse et distance des trois approches, puis les égalités, les refus et le titre du journal. Les contrôles portent sur le laboratoire sous Linux. Ils ne mesurent pas la disponibilité du relais sur le téléphone ni les progrès en bataille.
 
 ## 136b · Apprendre avec les cartes en pause
 

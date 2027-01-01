@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[136c · Pourquoi Qwen attend et ce que vaut la version retenue](docs/JT-correctifs.md)** · Après **Mise facile**, rouvre Godot sans enregistrer les anciens scripts. Dans **Mes compagnons → Ahsoka • Auto**, le bandeau précise quelle tâche retarde Qwen. Le journal compare les scores. Une version différente peut avoir obtenu exactement la même note.
+
 **[136b · Ahsoka continue d’apprendre quand les cartes sont en pause](docs/JT-correctifs.md)** · Touche **Mise facile • vérifier maintenant**, puis ferme et rouvre le projet sans enregistrer les anciens scripts. Vérifie **CHRONOS / 136b**. Dans **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto**, le bandeau indique le motif d’un arrêt ou confirme que les essais locaux sont actifs. Tu peux laisser le créateur de cartes en pause.
 
 **[135 · Ahsoka et l’école d’Alina](docs/Ecole135.md)** · Touche **Mise facile • vérifier maintenant** au lancement, puis ferme et rouvre le projet Godot sans enregistrer les anciens scripts. Vérifie **CHRONOS / 135**. Ouvre **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto → École**. La 135 charge le GLB d’origine et conserve les trois compagnons.
