@@ -1,4 +1,33 @@
-# JT des correctifs · 140b
+# JT des correctifs · 140c
+
+## 140c · Réponses chat du 32B
+
+La mise à jour se fait en deux étapes. Mise facile remplace les scripts du jeu. **Copier 32B** fournit ensuite la commande qui met à jour le relais de Termux.
+
+1. Suspends Auto et laisse la série finir. Depuis la 140b, lance **Mise facile → Vérifier maintenant**. Ferme et rouvre le projet sans enregistrer les anciens scripts. Vérifie **CHRONOS / 140c**.
+2. Ouvre **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes → Copier 32B**. Dans la session Termux où tourne l’ancien relais, fais **Ctrl+C** puis colle la commande une fois. Vérifie **Alina 140c**. L’association, le modèle local et les paramètres Workers AI existants sont conservés.
+3. Garde Termux ouvert et reprends Auto hors combat. **Créer avec Qwen** permet de demander une série. Les prochains démarrages du relais se font avec `bash ~/alina140c.sh`. Le bouton **Copier 3B** sélectionne le mode exclusivement local.
+
+### Reconnaître la réponse du 32B
+
+| Indication | Signification |
+| --- | --- |
+| Ancien relais | Le jeu voit encore un ancien relais pendant le calcul. Reprends l’étape 2 à la fin de la série. |
+| 32B • demande envoyée à Workers AI | La demande est partie. Une réponse reste attendue. |
+| 32B • format incompatible • chat • nouvel essai 32B | Le relais retente une fois avec une autre forme de requête. |
+| 32B • proposition lisible • 17 champs vérifiés | Le relais a vérifié la réponse distante. |
+| Qwen 32B dans le bilan de Gestes | Le jeu a reçu cette proposition du 32B. Le banc décide ensuite si elle entre au carnet. |
+| Secours 3B | Le calcul de cet essai a lieu sur le téléphone. Le motif accompagne la ligne. Le 3B est chargé au démarrage pour rester disponible. |
+
+Les anciens gestes et les bilans enregistrés gardent leur origine. Le seul libellé « enveloppe • chat » de la 140b indique une réponse de type chat refusée par le lecteur. Il ne contient pas la réponse elle-même. La 140c précise le motif d'un éventuel refus sans afficher le texte distant.
+
+Pour remplacer un code d’association qui a été partagé, arrête le relais, exécute `bash ~/alina140c.sh --nouveau-code`, puis `bash ~/alina140c.sh`. Saisis le nouveau code dans **Relais Termux → Code privé → Associer**. Cette rotation est indépendante de la mise à jour.
+
+[ZIP de Mise facile](https://github.com/peps8787/Ovni-updates/releases/tag/maj-5d48736a54d581b7) · [Essais et limites](../tests/140c/README.md) · [Construction](../outils/140c/build.py)
+
+---
+
+Historique des versions précédentes
 
 ## 140b · Relais et progression
 

@@ -1,0 +1,5 @@
+LECTURE_OK • 2 refus chat en 140b, 2 décodages en 140c, répétitions simples préservées
+DISTANT_OK • chat, prompt unique, STOP, chaleur, refus, quota UTC, clé hors arguments
+SERIE_DISTANTE_OK • reprise du chat, trois réponses 32B bien attribuées, aucun appel local
+SERIE_OK • HTTP signé, même ticket, bascule 32B → 3B, délai isolé
+STOP_OK • accusé perdu, ticket annulé, aucun secours lancé

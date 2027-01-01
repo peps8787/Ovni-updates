@@ -166,7 +166,37 @@ def transport(e):
              cloudflare140=True, diagnostic140a=True, suivi140b=True,
              messages=[dict(role="user",content="SENTINELLE")],
              response_format=dict(type="json_object",schema=e["schema140"]()))
+    serie_distante(e,q)
     banc.exercice_http(e,q,bon,quota)
+
+
+def serie_distante(e,q):
+    # La permutation de chaque consigne doit rester associée à sa réponse.
+    # Le premier chat illisible ne doit ni lancer le 3B ni consommer un essai.
+    def local(*args):
+        raise AssertionError("secours indu")
+    envois = []
+    def distant(job,payload):
+        assert "SENTINELLE" not in str(payload)
+        envois.append(payload)
+        if len(envois)==1:
+            return 200, chat("SENTINELLE")
+        return 200, chat(ESSAI_2)
+    ticket = dict(id="d"*32, etat="analyse", origines=[], motifs=[], pistes_vierges=True,
+                  diagnostic140a=True, suivi140b=True)
+    fichier = e["drafts"] / (ticket["id"]+".json")
+    with patch.dict(e, envoyer140=distant, infer=local):
+        e["experiences"](fichier,ticket,q)
+    fin = json.loads(fichier.read_bytes())
+    assert fin["etat"]=="termine" and fin["origines"]==["Qwen 32B"]*3 and fin["motifs"]==[""]*3
+    assert len(envois)==4 and len(fin["essais"])==3
+    assert envois[0]["messages"][0]["content"]==envois[1]["prompt"]
+    for demande, brut in zip(envois[1:],fin["essais"]):
+        ordre = [p.split()[1] for p in demande["prompt"].splitlines()[-2].rstrip(".").split(", ")]
+        assert sorted(ordre)==sorted(ORDRE)
+        v = json.loads(brut)
+        assert [v[k] for k in ordre]==[ATTENDU[k] for k in ORDRE]
+    print("SERIE_DISTANTE_OK • reprise du chat, trois réponses 32B bien attribuées, aucun appel local")
 
 
 if __name__ == "__main__":
