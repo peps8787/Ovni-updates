@@ -1,0 +1,18 @@
+var rotation_repos=0
+
+func debut_geste(repos=false):
+	if not gestes or not actif or not autorise():return {}
+	var choix=[]
+	var anciens=[]
+	for g in gestes:
+		if not g.poses.has("rythme"):anciens.append(g)
+		elif g.contact!=repos:choix.append(g)
+	if not choix and not repos:choix=anciens
+	if not choix:return {}
+	var index=rotation_repos if repos else rotation_geste
+	var g=choix[choix.size()-1-index%choix.size()]
+	if repos:rotation_repos+=1
+	else:rotation_geste+=1
+	g.departs+=1
+	pending=true
+	return g

@@ -18,7 +18,7 @@ func run():
 	for i in 20:await process_frame
 	var titre=d.bouton114.get_parent().get_child(0).text
 	print(titre)
-	assert(titre=="CHRONOS   /   137b")
+	assert(titre==("CHRONOS   /   138" if OS.get_environment("VERSION_BANC")=="138" else "CHRONOS   /   137b"))
 	for service in ["SecoursAlina109","SecoursRecherche109g","SecoursAtelier109k"]:
 		assert(root.get_node(service).controle().is_empty())
 	assert(e.programmes.size()==3 and e.autorise())

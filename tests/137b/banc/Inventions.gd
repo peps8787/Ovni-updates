@@ -20,7 +20,7 @@ func run():
 	e.set_process(false)
 	e.rng.seed=177
 	for i in 35:await process_frame
-	assert(d.bouton114.get_parent().get_child(0).text=="CHRONOS   /   137b")
+	assert(d.bouton114.get_parent().get_child(0).text==("CHRONOS   /   138" if OS.get_environment("VERSION_BANC")=="138" else "CHRONOS   /   137b"))
 	assert(e.programmes.is_empty() and not e.verrou)
 	d.ouvrir109()
 	d.atelier109.duo117.ouvrir()

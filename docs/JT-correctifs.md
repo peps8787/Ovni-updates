@@ -1,4 +1,17 @@
-# JT des correctifs · 137b
+# JT des correctifs · 138
+
+## 138 · Mouvements libres d’Ahsoka
+
+1. Lance **Mise facile • vérifier maintenant** puis ferme et rouvre le projet sans enregistrer les anciens scripts. Vérifie **CHRONOS / 138**. Le laboratoire protégé peut toujours indiquer **137a**.
+2. Garde Qwen 3B lancé dans Termux. Si tu as déjà le lanceur 137b, utilise `bash ~/alina137b.sh`. Sinon, touche **Copier 3B** dans **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes**. Arrête l’ancien relais puis colle la commande. Garde ton association.
+3. Active Alina, l’atelier et Auto. Reste hors combat et ferme la vue des cartes. Les cartes peuvent rester en pause. Alina lance ses essais automatiquement. **Créer avec Qwen** donne la priorité à Ahsoka.
+4. Regarde **création libre** dans **Gestes**. Chaque ligne représente une partie du corps et se lit de gauche à droite. Les chiffres indiquent des positions successives. Le carnet indique la durée, la catégorie, les départs et les impacts. **Variante** désigne un ancien geste ou une proposition du 1,5B.
+
+Le 3B reçoit une chronologie vide et les résultats du répertoire. Il compose quatorze pistes de deux à six valeurs chacune, le rythme et un éventuel saut. Il choisit les orientations du corps, du buste et de la tête, les appuis, la flexion de chaque genou et les trajectoires des deux bras et des lames. Le jeu interpole ces valeurs et raccorde la séquence à la garde. Il limite les vitesses, garde les pieds au sol en dehors du saut et conserve la navigation et les collisions du personnage. Le saut est visuel. Le modèle fournit des données, aucun code à exécuter.
+
+Le banc 3D écarte les données invalides, les poses immobiles, les trajectoires trop proches et les lames sous le sol. Les attaques libres ont priorité au Temple en **Libre** ou **Menaces**. Une lame doit réellement croiser la cible pendant la séquence. Les deux mains sont testées, avec au plus un impact et les protections du jeu. Sans contact au banc, la création peut se jouer à l’arrêt près d’Alina. Le carnet conserve les douze derniers gestes validés.
+
+[Lire les essais Linux, les pistes produites par Qwen et les résultats des deux combats](../tests/138/README.md). La fluidité et le maintien de Termux en arrière-plan sur Android restent à vérifier.
 
 ## 137b · Gestes d’Ahsoka et reprise de Qwen
 

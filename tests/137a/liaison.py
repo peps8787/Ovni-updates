@@ -40,6 +40,15 @@ class Modele(BaseHTTPRequestHandler):
     def do_POST(self):
         assert self.path == "/v1/chat/completions"
         demande = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if "rythme" in demande["response_format"]["schema"]["properties"]:
+            assert demande["max_tokens"] == 230 and "blank timeline" in demande["messages"][0]["content"]
+            assert os.environ["TAILLE_BANC"] == "3b"
+            time.sleep(1.7 if os.environ.get("BALISE_BANC") else .8)
+            code = dict(saut=0, rythme="112233", orientation="64", buste="424242",
+                        tete="444444", genouG="444488", genouD="444488", pas="444444",
+                        brasG="444244", hautG="44", coudeG="44", lameG="44",
+                        brasD="442444", hautD="44", coudeD="44", lameD="44")
+            return self.send_json({"choices":[{"finish_reason":"stop","message":{"content": json.dumps(code)}}]})
         if "contact" in demande["response_format"]["schema"]["properties"]:
             assert demande["max_tokens"] == 230 and "Ahsoka" in demande["messages"][0]["content"]
             time.sleep(1.7 if os.environ.get("BALISE_BANC") else .8)

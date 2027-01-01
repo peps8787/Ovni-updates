@@ -93,6 +93,10 @@ func run():
 	assert(e.suivant==1 and s.serie.recus==3 and s.etat=="Essai des compagnons terminé")
 	assert(not e.reprise_serie and s.serie.retenus==e.gestes.size())
 	assert(e.faits.filter(func(f):return " • "+attendu+" • v" in f or " • "+attendu+" • refusé" in f).size()==3)
+	if not e.gestes:
+		print("Aucun geste accepté dans cette série")
+		quit(1)
+		return
 	var v=e.programmes.Ahsoka.duplicate(true)
 	assert(v.version>6 and v.origine==attendu+" • geste %d"%e.gestes.size() and e.gestes.size()>0 and v.code==code)
 	assert(e.resultats.Ahsoka.situations.size()==6 and e.resultats.Ahsoka.points>=112.62)
@@ -113,6 +117,9 @@ func run():
 	assert(p.page=="Gestes" and "flexion" in p.texte.text)
 	p._process(.30)
 	assert("Qwen" in p.mesure.text and "Geste " in p.texte.text)
+	if FileAccess.file_exists("res://auto134/PartitionLibre.gd"):
+		for g in e.gestes:assert(g.poses.has("rythme")==(attendu=="Qwen 3B"))
+		assert(("création libre" in p.mesure.text)==(attendu=="Qwen 3B"))
 	print("APERÇU ",p.mesure.text)
 	d.stop()
 	print("LIAISON_OK")

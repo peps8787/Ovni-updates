@@ -37,7 +37,7 @@ func run():
 	print("RELANCE ",d.nombre," • ",d.bilan)
 	assert(d.nombre==0 and d.bilan=="Jeu à jour")
 	var zip=ZIPReader.new()
-	assert(zip.open(d.base.path_join("137b-Programme-Termux.zip"))==OK)
+	assert(zip.open(d.base.path_join(d.noms.back()))==OK)
 	var m=JSON.parse_string(zip.read_file("manifest.json").get_string_from_utf8())
 	var dossier="res://.temple_modules/"+m.id+"/"
 	var journal=JSON.parse_string(FileAccess.get_file_as_string(dossier+"journal.json"))

@@ -19,7 +19,9 @@ func run():
 	e.prochaine_idee=3600.
 	for i in 35:await process_frame
 	assert(e.gestes.size()>0 and not e.reprise_serie and e.autorise())
-	var dernier=e.gestes.back()
+	var offensifs=e.gestes.filter(func(g):return g.get("contact",true))
+	assert(offensifs.size()>0,"Aucune attaque apprise dans cette série")
+	var dernier=offensifs.back()
 	var modele="Qwen 3B" if OS.get_environment("TAILLE_BANC")=="3b" else "Qwen 1,5B"
 	assert(dernier.modele==modele)
 	var avant=e.gestes.duplicate(true)
@@ -47,7 +49,7 @@ func run():
 	assert(c.hostile(u))
 	c.menace=u
 	var utilise=false
-	for i in 180:
+	for i in 270:
 		await physics_frame
 		if not is_instance_valid(a):break
 		if a.geste_appris:

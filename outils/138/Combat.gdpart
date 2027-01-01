@@ -1,0 +1,47 @@
+	var poses=geste_appris.get("poses",{})
+	var libre=poses.has("rythme")
+	var f=geste
+	var h=horloge
+	# Une création sans contact s'exprime à l'arrêt, près d'Alina. La marche
+	# ou la moindre menace rend immédiatement la main au déplacement du jeu.
+	if not contact and amicale and not is_instance_valid(c.menace) and is_instance_valid(ecole):
+		delai_repos-=dt
+		if delai_repos<=0. and not repos:
+			repos=ecole.debut_geste(true)
+			delai_repos=4.
+			if repos:
+				temps_repos=0.
+				horloge_repos=Libre.horloge(repos.poses)
+		if repos:
+			temps_repos+=minf(dt,.04)
+			h=horloge_repos
+			f=temps_repos/h.duree
+			poses=repos.poses
+			if f>=1.:
+				repos={}
+				f=-1.
+				delai_repos=4.
+	else:repos={}
+	aspect.animer(dt,marche,{"vitesse":vitesse,"cible":contact,"geste":f,"main":main,"hauteur":hauteur,"code":programme,"poses":poses,"horloge":h})
+	if aspect.temps<.28:return
+	defendre(c)
+	if not contact or touche or geste<0.:return
+	if libre:
+		if minf(geste,1.-geste)*horloge.duree<Libre.BORD:return
+	elif geste<.32 or geste>.68:return
+	var point=cible.centre()
+	for bras in ([0,1] if libre else [main]):
+		var lame=aspect.segment(bras)
+		if Geometry3D.get_closest_point_to_segment(point,lame[0],lame[1]).distance_to(point)>.48:continue
+		if c.jeu.manual.blocked(lame[0],point) or c.en_travers(c.global_position+Vector3.UP,lame[0],point):continue
+		if c.en_travers(c.jeu.walker.global_position+Vector3.UP,lame[0],point):continue
+		touche=true
+		var pv=cible.health
+		c.jeu.manual.slice_target(cible,lame[0],(point-lame[0]).normalized(),14.,"Ahsoka",-133)
+		if is_instance_valid(cible) and cible.health<pv:
+			impacts+=1
+			if geste_appris and is_instance_valid(ecole):
+				geste_appris.impacts+=1
+				ecole.pending=true
+			signaler(c,"frappe")
+		break

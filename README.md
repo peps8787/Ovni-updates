@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[138 · Alina compose les mouvements d’Ahsoka avec Qwen 3B](docs/JT-correctifs.md)** · Touche **Mise facile • vérifier maintenant** puis ferme et rouvre Godot sans enregistrer les anciens scripts. Vérifie **CHRONOS / 138**. Garde le relais 3B ouvert et Auto actif hors combat. **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes** distingue les créations libres des variantes. [Essais Linux et journal du 3B](tests/138/README.md).
+
 **[137b · Les gestes d’Ahsoka et Qwen 3B](docs/JT-correctifs.md)** · Touche **Mise facile • vérifier maintenant**. Rouvre Godot sans enregistrer les anciens scripts et vérifie **CHRONOS / 137b**. Dans **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes**, regarde les attaques apprises et leurs impacts au Temple. **Copier 3B** permet de passer au grand modèle dans Termux. La reprise conserve les propositions déjà traitées si Godot se ferme.
 
 **[137a · Compatibilité avec la 121y-bis](docs/JT-correctifs.md)** · Si l’installation s’est arrêtée sur `ovni/Atelier109.gd` avec l’empreinte `64216e89…`, touche **Mise facile • vérifier maintenant**. Après « 1 correctif(s) installé(s) », ferme et rouvre le projet sans enregistrer les anciens scripts. Le correctif suivant porte le menu à **137b**. Conserve ta session Termux.
