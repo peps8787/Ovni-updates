@@ -1,0 +1,65 @@
+# Le relais 130i réserve 18771 dès le début du téléchargement, mais n'accepte
+# les connexions qu'une fois 18770 ouvert. Ne pas empiler de tests signés
+# pendant cette fenêtre. /health ne reçoit aucune donnée ni aucun secret.
+func attendre_modele137a():
+	association_i=requete_i(self)
+	association_i.body_size_limit=8192
+	association_i.request_completed.connect(disponibilite137a.bind(association_i),CONNECT_ONE_SHOT)
+	lien121i("contrôle du démarrage 18770…")
+	etat_relais121g="Contrôle du modèle Termux 18770 avant la reconnexion…"
+	if visible and page==16:afficher(16)
+	if association_i.request("http://127.0.0.1:18770/health")!=OK:
+		disponibilite137a(-1,0,[],PackedByteArray(),association_i)
+
+func disponibilite137a(resultat,http,_headers,body,req):
+	if not retour121h(req):return
+	if not sante137a(resultat,http,body,false):return
+	# Refaire les contrôles de veille, de confidentialité et de disponibilité.
+	# Seuls le test signé puis le contrôle final peuvent valider la liaison.
+	restaurer121h(true)
+
+func transitoire137a(resultat:int,http:int)->bool:
+	if http in [401,403]:return false
+	return resultat!=OK or http in [0,408,429,500,502,503,504]
+
+func cause137a(resultat:int,http:int)->String:
+	if http in [401,403]:return "accès refusé • HTTP %d"%http
+	match resultat:
+		HTTPRequest.RESULT_TIMEOUT:return "délai dépassé"
+		HTTPRequest.RESULT_CANT_CONNECT:return "connexion impossible"
+		HTTPRequest.RESULT_CONNECTION_ERROR:return "connexion coupée"
+		HTTPRequest.RESULT_NO_RESPONSE:return "aucune réponse"
+		HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:return "réponse trop volumineuse"
+	if resultat!=OK:return "erreur réseau %d"%resultat
+	if http!=200:return "HTTP %d"%http if http else "aucune réponse"
+	return "réponse non vérifiée"
+
+func erreur_relais121g(resultat:int,http:int)->String:
+	var cause:=cause137a(resultat,http)
+	var message:="Relais 18771 • "+cause+". "
+	if http in [401,403]:
+		message+="Compare le code avec celui de la session Termux ouverte. Saisis ses 12 chiffres dans Code privé puis touche Associer. L’ancien code est conservé jusqu’à validation."
+	elif resultat==OK and http==200:
+		message+="Vérifie la session et le code du relais. Aucune donnée importée."
+	else:
+		message+="Vérifie la session Termux. Si elle est arrêtée, relance ton script Alina."
+	return message
+
+func incident_relais137a(resultat:int,http:int,meme_code:bool):
+	var cause:=cause137a(resultat,http)
+	if http in [401,403]:cause+=" • Relais Termux → Associer"
+	differer121i("18771 • "+cause,erreur_relais121g(resultat,http),meme_code and transitoire137a(resultat,http))
+
+func sante137a(resultat:int,http:int,body:PackedByteArray,verifie:bool)->bool:
+	var j:=JSON.new()
+	var etat:=""
+	if resultat==OK and http==200 and j.parse(body.get_string_from_utf8())==OK and j.data is Dictionary:
+		etat=str(j.data.get("status",""))
+		if etat=="ok":return true
+	var charge:=http==503 or etat=="loading"
+	var cause:="chargement en cours" if charge else cause137a(resultat,http)
+	if http==503:cause+=" • HTTP 503"
+	var message:=("Relais vérifié. " if verifie else "")+"Modèle 18770 • "+cause+". "
+	message+="Garde la session Termux ouverte." if charge else "Vérifie la session du modèle dans Termux."
+	differer121i("18770 • "+cause,message,charge or transitoire137a(resultat,http))
+	return false

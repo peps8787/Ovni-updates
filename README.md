@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[137a · Reconnexion d’Alina à Termux](docs/JT-correctifs.md)** · Lance **Mise facile • vérifier maintenant**, puis ferme et rouvre le projet sans enregistrer les anciens scripts. Garde le relais 130i ouvert. En cas de **HTTP 403**, ouvre **Relais Termux**, saisis le code privé de la session active et touche **Associer**. Alina réessaie automatiquement si le modèle démarre encore.
+
 **[137 · Alina invente des tactiques pour Ahsoka, B2 et le 212](docs/JT-correctifs.md)** · Sur la 136c, installe la 137 puis rouvre Godot sans enregistrer les anciens scripts. Dans **Mes compagnons → Ahsoka • Auto**, choisis un compagnon. **Code** affiche ses consignes et **Programme** affiche ses résultats sur six situations, même au plafond du test d’approche.
 
 **[136c · Pourquoi Qwen attend et ce que vaut la version retenue](docs/JT-correctifs.md)** · Après **Mise facile**, rouvre Godot sans enregistrer les anciens scripts. Dans **Mes compagnons → Ahsoka • Auto**, le bandeau précise quelle tâche retarde Qwen. Le journal compare les scores. Une version différente peut avoir obtenu exactement la même note.

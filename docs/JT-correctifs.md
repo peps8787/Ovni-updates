@@ -1,4 +1,32 @@
-# JT des correctifs · 137
+# JT des correctifs · 137a
+
+## 137a · Alina se reconnecte à Termux
+
+### Sur le téléphone
+
+1. Lance **Mise facile • vérifier maintenant**. Ferme et rouvre le projet sans enregistrer les anciens scripts. Vérifie **CHRONOS / 137a**. La 137a suit la 137 et conserve ses tactiques.
+2. Garde une seule session Termux. Si le relais 130i fonctionne déjà, laisse-le ouvert. Si tu as installé ce relais et qu’il est arrêté, relance `bash ~/alina130i.sh`.
+3. Ouvre **Menu IA → Alina → Laboratoire → Relais Termux**. Avec une association enregistrée et **Connexion auto** activée, le jeu reprend la vérification. **Vérifier** utilise le code déjà enregistré.
+4. Si tu lis **18771 • accès refusé • HTTP 403**, saisis dans **Code privé** les 12 chiffres de la session Termux ouverte, puis touche **Associer**. Le jeu conserve le précédent code jusqu’à validation de la réponse signée. Garde le code privé et masque-le sur les captures.
+5. Le libellé **connecté · 121h + modèle prêt** confirme le dernier contrôle du relais et du modèle. 121h désigne ici le protocole compatible du relais 130i. Dans **Mes compagnons → Ahsoka • Auto → Journal des essais**, une ligne **Ahsoka • Qwen** consigne l’évaluation de sa proposition. « Refusé • identique » signifie qu’Alina a déjà ce programme.
+
+### Diagnostic
+
+Le relais 130i réserve le port 18771 avant le lancement de Chronos. Il commence à traiter les demandes quand le port 18770 du modèle s’ouvre. Si le démarrage prend du temps, des requêtes déjà expirées peuvent arriver ensemble. Avec un code de test différent et un démarrage retardé de 26 secondes, le banc sous 137 a reproduit trois messages « Connexion coupée • HTTP » puis un refus 403 côté jeu. Ce message générique à lui seul ne permet pas de déduire le motif sur un autre appareil.
+
+La reconnexion automatique commence maintenant par une requête locale de disponibilité sur 18770, sans identifiant. Alina attend le modèle avant le test signé sur 18771 et contrôle à nouveau le modèle avant d’annoncer la connexion. Les échecs temporaires déclenchent un essai après 2, 4, 8, 16 puis 30 secondes, et ensuite toutes les 30 secondes au maximum. Un refus 403 ou une réponse non authentifiée arrête cette série. La mise en veille, STOP et la désactivation de la connexion automatique annulent la reprise. La pause du créateur de cartes n’interrompt pas l’école.
+
+### Contrôles sur copies
+
+Construire avec `python3 outils/137a/build.py`. Sur une copie importée de la 136c et avec un profil isolé, lancer [Transition.gd](../tests/137a/Transition.gd) avec `TEST_DUO=1`, en passant après `--` le dossier absolu de correctifs, `137-Tactiques-Alina.zip` et `137a-Liaison-Alina.zip`. Le test utilise le lanceur du projet avec les ZIP locaux. Rouvrir le projet pour vérifier le menu, Guardian et les trois contrôles de secours. [Interruptions.gd](../tests/137a/Interruptions.gd) exerce les erreurs HTTP, le minuteur unique, la veille, la déconnexion et STOP sur un profil vide.
+
+Le banc [liaison.py](../tests/137a/liaison.py) nécessite Godot dans le PATH, le projet de test mis à jour et les ports locaux 18770 et 18771 libres. Il utilise un répertoire temporaire et un code de test généré par le relais 130i. Les deux premières commandes emploient un modèle HTTP simulé. La dernière lance le script 130i avec llama-server et le vrai fichier Qwen 2.5 1,5B Q4_K_M déjà présent, vérifié par le script. Les essais sous Linux ne mesurent pas la disponibilité de Termux sur Android.
+
+```bash
+python3 tests/137a/liaison.py "$PROJET" --retard 26 --charge 42
+REFUS=1 python3 tests/137a/liaison.py "$PROJET" --retard 26
+REFUS=1 python3 tests/137a/liaison.py "$PROJET" --gguf "$GGUF"
+```
 
 ## 137 · Alina invente des tactiques pour Ahsoka, B2 et le 212
 
