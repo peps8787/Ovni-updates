@@ -1,0 +1,16 @@
+140c • réponse et choix identiques → plusieurs contenus
+140c • chaque copie seule → valeur ou champ invalide
+140c • témoin sans 9 et une seule copie → 17 champs valides
+LECTURE_OK • 2 refus chat en 140b, 2 décodages en 140c, répétitions simples préservées
+DISTANT_OK • chat, prompt unique, STOP, chaleur, refus, quota UTC, clé hors arguments
+SERIE_DISTANTE_OK • reprise du chat, trois réponses 32B bien attribuées, aucun appel local
+SERIE_OK • HTTP signé, même ticket, bascule 32B → 3B, délai isolé
+STOP_OK • accusé perdu, ticket annulé, aucun secours lancé
+ANDROID_OK • 17 lignes intactes, un objet, 6 courbes converties, 8 intactes, saut 2, rythme 35746
+ORDRE_OK • trois permutations, repères simples et doublés, zéros et répétitions conservés
+REFUS_OK • conflit brut 8/9, choix multiples, contenu supplémentaire, fin, rôle, refus, outil, paire et JSON invalides
+TRANSPORT_OK • trois HTTP 200 simulés, trois essais 32B, aucun calcul local, clé répétée rejetée
+DISTANT_OK • chat, prompt unique, STOP, chaleur, refus, quota UTC, clé hors arguments
+SERIE_DISTANTE_OK • reprise du chat, trois réponses 32B bien attribuées, aucun appel local
+SERIE_OK • HTTP signé, même ticket, bascule 32B → 3B, délai isolé
+STOP_OK • accusé perdu, ticket annulé, aucun secours lancé
