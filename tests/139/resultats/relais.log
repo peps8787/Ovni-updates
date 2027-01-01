@@ -1,0 +1,110 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ÉCOLE 7201 ms • Qwen • Démarrage • création différée
+ÉCOLE 11625 ms • Qwen disponible • prochain essai pour Ahsoka
+ÉCOLE 11859 ms • Vérification du modèle local
+ÉCOLE 14802 ms • Vérification du profil Qwen
+ÉCOLE 14889 ms • Ahsoka • Qwen 3B • envoi au relais • en attente de confirmation
+ÉCOLE 14986 ms • Ahsoka • Qwen 3B • ticket confirmé • propositions reçues 0/3 • retenues 0 • pistes vierges
+STOP_OK
+LIAISON_OK
+
+Relais 139 • aucune coupure signalée
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ÉCOLE 6670 ms • Qwen • Démarrage • création différée
+ÉCOLE 13460 ms • Qwen disponible • prochain essai pour Ahsoka
+ÉCOLE 13471 ms • Vérification du modèle local
+ÉCOLE 13544 ms • Vérification du profil Qwen
+ÉCOLE 13638 ms • Ahsoka • Qwen 3B • envoi au relais • en attente de confirmation
+ÉCOLE 13728 ms • Ahsoka • Qwen 3B • ticket confirmé • propositions reçues 0/3 • retenues 0 • pistes vierges
+SUSPENDRE_OK
+LIAISON_OK
+
+Relais 139 • aucune coupure signalée
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REPRISE_OK • 1 déjà examinée(s)
+ÉCOLE 5463 ms • Qwen • Démarrage • création différée
+ÉCOLE 10318 ms • Ahsoka • Qwen 3B • reprise de la série • vérification auprès de Termux
+ÉCOLE 10519 ms • Qwen 3B • Ahsoka dans 30 s au plus tôt
+FIN Essai des compagnons terminé
+13:24:25   Ahsoka • Qwen 3B • Termux a confirmé la série
+13:24:27   Ahsoka • Qwen 3B • v7 • geste 1 • création libre • contact au banc 3D • de zéro • Essai
+13:24:32   Ahsoka • Qwen 3B • reprise après fermeture • 1/3 déjà examinées
+13:24:38   Ahsoka • Qwen 3B • Termux a confirmé la série
+13:24:38   Ahsoka • Qwen 3B • refusé • réponse vide, illisible ou tronquée
+13:24:38   Ahsoka • Qwen 3B • refusé • variante du geste 1
+13:24:38   Ahsoka • Qwen 3B • propositions reçues 3/3 • retenues 1
+PROGRAMME RECHARGÉ v7.0 • gestes 1
+De zéro • Essai
+Geste 1 • Qwen 3B • création libre • 1.35 s • attaque
+0 départs au Temple • 0 impacts
+Rythme 112233 • saut 0 • orientation 64
+Buste 424242 • tête 444444 • pas 444444
+Genoux (flexion G/D) 444488 / 444488
+G • bras 444244 • hauteur 44 • coude 44 • lame 44
+D • bras 442444 • hauteur 44 • coude 44 • lame 44
+APERÇU Qwen 3B • création libre 1 • 1.35 s • ralenti ×½
+LIAISON_OK
+
+TRONCATURE_OK • troisième essai évalué et reconnu comme variante
+PISTES_VIERGES_OK • trois calculs indépendants
+Une seule série sur le relais après la relance.
+Relais 139 • aucune coupure signalée
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REPRISE_OK • 1 déjà examinée(s)
+ÉCOLE 5558 ms • Qwen • Démarrage • création différée
+ÉCOLE 13127 ms • Ahsoka • Qwen 3B • reprise de la série • vérification auprès de Termux
+ÉCOLE 13393 ms • Qwen 3B • Ahsoka dans 31 s au plus tôt
+FIN Essai des compagnons terminé
+13:24:54   Ahsoka • Qwen 3B • Termux a confirmé la série
+13:24:56   Ahsoka • Qwen 3B • v7 • geste 1 • création libre • contact au banc 3D • de zéro • Essai
+13:25:01   Ahsoka • Qwen 3B • reprise après fermeture • 1/3 déjà examinées
+13:25:10   Ahsoka • Qwen 3B • Termux a confirmé la série
+13:25:10   Ahsoka • Qwen 3B • refusé • ancien relais • contexte du geste précédent
+13:25:10   Ahsoka • Qwen 3B • refusé • ancien relais • contexte du geste précédent
+13:25:10   Ahsoka • Qwen 3B • propositions reçues 3/3 • retenues 1 • pour trois essais de zéro, touche Copier 3B et relance dans Termux
+PROGRAMME RECHARGÉ v7.0 • gestes 1
+De zéro • Essai
+Geste 1 • Qwen 3B • création libre • 1.35 s • attaque
+0 départs au Temple • 0 impacts
+Rythme 112233 • saut 0 • orientation 64
+Buste 424242 • tête 444444 • pas 444444
+Genoux (flexion G/D) 444488 / 444488
+G • bras 444244 • hauteur 44 • coude 44 • lame 44
+D • bras 442444 • hauteur 44 • coude 44 • lame 44
+APERÇU Qwen 3B • création libre 1 • 1.35 s • ralenti ×½
+LIAISON_OK
+
+ANCIEN_RELAIS_OK • deux réponses avec historique écartées
+Une seule série sur le relais après la relance.
+Relais 137b • aucune coupure signalée
+Fermeture forcée de Godot après résultat partiel. Relais maintenu.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+REPRISE_OK • 1 déjà examinée(s)
+ÉCOLE 4887 ms • Qwen • Démarrage • création différée
+ÉCOLE 10312 ms • Ahsoka • Qwen 1,5B • reprise de la série • vérification auprès de Termux
+ÉCOLE 10529 ms • Qwen 1,5B • Ahsoka dans 30 s au plus tôt
+FIN Essai des compagnons terminé
+13:25:23   Ahsoka • Qwen 1,5B • Termux a confirmé la série
+13:25:26   Ahsoka • Qwen 1,5B • v7 • geste 1 appris • 6 cibles sur 6 au banc 3D
+13:25:30   Ahsoka • Qwen 1,5B • reprise après fermeture • 1/3 déjà examinées
+13:25:36   Ahsoka • Qwen 1,5B • Termux a confirmé la série
+13:25:36   Ahsoka • Qwen 1,5B • refusé • séquence déjà apprise
+13:25:36   Ahsoka • Qwen 1,5B • refusé • séquence déjà apprise
+13:25:36   Ahsoka • Qwen 1,5B • propositions reçues 3/3 • retenues 1
+PROGRAMME RECHARGÉ v7.0 • gestes 1
+Geste 1 • Qwen 1,5B • variante • 0 départs au Temple • 0 impacts
+Élan • bras G/D 2/-2 • arcs 1/0 • pivot 2 • flexion 2
+Contact • bras G/D 1/-1 • arcs 1/0 • pivot 1 • flexion 1
+Retour • bras G/D -1/1 • arcs 1/0 • pivot -1 • flexion 1
+APERÇU Qwen 1,5B • geste 1 • main gauche • ralenti
+LIAISON_OK
+
+Une seule série sur le relais après la relance.
+Relais 130i • aucune coupure signalée

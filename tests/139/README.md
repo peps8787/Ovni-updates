@@ -10,6 +10,8 @@ Le [contrôle de nouveauté](../../outils/139/Invention.gd) requiert au moins qu
 
 ## Vérifications sous Linux
 
+* [Parution sur Mise facile](https://github.com/peps8787/Ovni-updates/releases/tag/maj-8b92519e32995d3b) au commit `f86ecef`. Le catalogue public place la 139 après la 138. Le ZIP et le lanceur récupérés sur GitHub correspondent octet pour octet aux fichiers testés. [Réinstallation du ZIP public](resultats/publication.log) sur copie standard, sous Godot 4.4.1. Une installation, puis « Jeu à jour », menu 139, sept sauvegardes et contrôles 3D réussis.
+* [Relais réels avec modèle HTTP simulé](resultats/relais.log). STOP et Suspendre auto ont annulé le ticket. Après relance, le relais 139 a traité une réponse tronquée en deuxième position puis évalué la troisième. Le relais 137b a fourni deux réponses avec historique que le jeu a écartées. Le relais 130i a conservé le mode variante du 1,5B.
 * [ZIP final et vrai Qwen 2.5 3B](resultats/qwen3b.log) sous Godot 4.7.2. La série automatique a repris à 1/3 après fermeture forcée de Godot. Le jeu a conservé BustleBlast au repos, VortexSwipe et GlimpseThroughTwist en attaque. Les trois affichent 1,35 s avec des pistes et des intervalles différents. Le troisième a ajouté un départ et un impact sur une cible de test dans TEST 188, puis dans TEST V188 bis. Les trois mouvements ont été relus après sauvegarde. Ces deux contacts ne mesurent pas la performance générale en bataille.
 * [Parcours Godot 4.7.2](resultats/parcours47.log) sur une copie de la 138 standard. Le lanceur a installé un correctif puis affiché « Jeu à jour ». Contrôles de Guardian, des secours et des profils, des pauses et reprises, des compagnons, du contact avec la cible et de l’obstacle. Les cartes peuvent rester en pause.
 
@@ -44,4 +46,11 @@ REPO="$PWD"
 python3 tests/139/compat.py "$BASE" "$BIS"
 (cd "$BIS" && PROFILS="$BIS-profils" PROFILE=inst bash "$REPO/tests/137b/banc/godot-test" --quit-after 350 -s "$REPO/tests/137b/banc/Installation.gd" -- "$REPO/correctifs" 137a-Liaison-Alina.zip 137a-Compat-121y-bis.zip 137b-Programme-Termux.zip 138-Mouvements-Libres.zip)
 bash tests/139/verifier.sh "$BIS" "$SORTIE-bis"
+```
+
+Pour comparer les téléchargements publics et tester le ZIP public dans une nouvelle copie de la 138, indiquer deux dossiers de sortie neufs.
+
+```bash
+python3 tests/139/publication.py "$PUBLIC"
+bash tests/139/verifier.sh "$BASE" "$SORTIE-public" "$(realpath "$PUBLIC")"
 ```
