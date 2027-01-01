@@ -1,0 +1,11 @@
+Ovni 137 • Alina invente les mouvements d’Ahsoka
+
+1. Dans le projet Ovni, vérifie que CHRONOS affiche 136a. Quitte la partie.
+2. Extrais tout le dossier Installer-Gestes-137 à côté de project.godot.
+3. Dans l’éditeur Godot, ouvre Installer-Gestes-137/Installer.tscn et lance la scène actuelle (F6).
+4. Une fois la version 137 installée, ferme puis rouvre le projet sans enregistrer les anciens scripts.
+5. Active Alina et l’atelier des compagnons. Ouvre Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto → École.
+
+Alina démarre ses essais hors combat. Créer de zéro lance une séance supplémentaire. Regarde les mouvements et ouvre Code pour lire les poses retenues. Une séance peut conserver la création précédente. Dans le Temple, choisis Libre ou Menaces.
+
+Le lanceur vérifie les fichiers avant de les remplacer et conserve ses sauvegardes dans .temple_modules. Si un fichier est incompatible, conserve le message et tes fichiers. N’écrase rien à la main.

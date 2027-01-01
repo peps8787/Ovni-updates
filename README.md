@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[137 · Alina invente les mouvements d’Ahsoka](docs/Gestes137.md)** · Après la 136a, installe la 137 et rouvre Godot sans enregistrer les anciens scripts. Active l’atelier, puis ouvre **Mes compagnons → Ahsoka • Auto → École**. Alina compose ses poses hors combat. **Créer de zéro** lance un essai supplémentaire et **Code** affiche la création retenue.
+
 **[135 · Ahsoka et l’école d’Alina](docs/Ecole135.md)** · Touche **Mise facile • vérifier maintenant** au lancement, puis ferme et rouvre le projet Godot sans enregistrer les anciens scripts. Vérifie **CHRONOS / 135**. Ouvre **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto → École**. La 135 charge le GLB d’origine et conserve les trois compagnons.
 
 **[133 et 134 · Ahsoka et Mes compagnons](docs/Compagnons134.md)** · Lance **Mise facile**, puis ferme et rouvre Godot sans enregistrer les anciens scripts. Ouvre **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto** pour voir Alina programmer et tester les trois alliés. Dans le Temple, en **Libre** ou **Menaces**, Ahsoka l’accompagne à l’assaut. B2 et 212 avancent, tirent et peuvent la soigner.

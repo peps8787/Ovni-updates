@@ -1,4 +1,8 @@
-# JT des correctifs · 136a
+# JT des correctifs · 137
+
+## Créations d’Ahsoka
+
+La [137](Gestes137.md) ajoute des séquences complètes pour le repos, la marche, la garde et la frappe. Le laboratoire et le Temple lisent les mêmes poses. La création locale fonctionne sans Termux. Qwen peut dessiner une trajectoire soumise aux mêmes essais. Le bouton **Créer de zéro** se trouve dans **Ahsoka • Auto → École**. Les essais de la 136a restent disponibles en combat.
 
 ## Essais en pleine partie
 
