@@ -1,0 +1,93 @@
+# Petits programmes de décision. Les valeurs sont des données, jamais du GDScript.
+const CONDITIONS=["blocage","reprise","renfort"]
+const PORTEES=[1,2,4,6,8,12]
+const ACTIONS=["inverser","reculer","secourir"]
+const CAS=["blocage à 4 m","blocage à 8 m","reprise à 1 m","reprise à 1,8 m","renfort à 1 m","renfort à 6 m"]
+
+static func tactiques_valides(liste):
+	if not liste is Array or liste.size()>CONDITIONS.size():return false
+	var vues=[]
+	for r in liste:
+		if not r is Dictionary or r.size()!=3:return false
+		if r.get("si") not in CONDITIONS or r.si in vues:return false
+		# JSON.parse restitue les nombres en flottants, même pour 8 m.
+		var portee=r.get("portee")
+		if portee is float and is_finite(portee) and floor(portee)==portee:portee=int(portee)
+		if r.get("faire") not in ACTIONS or portee not in PORTEES:return false
+		if (r.si=="renfort")!=(r.faire=="secourir"):return false
+		vues.append(r.si)
+	return true
+
+# Après validation seulement. L'égalité des dictionnaires distingue 8 et 8.0.
+static func normaliser(code):
+	var copie=code.duplicate(true)
+	for k in DOMAINE:
+		if copie[k] is float:copie[k]=int(copie[k])
+	for r in copie.get("tactiques",[]):r.portee=int(r.portee)
+	if not copie.get("tactiques",[]):copie.erase("tactiques")
+	return copie
+
+static func schema_tactiques():
+	var props={"si":{"enum":CONDITIONS},"portee":{"enum":PORTEES},"faire":{"enum":ACTIONS}}
+	var ligne={"type":"object","properties":props,"required":props.keys(),"additionalProperties":false}
+	return {"type":"array","maxItems":CONDITIONS.size(),"items":ligne}
+
+# Une variante ajoute, corrige ou déplace une seule instruction.
+static func inventer(rng,parent,i):
+	var code=parent.duplicate(true)
+	var lignes=code.get("tactiques",[])
+	var condition=CONDITIONS[i%CONDITIONS.size()]
+	for r in lignes:
+		if r.si==condition:
+			lignes.erase(r)
+			break
+	var action="secourir" if condition=="renfort" else ACTIONS[int(i/3)%2]
+	var seuil=PORTEES[rng.randi_range(0,1 if condition=="reprise" else PORTEES.size()-1)]
+	lignes.insert(rng.randi_range(0,lignes.size()),{"si":condition,"portee":seuil,"faire":action})
+	code.tactiques=lignes
+	return code
+
+# Même interpréteur au banc et en partie. L'ordre des lignes départage les
+# situations simultanées. Ne pas interrompre un rappel, un secours ou un coup.
+static func agir(code,nom,pv,leader,distance,obstacle,repetitions,reprise,geste=false):
+	var base=decider(regles(code,nom),pv,leader,distance,obstacle)
+	if geste or pv<=40. or distance>12. or base in ["suivre","soigner","couvrir"]:return base
+	for r in code.get("tactiques",[]):
+		if distance>r.portee:continue
+		match r.si:
+			"blocage":
+				if repetitions<6:continue
+			"reprise":
+				if obstacle or reprise<=.24 or distance>2.:continue
+			"renfort":
+				if obstacle or pv>65.:continue
+				return "couvrir" if nom=="Ahsoka" else "soigner"
+		return r.faire
+	return base
+
+# On contrôle la décision émise, sans créditer de touche, de soin ou de
+# déplacement au Temple. Chaque succès doit être préservé individuellement.
+static func situations(code,nom):
+	var reussies=[]
+	var aide="couvrir" if nom=="Ahsoka" else "soigner"
+	var esquive="inverser" if nom=="Ahsoka" else "reculer"
+	for i in 2:
+		if agir(code,nom,100,2.,[4.,8.][i],true,7,0.)=="inverser":reussies.append(CAS[i])
+		if agir(code,nom,100,2.,[1.,1.8][i],false,0,.4)==esquive:reussies.append(CAS[i+2])
+		if agir(code,nom,60,3.,[1.,6.][i],false,0,0.)==aide:reussies.append(CAS[i+4])
+	return reussies
+
+static func perte(avant,apres):
+	for cas in avant:
+		if cas not in apres:return cas
+	return ""
+
+static func instructions(code,nom):
+	var conditions={"blocage":"6 pas bloqués ou plus","reprise":"entre deux attaques","renfort":"Alina ≤ 65 PV"}
+	var actions={"inverser":"changer de flanc","reculer":"reculer","secourir":"couvrir" if nom=="Ahsoka" else "soigner"}
+	var lignes=[]
+	for r in code.get("tactiques",[]):
+		var portee=mini(2,r.portee) if r.si=="reprise" else r.portee
+		lignes.append("Si %s et cible ≤ %d m → %s"%[conditions[r.si],portee,actions[r.faire]])
+	if not lignes:return ""
+	return "Tactiques d’Alina • après rappel et secours prioritaires\n"+"\n".join(lignes)+"\n\nRègles de base\n"

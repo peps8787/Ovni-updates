@@ -1,0 +1,20 @@
+func chercher(nom):
+	var ancien=programmes.get(nom,{}).get("code",{})
+	var avant=resultats.get(nom,{}).get("situations",[])
+	var meilleur={}
+	var note=-INF
+	var nombre=-1
+	var origine="Alina locale"
+	for i in 12:
+		var creation=not ancien.is_empty() and i<6
+		var candidat=P.inventer(rng,ancien,i) if creation else P.ecrire(rng,ancien if i<9 else {})
+		var b=P.tester(candidat,nom)
+		if not b.ok or P.perte(avant,b.situations):continue
+		if b.points>note or (b.points==note and b.situations.size()>nombre):
+			meilleur=candidat
+			note=b.points
+			nombre=b.situations.size()
+			origine="Invention locale" if creation else "Alina locale"
+	if meilleur:evaluer(nom,meilleur,origine)
+	else:noter(nom+" • Aucun programme retenu, reprise automatique")
+	sauver()

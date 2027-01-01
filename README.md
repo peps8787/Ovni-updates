@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[137 · Alina invente des tactiques pour Ahsoka, B2 et le 212](docs/JT-correctifs.md)** · Sur la 136c, installe la 137 puis rouvre Godot sans enregistrer les anciens scripts. Dans **Mes compagnons → Ahsoka • Auto**, choisis un compagnon. **Code** affiche ses consignes et **Programme** affiche ses résultats sur six situations, même au plafond du test d’approche.
+
 **[136c · Pourquoi Qwen attend et ce que vaut la version retenue](docs/JT-correctifs.md)** · Après **Mise facile**, rouvre Godot sans enregistrer les anciens scripts. Dans **Mes compagnons → Ahsoka • Auto**, le bandeau précise quelle tâche retarde Qwen. Le journal compare les scores. Une version différente peut avoir obtenu exactement la même note.
 
 **[136b · Ahsoka continue d’apprendre quand les cartes sont en pause](docs/JT-correctifs.md)** · Touche **Mise facile • vérifier maintenant**, puis ferme et rouvre le projet sans enregistrer les anciens scripts. Vérifie **CHRONOS / 136b**. Dans **Menu IA → Alina → Laboratoire → Mes compagnons → Ahsoka • Auto**, le bandeau indique le motif d’un arrêt ou confirme que les essais locaux sont actifs. Tu peux laisser le créateur de cartes en pause.

@@ -1,4 +1,53 @@
-# JT des correctifs · 136c
+# JT des correctifs · 137
+
+## 137 · Alina invente des tactiques pour Ahsoka, B2 et le 212
+
+### Installer et observer les essais
+
+La 137 demande la **136c**. Si la 137 est publiée sur GitHub, utilise **Mise facile • vérifier maintenant**. Si tu as reçu `Installation-137.zip`, tu peux l’installer directement depuis l’éditeur Godot.
+
+1. Arrête le jeu. Extrais le dossier **Installation137** à côté de `project.godot`. Laisse le ZIP intérieur intact.
+2. Ouvre **Installation137/Installer137.tscn**. Lance la scène actuelle (F6 sur ordinateur) puis touche **Installer la 137 sur ce projet**. Le lanceur sauvegarde les cinq scripts dans `.temple_modules` et garde le journal de l’installation.
+3. Après l’installation, arrête la scène. Ferme et rouvre le projet **sans enregistrer les anciens scripts**. Vérifie **CHRONOS / 137**.
+
+Active Alina et l’atelier dans **Menu IA → Alina → Laboratoire → Mes compagnons**. Ouvre **Ahsoka • Auto**, puis choisis **Ahsoka**, **B2** ou **212**. Laisse le jeu ouvert hors combat. **Programme** sépare le bilan du Temple des décisions simulées. **Code** affiche les règles du compagnon choisi dans l’ordre où elles s’appliquent. **Journal des essais** indique les cas nouvellement réussis ou la raison d’un refus. Les anciens programmes restent utilisables. Il n’est pas nécessaire de réassocier Termux.
+
+### Ce qu’Alina peut programmer
+
+Après le premier programme, six des douze variantes locales modifient une consigne conditionnelle. Les autres explorent les réglages existants. Alina peut ajouter, modifier ou réordonner jusqu’à trois consignes par compagnon. Qwen peut proposer les mêmes consignes si le relais est disponible. Les données sont validées avant utilisation. Le jeu garde la main sur les collisions, les tirs, les dégâts et les soins.
+
+| Situation simulée | Distances de la cible | Décision recherchée |
+| --- | --- | --- |
+| Au moins six pas bloqués | 4 et 8 m | Changer de flanc |
+| Entre deux attaques, quand la voie est libre | 1 et 1,8 m | Ahsoka change de flanc, B2 et le 212 reculent |
+| Alina à 60 PV, à 3 m du compagnon | 1 et 6 m | Couvrir Alina ou venir la soigner |
+
+La reprise nécessite plus de 0,24 s d’attente avant la prochaine attaque et une cible à 2 m au maximum. Le renfort peut se déclencher jusqu’à 65 PV. Le rappel, les secours déjà décidés et une frappe en cours restent prioritaires. Une règle de base peut déjà réussir certains cas.
+
+Un candidat qui perd des points d’approche ou une décision déjà réussie est refusé. À points égaux, une nouvelle tactique peut être retenue en réussissant un cas supplémentaire. Les variantes de réglage de Qwen à tactiques inchangées et les essais légers d’Ahsoka en combat conservent les critères de la 136c. **6/6** mesure les décisions demandées en simulation. Les effets sur les déplacements, les touches et les victoires sont à observer en partie.
+
+### Construction et contrôles
+
+Depuis la racine du dépôt, construire le correctif et, si nécessaire, l’installateur local dans un dossier distinct de `correctifs/`.
+
+```bash
+python3 outils/137/build.py
+python3 outils/137/local.py ../Installation-137.zip
+```
+
+Utiliser une copie de test importée en 136c. Pour le parcours Mise facile, lancer [Installation.gd](../tests/129/Installation.gd) avec le chemin absolu de `correctifs` puis `137-Tactiques-Alina.zip` après `--`. Pour le parcours local, extraire le dossier Installation137 sur une autre copie et lancer [InstallationLocale.gd](../tests/137/InstallationLocale.gd). Relancer le projet après chaque installation. Copier les tests à la racine du projet de test et utiliser un profil temporaire distinct par essai.
+
+```bash
+export TEST_DUO=1
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --fixed-fps 60 -s Inventions.gd
+XDG_DATA_HOME="$(mktemp -d)" godot --headless --fixed-fps 60 -s Consignes.gd
+```
+
+Sous Linux avec Godot 4.4.1 et 4.7.2, sur des copies reconstituées du laboratoire, les deux installations ont réussi. Les cinq sauvegardes et les cinq empreintes du journal concordent. Un second passage ne réinstalle rien. Sous 4.7.2, l’installateur local refuse aussi une archive modifiée et l’absence du prérequis sans toucher aux scripts.
+
+- [Inventions](../tests/137/Inventions.gd) vérifie les anciens carnets, le format des propositions, le refus d’une régression, la lecture de Code, la sauvegarde et STOP. Les réponses Qwen sont simulées.
+- [Consignes](../tests/137/Consignes.gd) exerce la rotation locale seule, puis le changement de côté, le recul, la protection de la frappe en cours et les soins dans une arène contrôlée.
+- Les essais 136 à 136c couvrent aussi Guardian, les secours, la pause des cartes, la reprise, la veille, la chaleur, les essais légers, l’attente de Qwen et les scores. Adapter uniquement le titre attendu à 137 dans la copie de Pause.gd. L’import de modèles avec le rendu désactivé sous 4.4.1 signale des textures nulles dans le moteur de rendu factice. Les essais ne valident ni le rendu, ni les batailles complètes du Temple, ni Android, ni un serveur Qwen réel.
 
 ## 136c · Lire les essais et l’attente de Qwen
 
