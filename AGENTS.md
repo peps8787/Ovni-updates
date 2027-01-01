@@ -1,3 +1,5 @@
+> **140a** · [Relais 32B corrigé et suite pour Codex](docs/Passation140a.md). Le jeu publié reste en 140.
+
 > **140** · [Passation à jour](docs/Passation140.md) · [Activation de Workers AI et abris du duo](docs/JT-correctifs.md) · [tests et limites](tests/140/README.md). Conserver le relais épinglé, le secours 3B et les deux parcours de la 139. Aucun identifiant ou jeton dans le dépôt.
 
 > **137b** · Les [essais Linux](tests/137b/README.md) couvrent le vrai Qwen 3B et la reprise de série. Vérifier encore sur Android. La [passation](docs/Passation137b.md) et les archives de `outils/137b/candidat/` décrivent le prototype antérieur. Le paquet de Mise facile est dans `correctifs/`.
