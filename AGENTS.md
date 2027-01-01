@@ -1,3 +1,5 @@
+> **143** · [Durée libre](tests/143/README.md) · [Procédure téléphone](docs/JT-correctifs.md). Conserver le format historique des 17 lignes, la durée facultative R, les trois moteurs, la suspension, Guardian et les deux parcours. Le banc 3D doit garder un coût indépendant des longues durées. Ne pas modifier les paquets déjà publiés.
+
 > **142** · Lire la [passation](docs/Passation142.md) et les [contrôles](tests/142/README.md). Conserver le 120B puis le 32B, le quota partagé et le démarrage du 3B à la demande. Vérifier les origines signées, les sauvegardes et les deux variantes. Ne jamais modifier les ZIP ou relais déjà publiés.
 
 > **141** · Lire la [passation 141](docs/Passation141.md) et les [contrôles](tests/141/README.md). Conserver le relais épinglé, les tickets signés, le quota commun aux cartes et gestes et les deux variantes de Guardian. Conserver les anciennes cartes. Vérifier la vraie immersion, le carnet et les protections avant publication. Aucun plan prédéfini dans les demandes ou dans le secours.

@@ -1,3 +1,15 @@
+# JT des correctifs · 143
+
+## 143 · Alina choisit la durée des animations d’Ahsoka
+
+1. Termine la série en cours. Depuis la 142, ouvre **Mise facile → Vérifier maintenant**, puis ferme et rouvre le projet. Vérifie **CHRONOS / 143**.
+2. Ouvre **Mes compagnons → Ahsoka • Auto → Ahsoka → Gestes → Copier 120B**. Pour rester en local, choisis **Copier 3B**. Dans la session Termux de l’ancien relais, fais **Ctrl+C** puis colle la commande une seule fois. Vérifie **Alina 143**. L’association et la configuration Workers AI existantes sont conservées. Pour les démarrages suivants, utilise `bash ~/alina143.sh` ou `bash ~/alina143.sh --local`.
+3. Laisse Auto actif hors combat ou demande une création dans **Gestes**. La mention **Durée choisie par Alina** indique sa consigne. La première ligne du geste indique le temps de lecture normal. L’aperçu au ralenti ×½ prend deux fois ce temps. Les mouvements déjà enregistrés gardent leur rythme.
+
+Le banc 3D accepte les gestes au-delà de 3,9 secondes, sans plafond de durée prédéfini. Une consigne trop brève peut être allongée pour respecter la vitesse des articulations. Un geste long peut être interrompu si la situation change. Les contrôles de nouveauté, de collision et de contact restent actifs.
+
+[Essais et limites](../tests/143/README.md) · [Relais Termux](alina143.sh) · [Construction du correctif](../outils/143/build.py)
+
 # JT des correctifs · 142
 
 ## 142 · GPT-OSS 120B pour les gestes et cartes 3D

@@ -1,0 +1,34 @@
+REFUS_OK • prérequis absent puis dernier script divergent, aucune écriture du paquet
+AVANT_OK • profil 142, 12 gestes, 1 archive, 103 parades
+MENU_OK • CHRONOS   /   142 • Guardian, trois secours, Alina, STOP
+INSTALLATION 1 • 1 correctif(s) installé(s) • relance le projet si nécessaire
+RELANCE 0 • Jeu à jour
+JOURNAL_OK 8 fichiers, 8 sauvegardes
+BANC_OK • v2 • geste 13 • création libre • hors combat • de zéro • DUALSPINBLADETWIST
+CARNET_OK • 12 anciens intacts, 13e relu, doublon refusé, tactiques, archive et mesures préservées
+COMMANDES_OK • 32B et mode local, avertissement sur ancien relais
+VOLUME_OK • 128, 129 puis 768 gestes de test relus, 281867 caractères
+VERROU_OK • grand carnet tronqué protégé
+NAVIGATION_OK • dernier, premier, dernier, commandes 120B et 3B
+MENU_OK • CHRONOS   /   143 • Guardian, trois secours, Alina, STOP
+FORMAT_OK (1280, 720) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (640, 360) • bouton accessible et trois origines dans le bilan
+FORMAT_OK (800, 600) • bouton accessible et trois origines dans le bilan
+ECRAN_OK
+CLIENT_OK • essai 1 signé, GPT-OSS 120B simulé, durée 12,75 s au banc 3D, hors combat, geste et bilan relus
+SECOURS_OK • même ticket après 2 pertes, quota au 2e essai, délai local puis doublon refusé
+ARRET_OK • nouvelle tentative sur le même ticket
+ANDROID_OK • 17 lignes intactes, un objet, 6 courbes converties, 8 intactes, saut 2, rythme 35746
+ORDRE_OK • trois permutations, repères simples et doublés, zéros et répétitions conservés
+REFUS_OK • conflit brut 8/9, choix multiples, contenu supplémentaire, fin, rôle, refus, outil, paire et JSON invalides
+PROTOCOLE_OK • contrôle du JSON, fin, outils, copies, limites, silence des secrets
+IMMERSION_OK • Faille Azur • GPT-OSS 120B • 8 volumes • 106 polygones • arrivée accessible
+IMMERSION_OK • Astre Noir • Qwen 3B • 7 volumes • 95 polygones • arrivée accessible
+CARTES_OK • création autonome, liaison signée, doublon décalé, secours, relecture, pause et déconnexion
+QUOTA_OK • 3036 commun aux gestes et cartes, reprise au jour UTC suivant
+OVNI_OK • 229 fichiers intacts
+DUREE_OK • 8.35 s sans durée imposée, vitesse sûre et essai de 1234567.89 s accepté
+REPOS_OK • durée 12,75 s, lecture unique et fin après sauvegarde
+ATTAQUE_OK • durée 8,5 s, un impact à 7.71 s, fin et aucun redémarrage anticipé
+INTERRUPTION_OK • cible perdue, délai résiduel supprimé
