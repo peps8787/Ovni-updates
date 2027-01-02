@@ -699,7 +699,7 @@ def tenter140(job, carte=False, grand=False, duree=False):
         elif statut in (401,403):
             raison = "acces"
         elif texte is not None:
-            trace("Gemini" if grand else "Gemini","• géométrie 3D vérifiée" if carte else "• proposition lisible • pistes vérifiées")
+            trace("Gemini","• géométrie 3D vérifiée" if carte else "• proposition lisible • pistes vérifiées")
             return texte, ""
         elif statut!=200:
             raison = "reseau"
@@ -1609,11 +1609,12 @@ def modele_present():
 
 if chaud():
     raise SystemExit("Téléphone trop chaud. Réessaie après refroidissement.")
-status, _, _ = envoyer140("test", {"prompt":"Reply OK","max_tokens":128})
+status, _ = envoyer140("test", {"prompt":"Reply OK","max_tokens":128})
 running.pop("test",None)
 activite.pop("test",None)
 if status != 200:
-    raise SystemExit(f"Gemini indisponible (HTTP {status}). Relais précédent conservé. Relance bash ~/alina152b.sh")
+    print(f"Gemini indisponible (HTTP {status}). Mode local pour les gestes. Iska distant indisponible.")
+    cloud = None
 premiere_association = not key_path.exists()
 if premiere_association:
     with key_path.open("x") as f:
@@ -1632,7 +1633,7 @@ try:
     facade = ThreadingHTTPServer(("127.0.0.1",18770),Facade)
     threading.Thread(target=facade.serve_forever,daemon=True).start()
     moteurs = "Gemini • 3B à la demande" if cloud else "3B local à la demande"
-    print("Alina 152g • Iska Gemini • " + moteurs + " • Garde ton association Termux existante.")
+    print("Alina 152g • " + moteurs + " • Garde ton association Termux existante.")
     if premiere_association and os.isatty(1):
         print("Code privé uniquement pour une nouvelle association :", key.decode())
     print("Garde cette session ouverte. Ctrl+C pour arrêter le relais.")
