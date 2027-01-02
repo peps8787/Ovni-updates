@@ -7,6 +7,11 @@ from exemple import charger,miroir,projet
 # Rejouer le parcours complet 148 et appuyer sur Export JSON aux étapes utiles.
 pilote=(ici.parent/"148/Iska.gd").read_text()
 pilote=pilote.replace("assert(p.essai.disabled and not p.record.visible)","assert(not p.record.visible)\n\tif p.ticket:p.stop147(\"Banc distant\")")
+sans_lecture = len(sys.argv)>1 and "depart151a" in (Path(sys.argv[1])/"iska/Plage.gd").read_text()
+if sans_lecture:
+    pilote=pilote.replace("p.apercu148 and p.unites148 and not p.armee.visible and not p.fx.visible",
+                          "not p.bataille and not p.relief148 and p.essai.disabled and p.jouer.disabled")
+    pilote=pilote.replace("and not p.apercu148 and not p.unites148","and not p.bataille")
 def ajouter(apres,texte):
     global pilote
     assert pilote.count(apres)==1
@@ -43,10 +48,12 @@ with tempfile.TemporaryDirectory() as h,patch.dict(os.environ,HOME=h,ALINA_LOCAL
         texte=p["messages"][0]["content"]
         assert "Écume" not in texte and "Marée" not in texte and "Ouvrir" not in texte
         appels.append(texte)
+        if sans_lecture and len(appels) in (1,3,4):
+            assert "Current draft [" not in texte
         if len(appels)==2:
             assert "Current draft [18,[[[5,65,4" in texte and "last simulation [status" in texte and "repositioned] [0," in texte
         if len(appels)==3:
-            assert "Player trial [" in texte and "Current draft [" in texte
+            assert "Player trial [" in texte and (sans_lecture or "Current draft [" in texte)
         if len(appels)==4:
             time.sleep(.6)
         return 200,miroir(json.dumps(projet(len(appels)-1)))

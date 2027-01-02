@@ -1,3 +1,7 @@
+# 151a · Création sur Iska
+
+Dans **Mon atelier**, **Création** commence un nouveau projet. Le jeu vérifie les trois vagues en arrière-plan et indique la progression. **STOP** garde le dernier projet validé. Attends **Test 3D prêt** puis touche **Test 3D** pour jouer. Le journal reste accessible séparément.
+
 # 151 · Alina pilote les transports sur Iska
 
 Après Mise facile et redémarrage, ouvre **ISKA → Mon atelier**. Choisis une création locale ou distante et lance **Test 3D**. Le **Journal d’Alina** présente les deux départs. Deux appareils déposent 30 soldats, puis deux autres amènent 16 renforts au moment prévu ou dès 24 pertes. Alina choisit les zones selon le front et les obstacles. Tu gardes tes commandes. La mission originale sans plan reste inchangée.
