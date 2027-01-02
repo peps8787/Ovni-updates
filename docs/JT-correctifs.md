@@ -1,3 +1,7 @@
+# 151 · Alina pilote les transports sur Iska
+
+Après Mise facile et redémarrage, ouvre **ISKA → Mon atelier**. Choisis une création locale ou distante et lance **Test 3D**. Le **Journal d’Alina** présente les deux départs. Deux appareils déposent 30 soldats, puis deux autres amènent 16 renforts au moment prévu ou dès 24 pertes. Alina choisit les zones selon le front et les obstacles. Tu gardes tes commandes. La mission originale sans plan reste inchangée.
+
 # 150a · Bouton NAVETTE
 
 Après **Mise facile → vérifier maintenant**, ferme et rouvre le projet sans enregistrer les anciens scripts. Sur le parvis de V188 et V188 bis, touche **NAVETTE** en haut à droite de **Bonus**. Le bouton **Observer navettes** sert à regarder les appareils. La 150a exige la 150 et restaure aussi les commandes du Temple si les scripts 149 connus ont été remis en place.
