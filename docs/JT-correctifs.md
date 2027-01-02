@@ -1,3 +1,11 @@
+# 152 · Iska, une carte et sa mission avec le 120B
+
+Après Mise facile et relance, touche **Copier 120B** dans Mon atelier. Arrête le relais précédent avec Ctrl+C dans Termux puis colle la commande une fois. Vérifie que le terminal annonce **Alina 152**. L’association, les paramètres privés et les modèles locaux sont réutilisés.
+
+**Création 120B** demande une carte de 9 × 8 secteurs, le biome, les constructions, les formations des deux camps, les vagues et les vols. **Plan** montre le déploiement au sol. **Test 3D** démarre la mission validée. **Mission originale** et **Alina locale** restent séparées.
+
+Le 120B choisit le poste à prendre, le nombre de KO et de chars requis, la durée de capture et le temps disponible. Le moteur place les 157 alliés au sol et les 350 adversaires en trois vagues. Quatre transports déposent 30 soldats puis 16 renforts. Les placements et sites d’atterrissage tiennent compte des collisions. Les unités, les quatre véhicules terrestres et les types de bâtiments proviennent du jeu. Le modèle donne ses instructions à la création. Le jeu exécute ensuite les règles en temps réel.
+
 # 151c · Création 120B sur Iska
 
 Après Mise facile et relance, touche **Copier 120B**. Arrête le relais précédent avec Ctrl+C dans Termux et colle la commande une fois. Le relais 151c réutilise la configuration enregistrée. Dans Mon atelier, **Création 120B** demande au modèle de choisir les objets, leurs dimensions, leurs positions et les ordres. Le jeu vérifie les collisions et les vagues. En cas d’échec, il conserve la dernière création validée. **Alina locale** fonctionne séparément.
