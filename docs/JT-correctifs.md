@@ -1,3 +1,11 @@
+# 152a · Création 120B sans plafond de trois essais
+
+Après Mise facile et relance du jeu, touche **Copier 120B**, arrête le précédent relais dans Termux avec Ctrl+C puis colle la commande. Vérifie la mention **Alina 152a**.
+
+**Auto** redemande un projet en cas de plan refusé et s’arrête au premier plan validé. Touche **Auto** pour passer à **Continu** avant de lancer **Création 120B**. Le jeu continue alors à comparer les projets jusqu’à **STOP** et conserve le meilleur plan validé. Les appels consomment les neurones du compte et peuvent être facturés selon ton offre.
+
+Après HTTP 429, le jeu attend le délai indiqué par Cloudflare. Sans délai fourni, il attend une minute puis double l’attente après chaque nouveau refus jusqu’à une heure entre deux demandes. STOP annule la reprise. Un quota épuisé signalé explicitement, un refus d’accès, OFF ou une pause thermique interrompent la séance.
+
 # 152 · Iska, une carte et sa mission avec le 120B
 
 Après Mise facile et relance, touche **Copier 120B** dans Mon atelier. Arrête le relais précédent avec Ctrl+C dans Termux puis colle la commande une fois. Vérifie que le terminal annonce **Alina 152**. L’association, les paramètres privés et les modèles locaux sont réutilisés.
