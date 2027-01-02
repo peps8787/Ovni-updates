@@ -1,0 +1,500 @@
+--- a/atelier128/Extension.gd
++++ b/atelier128/Extension.gd
+@@ -12,0 +13,2 @@
++var combat150=preload("res://mission150/Reflexion.gd").new()
++
+@@ -13,0 +16 @@
++	combat150.name="Reflexion150"
+@@ -21,0 +25 @@
++	add_child(combat150)
+@@ -63,2 +67,3 @@
+-			if titre is Label and titre.text.begins_with("CHRONOS") and titre.text!="CHRONOS   /   149":
+-				titre.text="CHRONOS   /   149"
++			if titre is Label and titre.text.begins_with("CHRONOS") and titre.text!="CHRONOS   /   150":
++				titre.text="CHRONOS   /   150"
++	combat150.lire(s,get_node("Ecole134"))
+@@ -92,0 +98,6 @@
++	if p and p.actif and p.bataille and s.a.auto121i and s.a.cle_i!="" and not s.suspendu and is_instance_valid(s.diag.bouton_tactique121i):
++		var b=s.diag.bouton_tactique121i
++		if s.serie.ticket and not s.serie.motif(s,get_node("Ecole134")):
++			b.text="Réflexion ON • "+s.serie.etat
++			s.a.prochaine121i=maxi(s.a.prochaine121i,Time.get_ticks_msec()+750)
++		elif combat150.statut:b.text+=" • "+combat150.statut
+--- a/auto134/Labo.gd
++++ b/auto134/Labo.gd
+@@ -155 +155 @@
+-		texte.text+="\n\nAucun geste appris. Garde le relais Termux ouvert. Le premier essai part automatiquement hors combat.\n\nCopier 120B installe le relais 143. Le bandeau indique le calcul en cours. Seule la ligne GPT-OSS 120B ou Qwen 32B du bilan confirme une réponse lisible. Si le quota est épuisé, le 3B prend le relais jusqu’à minuit UTC. Le 1,5B crée une variante en trois poses."
++		texte.text+="\n\nAucun geste appris. Garde le relais Termux ouvert. Le premier essai part automatiquement hors combat.\n\nCopier 120B installe le relais 150. Le bandeau indique le calcul en cours. Seule la ligne GPT-OSS 120B ou Qwen 32B du bilan confirme une réponse lisible. Si le quota est épuisé, le 3B prend le relais jusqu’à minuit UTC. Le 1,5B crée une variante en trois poses."
+@@ -161 +161 @@
+-		texte.text+="\n\nAvec le relais 143, Alina choisit la durée totale. Les gestes antérieurs gardent leur rythme. Alina compare chaque nouvelle proposition aux gestes connus. Chaque chiffre est une position de 0 à 8. Lis chaque ligne de gauche à droite sur toute la durée. GPT-OSS 120B ou Qwen 32B dans le bilan confirme la réponse de Cloudflare. Secours 3B indique un calcul sur le téléphone.\nLes gestes qui touchent la cible au banc servent au combat. Les autres se jouent au repos près d’Alina."
++		texte.text+="\n\nAvec le relais 150, Alina choisit la durée totale. Les gestes antérieurs gardent leur rythme. Alina compare chaque nouvelle proposition aux gestes connus. Chaque chiffre est une position de 0 à 8. Lis chaque ligne de gauche à droite sur toute la durée. GPT-OSS 120B ou Qwen 32B dans le bilan confirme la réponse de Cloudflare. Secours 3B indique un calcul sur le téléphone.\nLes gestes qui touchent la cible au banc servent au combat. Les autres se jouent au repos près d’Alina."
+@@ -568 +568 @@
+-		texte.text=et.statut+"\n"+str(et.jours)+" séance(s) • une par minute hors combat au maximum. En combat, seuls les essais tactiques légers continuent.\n\n"
++		texte.text=et.statut+"\n"+str(et.jours)+" séance(s) • une par minute hors combat au maximum. En combat, Réflexion Termux peut aussi demander un geste local si le téléphone reste fluide.\n\n"
+--- a/auto134/Modeles.gd
++++ b/auto134/Modeles.gd
+@@ -2,2 +2,2 @@
+-const COMMANDE_3B="cd \"$HOME\" && (command -v curl >/dev/null || pkg install -y curl) && curl -fsS --proto '=https' https://raw.githubusercontent.com/peps8787/Ovni-updates/708b84ccf4a7b619b42915dad123c862306a786f/docs/alina148.sh -o alina148.sh.part && echo '38c1cf06817b34774e8a50693d4ab37addcfbbdd18225cec63d4d24dc50af231  alina148.sh.part' | sha256sum -c - && mv alina148.sh.part alina148.sh && bash ~/alina148.sh --local"
+-const COMMANDE_32B="cd \"$HOME\" && (command -v curl >/dev/null || pkg install -y curl) && curl -fsS --proto '=https' https://raw.githubusercontent.com/peps8787/Ovni-updates/708b84ccf4a7b619b42915dad123c862306a786f/docs/alina148.sh -o alina148.sh.part && echo '38c1cf06817b34774e8a50693d4ab37addcfbbdd18225cec63d4d24dc50af231  alina148.sh.part' | sha256sum -c - && mv alina148.sh.part alina148.sh && bash ~/alina148.sh"
++const COMMANDE_3B="cd \"$HOME\" && (command -v curl >/dev/null || pkg install -y curl) && curl -fsS --proto '=https' https://raw.githubusercontent.com/peps8787/Ovni-updates/3bc3daad8d8f4f8301dbe5b839c2b395c39e3938/docs/alina150.sh -o alina150.sh.part && echo '103aae5681e71ba6bf9587e596ade97ae682a43ae91074e789fcac4da59c66da  alina150.sh.part' | sha256sum -c - && mv alina150.sh.part alina150.sh && bash ~/alina150.sh --local"
++const COMMANDE_32B="cd \"$HOME\" && (command -v curl >/dev/null || pkg install -y curl) && curl -fsS --proto '=https' https://raw.githubusercontent.com/peps8787/Ovni-updates/3bc3daad8d8f4f8301dbe5b839c2b395c39e3938/docs/alina150.sh -o alina150.sh.part && echo '103aae5681e71ba6bf9587e596ade97ae682a43ae91074e789fcac4da59c66da  alina150.sh.part' | sha256sum -c - && mv alina150.sh.part alina150.sh && bash ~/alina150.sh"
+@@ -6 +6 @@
+-const AIDE_32B="Commande 148 copiée • À la fin du calcul, Ctrl+C dans Termux puis colle une fois. Vérifie Alina 148. Association et accès Workers AI conservés. Relance avec bash ~/alina148.sh."
++const AIDE_32B="Commande 150 copiée • À la fin du calcul, Ctrl+C dans Termux puis colle une fois. Vérifie Alina 150. Association et accès Workers AI conservés. Relance avec bash ~/alina150.sh."
+@@ -34 +34 @@
+-	if x.get("relais")!="148":return "Ancien relais • Gestes → Copier 120B ou Copier 3B • "+texte
++	if x.get("relais") not in ["148","150"]:return "Ancien relais • Gestes → Copier 120B ou Copier 3B • "+texte
+--- a/auto134/ProgrammeTermux.gd
++++ b/auto134/ProgrammeTermux.gd
+@@ -156 +156,3 @@
+-	if not s.a.hors_combat.call():return "combat en cours"
++	if not s.a.hors_combat.call():
++		if not s.a.parcours.actif or not e.en_combat() or s.g.pause:return "création en pause"
++		if Engine.get_frames_per_second()<10:return "attente de fluidité"
+@@ -243 +245,2 @@
+-	for i in range(recus,essais.size()):
++	var limite=essais.size() if s.a.hors_combat.call() else mini(recus+1,essais.size())
++	for i in range(recus,limite):
+@@ -272 +275 @@
+-	if phase!="analyse":finir(s,e,FIN.get(phase,""))
++	if phase!="analyse" and recus==essais.size():finir(s,e,FIN.get(phase,""))
+--- a/iska/Mission146.gd
++++ b/iska/Mission146.gd
+@@ -71,0 +72 @@
++	if front.plan and equipe.active:balises150()
+@@ -303,0 +305,35 @@
++# Deux points de ravitaillement sur les flancs, à portée de marche.
++var ordres150=[]
++var soins150=[]
++func balises150():
++	for cote in [-1,1]:
++		var meilleur=INF
++		var point=Vector3.ZERO
++		for b in front.plan.get("abris",[]):
++			if b[0]*cote<0:continue
++			var q=Vector3(b[0],0,b[1]+b[3]*.5+1.35)
++			var score=q.distance_squared_to(Vector3(cote*7,0,-9))
++			if score<meilleur and front.libre(q,.8):
++				meilleur=score
++				point=q
++		if meilleur==INF:continue
++		var repere=Label3D.new()
++		repere.text="+  SOINS"
++		repere.billboard=BaseMaterial3D.BILLBOARD_ENABLED
++		repere.modulate=Color("69ffd2")
++		repere.pixel_size=.013
++		repere.position=point+Vector3.UP*1.35
++		add_child(repere)
++		soins150.append(repere)
++
++func soigner150():
++	if mode!=Mode.SOL or (vie>=100 and pouvoirs.energie>=100) or vie<=0:return
++	for b in soins150:
++		if not b.visible or b.position.distance_to(position_pilote)>1.9:continue
++		if not front.degage(position_pilote,b.position):continue
++		b.hide()
++		vie=minf(100.,vie+30.)
++		pouvoirs.energie=minf(100.,pouvoirs.energie+40.)
++		annoncer("Alina • ravitaillement utilisé • %d PV • %d Force"%[vie,pouvoirs.energie])
++		break
++
+@@ -309,0 +346,3 @@
++	soigner150()
++	if equipe.active and front.plan and front.tick%150==1 and duree_message<=0.:
++		annoncer("Alina • vague %d • %d pertes • %d règles activées • %d chars"%[front.numero,front.pertes,front.declenchees.size(),2-front.chars.count(0)],3.)
+--- a/iska/Plage.gd
++++ b/iska/Plage.gd
+@@ -67,0 +68 @@
++	installer150()
+@@ -171,0 +173,3 @@
++	if attente150>=0. and not pause and not bataille and not ticket and not variante149 and interface.visible:
++		attente150-=dt
++		if attente150<0. and not plan147:lancer150()
+@@ -173 +177 @@
+-		if not service.autorise() or service.suspendu or not is_instance_valid(client) or not client.auto121i:
++		if not autorise150() or (not local150 and not client.auto121i):
+@@ -293 +297 @@
+-	entete148.text="ALINA    /    ATELIER  149"
++	entete148.text="ALINA    /    ATELIER  150"
+@@ -297 +301 @@
+-	info.text="Ajuste les appels avec 120B × 2 puis lance Création" if essai.disabled else "GPT-OSS 120B • "+plan147.nom+" • Test 3D prêt"
++	info.text="Ajuste les appels avec 120B × 2 puis lance Création" if essai.disabled else source150()+" • "+plan147.nom+" • Test 3D prêt"
+@@ -317,0 +322,2 @@
++	historique150.append(texte)
++	if historique150.size()>40:historique150.pop_front()
+@@ -329,0 +336 @@
++	maj150()
+@@ -353 +360 @@
+-	info.text="Commande 148 copiée • Ctrl+C dans Termux puis colle une fois"
++	info.text="Commande 150 copiée • Ctrl+C dans Termux puis colle une fois"
+@@ -417,0 +425 @@
++	attente150=-1.
+@@ -419,3 +427,11 @@
+-		info.text=service.motif_acces() if not service.autorise() else service.attente(true)
+-		if not info.text:info.text="Active Alina et vérifie Termux"
+-		return
++		var raison=service.motif_acces() if not service.autorise() else service.attente(true)
++		tracer148(raison if raison else "Vérifie Termux")
++		lancer150()
++		return
++	if not autorise150():
++		info.text="Création suspendue"
++		return
++	preparer150()
++	suivant148()
++
++func preparer150():
+@@ -438 +453,0 @@
+-	suivant148()
+@@ -454 +469 @@
+-	if ticket and is_inside_tree() and not simulation:
++	if ticket and not local150 and is_inside_tree() and not simulation:
+@@ -458,0 +474 @@
++	local150=false
+@@ -469 +485 @@
+-	entete148.text="ALINA    /    ATELIER  149"
++	entete148.text="ALINA    /    ATELIER  150"
+@@ -474 +490 @@
+-	if not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau or Time.get_ticks_msec()-debut147>125000:
++	if not autorise150() or not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau or Time.get_ticks_msec()-debut147>125000:
+@@ -499 +515 @@
+-	if not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau:
++	if not autorise150() or not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau:
+@@ -510 +526 @@
+-		stop147("Vérifie le relais 148 • Copier 120B")
++		stop147("Vérifie le relais 150 • Copier 120B")
+@@ -520 +536 @@
+-				fin147("Origine refusée • vérifie le relais 148")
++				fin147("Origine refusée • vérifie le relais 150")
+@@ -526 +542 @@
+-		"quota":fin147("Quota partagé épuisé • reprise à minuit UTC")
++		"quota":secours150("Quota partagé épuisé • reprise à minuit UTC")
+@@ -531 +547 @@
+-		"local":fin147("120B requis • lance Copier 120B dans Termux")
++		"local":secours150("120B requis • lance Copier 120B dans Termux")
+@@ -533,2 +549,4 @@
+-		"invalide":conclure148(3,"Format refusé")
+-		"reseau":fin147("120B indisponible • dernier essai conservé")
++		"invalide":
++			var codes={"titre":"titre","groupes":"effectifs","vagues":"ordres de vague","abris":"dimensions des abris","regles":"règles","champs":"champs du projet","tronquee":"réponse coupée","enveloppe":"JSON illisible"}
++			conclure148(3,"120B • "+codes.get(r.get("motif",""),"format refusé"))
++		"reseau":secours150("120B indisponible • dernier essai conservé")
+@@ -535,0 +554,5 @@
++
++func secours150(raison):
++	tracer148(raison)
++	if retenu148:fin147(raison+" • projet conservé")
++	else:lancer150(true)
+@@ -573 +596 @@
+-	if not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau:
++	if not autorise150() or not service.diag.verifier68() or (not local150 and (not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau)):
+@@ -585,0 +609,3 @@
++		if local150:
++			carnet.set_value("iska","local150",plan147)
++			carnet.set_value("iska","numero150",dernier150)
+@@ -600 +626,8 @@
+-	if tour148<limite148:
++	if local150:
++		if code==0:
++			tracer148(chiffres_retenus148)
++			fin147("Alina locale • "+plan147.nom+" • Test 3D prêt")
++		else:fin147("Essai local refusé • "+texte)
++	elif code==3 and not retenu148:
++		lancer150(true)
++	elif tour148<limite148:
+@@ -607 +640 @@
+-		fin147("Aucun nouveau projet validé • "+texte)
++		lancer150(true)
+@@ -610,0 +644 @@
++	carnet.set_value("iska","avis150",m.ordres150.duplicate(true))
+@@ -618,0 +653 @@
++		carnet.set_value("iska","record_local150",plan147 if source150()=="Alina locale" else {})
+@@ -794,2 +829,2 @@
+-		"format":"OVNI-Iska-1","version_jeu":"149","utc":Time.get_datetime_string_from_system(true)+"Z",
+-		"carte":"Iska • Plage de Nacre","auteur":"Alina","moteur":"GPT-OSS 120B",
++		"format":"OVNI-Iska-1","version_jeu":"150","utc":Time.get_datetime_string_from_system(true)+"Z",
++		"carte":"Iska • Plage de Nacre","auteur":"Alina","moteur":source150(),
+@@ -828,0 +864,5 @@
++		if dernier:
++			var avis=carnet.get_value("iska","avis150",[])
++			if avis is Array and avis and avis.size()<=3 and avis.all(func(o):return ligne148(o,[1,0,-9,-6,0],[3,3010,9,9,7])):
++				doc.test_3d.ordres_termux=entiers148(avis)
++				doc.legende.ordres_termux=["vague","pas de 100 ms","axe","avance","écart"]
+@@ -933,0 +974 @@
++	attente150=-1.
+@@ -952 +993 @@
+-		entete148.text="ALINA    /    ATELIER  149"
++		entete148.text="ALINA    /    ATELIER  150"
+@@ -979,0 +1021,94 @@
++
++const Direction150=preload("res://iska/Direction150.gd")
++var historique150=[]
++var local150=false
++var attente150=1.5
++var lecture150
++var bouton150
++var cycle150=0
++var dernier150=0
++
++func source150():
++	if variante149:return "Assaut Bleu +"
++	if carnet.get_value("iska","local150",{})==plan147 or carnet.get_value("iska","record_local150",{})==plan147:return "Alina locale"
++	return "GPT-OSS 120B"
++
++func installer150():
++	bouton150=interface.commande("Alina locale",lancer150,17)
++	bouton150.position=Vector2(22,186)
++	bouton150.size=Vector2(144,48)
++	var journal=interface.commande("Journal d’Alina",rapport150,17)
++	journal.position=Vector2(173,186)
++	journal.size=Vector2(154,48)
++	journal.add_theme_color_override("font_color",interface.OR)
++	lecture150=PanelContainer.new()
++	interface.add_child(lecture150)
++	lecture150.set_anchors_preset(Control.PRESET_FULL_RECT)
++	lecture150.offset_left=42
++	lecture150.offset_top=64
++	lecture150.offset_right=-42
++	lecture150.offset_bottom=-94
++	var fond=interface.style(Color("0a1a26fc"),14)
++	for cote in ["left","right","top","bottom"]:fond.set("content_margin_"+cote,22)
++	lecture150.add_theme_stylebox_override("panel",fond)
++	var v=VBoxContainer.new()
++	lecture150.add_child(v)
++	var lire=TextEdit.new()
++	lire.name="Rapport"
++	lire.editable=false
++	lire.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
++	lire.size_flags_vertical=Control.SIZE_EXPAND_FILL
++	lire.add_theme_font_size_override("font_size",19)
++	v.add_child(lire)
++	var fermer=Button.new()
++	fermer.text="Retour à la plage"
++	fermer.custom_minimum_size.y=52
++	fermer.pressed.connect(lecture150.hide)
++	v.add_child(fermer)
++	lecture150.hide()
++	if plan147 or variante149:attente150=-1.
++	else:info.text="Alina • je prépare la plage hors ligne"
++	maj150()
++
++func rapport150():
++	var champ=lecture150.get_child(0).get_child(0)
++	champ.text=Direction150.expliquer(self)
++	champ.scroll_vertical=0
++	lecture150.show()
++
++func maj150():
++	if not bouton150:return
++	bouton150.visible=not variante149
++	bouton150.disabled=not ticket.is_empty()
++
++func autorise150():
++	return service.autorise() and not service.suspendu and service.a==client and is_instance_valid(client) and not client.surchauffe() and not service.g.pause and not service.g.erreur
++
++func lancer150(secours=false):
++	if variante149 or bataille or ticket and not secours:return
++	attente150=-1.
++	client=service.a
++	if not autorise150() or not service.diag.verifier68():
++		var raison=service.motif_acces()
++		fin147(raison if raison else "Alina en pause • vérifie le laboratoire et la température")
++		return
++	if not secours:
++		preparer150()
++		tour148=1
++	local150=true
++	simulation=null
++	creation.text="STOP"
++	ticket="local"
++	sceau=""
++	actualiser147()
++	entete148.text="ALINA    /    CRÉATION LOCALE"
++	cycle150+=1
++	var n=carnet.get_value("iska","numero150",0)
++	if not n is int:n=0
++	dernier150=n%100000+cycle150
++	var plan=Direction150.composer(self,dernier150)
++	tracer148("Je prépare %d abris • renfort à %d s"%[plan.abris.size(),plan.renfort])
++	if not valide147(plan):
++		fin147("Terrain incompatible • dernier plan conservé")
++		return
++	essayer148(plan)
+--- a/origine119/Appui188.gd
++++ b/origine119/Appui188.gd
+@@ -80,0 +81,2 @@
++var vol150=preload("res://mission150/Navette.gd").new()
++
+@@ -86,0 +89 @@
++		vol150.fermer()
+@@ -107,0 +111 @@
++	if op.temple121k() and not op.entered:vol150.ouvrir(op,self)
+@@ -111,10 +115,13 @@
+-	var a:=temps*.105
+-	var centre:=Vector3(5.+23.*sin(a),-10.8+15.+1.6*sin(a),86.+12.*(1.-cos(a)))
+-	coque.position=centre
+-	coque.rotation=Vector3(0,2.3+.52*sin(a),.04*sin(a))
+-	var cote:=coque.global_basis.x
+-	if cote.dot(Vector3(0,-5,70)-centre)<0.:cote= -cote
+-	vue.position=centre+cote*3.4+Vector3.UP*.45
+-	vue.look_at(Vector3(0,-5,73))
+-	vue.rotation.y+=vise.x
+-	vue.rotation.x=clampf(vue.rotation.x+vise.y,-1.52,.5)
++	if op.temple121k() and not op.entered:
++		vol150.avancer(op,self,dt)
++	else:
++		var a:=temps*.105
++		var centre:=Vector3(5.+23.*sin(a),-10.8+15.+1.6*sin(a),86.+12.*(1.-cos(a)))
++		coque.position=centre
++		coque.rotation=Vector3(0,2.3+.52*sin(a),.04*sin(a))
++		var cote:=coque.global_basis.x
++		if cote.dot(Vector3(0,-5,70)-centre)<0.:cote= -cote
++		vue.position=centre+cote*3.4+Vector3.UP*.45
++		vue.look_at(Vector3(0,-5,73))
++		vue.rotation.y+=vise.x
++		vue.rotation.x=clampf(vue.rotation.x+vise.y,-1.52,.5)
+--- a/origine119/play/Controls.gd
++++ b/origine119/play/Controls.gd
+@@ -150,0 +151 @@
++			if op.temple121k():op.soutien188.vol150.dessiner(self,w,h)
+@@ -157 +158 @@
+-		if not op.fuite126:button("Bord","Canonnière",w*.5-95,111,190,54)
++		if not op.fuite126:button("Bord","Navette",w*.5-95,111,190,54)
+@@ -388,0 +390 @@
++	if op and op.soutien188:op.soutien188.vol150.axe=Vector2.ZERO
+@@ -416,0 +419,3 @@
++		return
++	if id in ["Deposer150","Monter150","Descendre150"]:
++		if op.temple121k():op.soutien188.vol150.ordre(op,op.soutien188,id)
+@@ -566,0 +572,10 @@
++		if op.temple121k() and not op.entered:
++			for nom in ["Deposer150","Monter150","Descendre150"]:
++				if buttons.has(nom) and buttons[nom].has_point(at):
++					tap(nom)
++					return
++			if left==-1 and at.distance_to(Vector2(157,size.y-159))<118.:
++				left=id
++				base=Vector2(157,size.y-159)
++				op.soutien188.vol150.axe=((at-base)/65.).limit_length()
++				return
+@@ -604,0 +620 @@
++		if left==id:op.soutien188.vol150.axe=((p-base)/65.).limit_length()
+@@ -627,0 +644 @@
++		op.soutien188.vol150.axe=Vector2.ZERO
+--- a/origine119/play/Operation.gd
++++ b/origine119/play/Operation.gd
+@@ -559 +558,0 @@
+-			if original123i:renforts130k.avancer(self,dt)
+@@ -565 +564 @@
+-			if original123i and renforts130k.attendre(self):return
++			if original123i:renforts130k.terminee=true
+--- a/play/Appui188.gd
++++ b/play/Appui188.gd
+@@ -87,0 +88,2 @@
++var vol150=preload("res://mission150/Navette.gd").new()
++
+@@ -110,0 +113 @@
++		vol150.fermer()
+@@ -129,0 +133 @@
++	if op.temple121k() and not op.entered:vol150.ouvrir(op,self)
+@@ -133,12 +137,15 @@
+-	var a:=temps*TAU/72.
+-	var rayon33:=15.+8.*cos(a)
+-	var centre:=Vector3(rayon33*sin(a),-10.8+16.,82.+29.*cos(a))
+-	var direction31:=Vector3(rayon33*cos(a)-8.*sin(a)*sin(a),0,-29.*sin(a)).normalized()
+-	coque.position=centre
+-	coque.rotation=Vector3(0,atan2(-direction31.x,-direction31.z),.035*sin(a))
+-	var cote:=Vector3.UP.cross(direction31)
+-	vue.position=centre+cote*3.4+Vector3.UP*.45
+-	vue.far=320.
+-	vue.look_at(Vector3(0,-8.8,78.-5.*cos(a)))
+-	vue.rotation.y+=vise.x
+-	vue.rotation.x=clampf(vue.rotation.x+vise.y,-1.52,.5)
++	if op.temple121k() and not op.entered:
++		vol150.avancer(op,self,dt)
++	else:
++		var a:=temps*TAU/72.
++		var rayon33:=15.+8.*cos(a)
++		var centre:=Vector3(rayon33*sin(a),-10.8+16.,82.+29.*cos(a))
++		var direction31:=Vector3(rayon33*cos(a)-8.*sin(a)*sin(a),0,-29.*sin(a)).normalized()
++		coque.position=centre
++		coque.rotation=Vector3(0,atan2(-direction31.x,-direction31.z),.035*sin(a))
++		var cote:=Vector3.UP.cross(direction31)
++		vue.position=centre+cote*3.4+Vector3.UP*.45
++		vue.far=320.
++		vue.look_at(Vector3(0,-8.8,78.-5.*cos(a)))
++		vue.rotation.y+=vise.x
++		vue.rotation.x=clampf(vue.rotation.x+vise.y,-1.52,.5)
+@@ -359,0 +367 @@
++		if op.temple121k() and not op.entered:vol150.dessiner(h,w,y)
+@@ -376 +384 @@
+-		if op.temple_v9:h.button("Bord","Canonnière",w*.5+88,113,180,50)
++		if op.temple_v9:h.button("Bord","Navette",w*.5+88,113,180,50)
+--- a/play/Controls.gd
++++ b/play/Controls.gd
+@@ -531,0 +532 @@
++	if op and op.soutien188:op.soutien188.vol150.axe=Vector2.ZERO
+@@ -612,0 +614,3 @@
++		return
++	if id in ["Deposer150","Monter150","Descendre150"]:
++		if op.temple121k():op.soutien188.vol150.ordre(op,op.soutien188,id)
+@@ -759,0 +764,10 @@
++		if op.temple121k() and not op.entered:
++			for nom in ["Deposer150","Monter150","Descendre150"]:
++				if buttons.has(nom) and buttons[nom].has_point(at):
++					tap(nom)
++					return
++			if left==-1 and at.distance_to(Vector2(157,size.y-159))<118.:
++				left=id
++				base=Vector2(157,size.y-159)
++				op.soutien188.vol150.axe=((at-base)/65.).limit_length()
++				return
+@@ -809,0 +824 @@
++		if left==id:op.soutien188.vol150.axe=((p-base)/65.).limit_length()
+@@ -832,0 +848 @@
++		op.soutien188.vol150.axe=Vector2.ZERO
+--- a/play/Duel121L.gd
++++ b/play/Duel121L.gd
+@@ -234,0 +235,6 @@
++		# La défaite du boss fait décrocher sa garde sans créditer de faux KO.
++		for garde in hostiles121s():
++			op.rallied.erase(garde)
++			garde.escaped=true
++			garde.hide()
++			if is_instance_valid(garde.get("proxy")):garde.proxy.collision_layer=0
+@@ -239,6 +244,0 @@
+-	var reste:=hostiles121s()
+-	if reste.is_empty():return
+-	op.marker.position=reste[0].position+Vector3.UP*2.35
+-	op.marker.text="ESCORTE • %d"%reste.size()
+-	op.objective="Anakin vaincu • neutralise l’escorte (%d)"%reste.size()
+-	if reste[0].allied:op.objective="Ralliement temporaire • surveille l’escorte"
+@@ -322 +322 @@
+-	return is_instance_valid(boss) and boss.impact121l and boss.health<=0. and hostiles121s().is_empty()
++	return is_instance_valid(boss) and boss.impact121l and boss.health<=0.
+@@ -413,0 +414,5 @@
++	if decalage!=Vector3.ZERO and cible==null and preparation<=0. and suite<=0.:
++		# Regagner la sortie de la nef si la paroi coupe toutes les lignes de vue.
++		var pivot=Vector3(0.,0.,42.)
++		var retour=boss.position.move_toward(pivot,dt*4.)
++		if not op.blocked(boss.centre(),boss.centre()+retour-boss.position):boss.position=retour
+--- a/v188bis/Mission.gd
++++ b/v188bis/Mission.gd
+@@ -305 +304,0 @@
+-		renforts130k.avancer(self,dt)
+@@ -308,3 +306,0 @@
+-		if duel121l.boss.health<=0.:
+-			var reste121s:Array=duel121l.hostiles121s()
+-			if not reste121s.is_empty():destination=reste121s[0].position
+@@ -312,6 +308,2 @@
+-		if duel121l.vaincu():
+-			if renforts130k.attendre(self):return
+-			if conversion_temporaire() or not ennemis().is_empty():
+-				objective="Parvis • termine le combat et les contrôles temporaires"
+-				return
+-			objective="Parvis sécurisé"
++		if securise121k():
++			objective="Anakin vaincu • Parvis sécurisé"
+@@ -343 +335 @@
+-	return stage==6 and renforts130k.pret(self) and super.securise121k() and ennemis().is_empty() and not conversion_temporaire()
++	return stage==6 and not finished and not frozen and game.pro_hp>0. and is_instance_valid(duel121l) and duel121l.vaincu()

@@ -1,3 +1,5 @@
+> **150** · Lire la [passation Iska et Temple](docs/Passation150.md) et les [contrôles](tests/150/README.md). Préserver les deux variantes Guardian, les plans locaux, le plafond de la séance distante, OFF, STOP et la protection thermique. Tester le pilotage et les deux fins du duel. Garder les ZIP et relais publiés intacts.
+
 > **149** · Lire la [passation de l’escouade](docs/Passation149.md) et les [contrôles](tests/149/README.md). Conserver le tir indépendant de la caméra, le choix du départ et la séparation des carnets de la variante, du joueur et de l’équipe. Tester les deux versions de Guardian et les trois parcours de victoire.
 
 > **148a** · Lire la [passation de l’export Iska](docs/Passation148a.md) et les [contrôles](tests/148a/README.md). Conserver le format OVNI-Iska-1, l’association des résultats au projet sélectionné, le fonctionnement hors ligne et le relais 148. Préserver les archives 147 et les deux variantes Guardian.

@@ -1,3 +1,15 @@
+# JT des correctifs · 150
+
+## 150 · Alina sur Iska, navette et duel au Temple
+
+1. Dans **Mise facile → Vérifier maintenant**, laisse les correctifs se terminer puis ferme et rouvre le projet. Si tu pars de la 145, le lanceur doit d’abord installer les versions intermédiaires.
+2. Sur **ISKA**, ouvre **Journal d’Alina** pour voir ses choix. Dans **Mon atelier**, un premier plan se prépare sans frais quand le laboratoire est actif et le carnet vide. Pour en essayer un autre, touche **Alina locale** puis **Test 3D** quand il est prêt. En équipe, rejoins les balises à pied pour récupérer de la vie et de la Force.
+3. Pour remplacer le relais 148, touche **Copier 120B**. Attends la fin du calcul, fais **Ctrl+C** dans la session du relais, puis colle la commande une seule fois à l’invite. Vérifie que Termux affiche **Alina 150**. Garde la session ouverte. Pour les prochains démarrages, utilise `bash ~/alina150.sh`. L’association est conservée.
+4. **Création** utilise le nombre d’appels 120B choisi. Les créations locales de combat utilisent le modèle du téléphone. Garde **Termux auto** et **Réflexion Termux** activés pour les essayer. Le choix OFF est mémorisé. La protection thermique reste active.
+5. Au **Temple**, sur le parvis extérieur, engage le combat et touche **Navette**. Pilote à gauche, vise le sol à droite et règle l’altitude. Quand le cercle apparaît, touche **Déposer 4**. Tu as trois groupes. Dans **V188 bis**, le duel se termine à la mort du boss. **V188** continue vers la suite du Temple.
+
+[Passation et limites de la 150](Passation150.md) · [Essais reproductibles](../tests/150/README.md)
+
 # JT des correctifs · 149
 
 ## 149 · Ton personnage et l’équipe d’Alina sur Iska
