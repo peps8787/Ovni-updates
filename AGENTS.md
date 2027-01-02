@@ -1,3 +1,12 @@
+## Mise facile · téléphone 52e et 121y-bis · 150 → 150a
+
+Avant les prochaines mises à jour, tester aussi cette base 149. Empreintes SHA-256 relevées sur les deux captures successives du téléphone avant installation de la 150.
+
+- `play/Controls.gd` (52e) — `2de2a46c6f9fd2aae84633c3cab876d65b550048fa4336c6f6c8a28da477c66b`
+- `play/Duel121L.gd` (121y) — `f5a165ef1d91b6912a7cbb573c2b601ba51968dd43630d52f4f70263925440b8`
+
+La reconstitution historique donne aussi `v188bis/Mission.gd` — `a3b3247d44d2946aca635bcc6e5fbb202647e7f964815ab6dd2fc371003f61dc` (déduit du parcours, à distinguer des valeurs lues sur écran). Voir la [reprise 121y](docs/Passation150.md). Garder les anciennes archives et le même identifiant par variante. Vérifier la file complète et le bouton au toucher après redémarrage.
+
 > **150** · Lire la [passation Iska et Temple](docs/Passation150.md) et les [contrôles](tests/150/README.md). Préserver les deux variantes Guardian, les plans locaux, le plafond de la séance distante, OFF, STOP et la protection thermique. Tester le pilotage et les deux fins du duel. Garder les ZIP et relais publiés intacts.
 
 > **149** · Lire la [passation de l’escouade](docs/Passation149.md) et les [contrôles](tests/149/README.md). Conserver le tir indépendant de la caméra, le choix du départ et la séparation des carnets de la variante, du joueur et de l’équipe. Tester les deux versions de Guardian et les trois parcours de victoire.

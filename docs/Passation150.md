@@ -33,3 +33,11 @@ Les nouvelles demandes passent en HTTP asynchrone sur la façade locale 18770. A
 [Navette](../outils/150/mission150/Navette.gd) pilote l’appareil d’appui au-dessus du parvis extérieur. Le pilote reste au sol. Le joystick, l’altitude, la caméra et le cercle utilisent le même état. Il faut quatre emplacements dégagés et une ligne de vue ouverte. La réserve de 12 se conserve au retour aux commandes de la navette pendant la mission. Les quatre alliés de chaque groupe sont un commando, un soldat, un lourd et un médecin.
 
 Le duel ne déclenche plus les vols ennemis de renfort. Si le boss n’a plus de cible derrière un obstacle, il tente un retour vers le parvis sur segment libre. Après une défaite effective du boss, la garde se retire sans faux KO. V188 bis conclut la mission si le joueur est vivant. V188 conserve la suite de la campagne.
+
+## Téléphone 52e et 121y avec deux mises à jour bloquées
+
+Les [empreintes avant installation](../AGENTS.md) correspondent aux refus successifs sur les commandes puis le duel. Le premier refus empêchait de voir le suivant. Pour reconstruire le duel, partir du contenu de `123f-Compat121y.zip` et appliquer les ancrages de `123n-Equipe.zip`. Pour la mission bis, conserver le ralliement de la 121t et suivre la variante 123f compatible. Le commit historique `44fc9ca` contient les ZIP 121t à 121y-bis. Tester avec leurs scripts de combat, notamment les adversaires et le duel bis.
+
+Construire avec `python3 -B outils/150/compat121y.py "$BASE149Y"`. L’archive de compatibilité partage l’identifiant 150 et se place dans la publication `maj-38d1f0e7b282b487` avec la 52e. Le lanceur trie par date de publication. Une nouvelle publication après la 150a arrive trop tard car la 150a réserve deux scripts en attendant la 150.
+
+Sur une copie de test importée, placer les trois ZIP 150 et la 150a dans un même dossier. Lancer `tests/150a/File121y.gd` via le banc Godot 137b avec le chemin absolu de ce dossier après `--`. Le premier catalogue doit afficher deux correctifs en attente. Le deuxième doit en installer deux, puis afficher « Jeu à jour ». Relancer Godot avec `tests/150a/Navette.gd` pour Test188 et Test188Bis. La 121y bis saute déjà l’entrée du boss. Le test vérifie ce démarrage immédiat, la commande tactile et la fin effective.

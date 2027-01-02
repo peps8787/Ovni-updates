@@ -68,12 +68,18 @@ func run():
 	op.mission_step(.1)
 	var duel=op.duel121l if bis else op.parvis123g
 	assert(duel and not duel.vaincu())
-	duel.boss.take_damage(5000.,-1,"Sabre")
-	assert(not duel.boss.impact121l)
+	# Sur V188 bis 121y, avancer() passe directement à la fin de l'entrée.
+	var direct=bis and duel.has_method("protection121x")
+	if direct:
+		assert(not duel.boss.entree121l)
+	else:
+		assert(duel.boss.entree121l)
+		duel.boss.take_damage(5000.,-1,"Sabre")
+		assert(not duel.boss.impact121l)
 	var depart=duel.boss.position
 	for i in 95:op.mission_step(.07)
 	print("TEST BOSS ",duel.boss.position," ",op.objective)
-	assert(not duel.boss.entree121l and depart.distance_to(duel.boss.position)>4.)
+	assert(not duel.boss.entree121l and depart.distance_to(duel.boss.position)>(.1 if direct else 4.))
 	assert(not op.finished and op.renforts130k.vols==0 and duel.garde121s.size()==4)
 	duel.boss.take_damage(5000.,-1,"Sabre")
 	op.mission_step(.1)
