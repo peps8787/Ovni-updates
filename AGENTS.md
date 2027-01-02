@@ -1,3 +1,7 @@
+## 153 · Iska, plage de Nacre
+
+Lire le [journal JK](docs/JK-Iska-153.md), la [passation 153](docs/Passation153.md) et les [contrôles](tests/153/README.md). Travailler en priorité depuis la plage jouable et les rangs des soldats. Vérifier la mission classique, le plan local et une opération générée. Préserver les anciennes archives, les variantes de commandes, les protections et les sauvegardes.
+
 ## Mise facile · téléphone 52e et 121y-bis · 150 → 150a
 
 Avant les prochaines mises à jour, tester aussi cette base 149. Empreintes SHA-256 relevées sur les deux captures successives du téléphone avant installation de la 150.

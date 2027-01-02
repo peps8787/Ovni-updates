@@ -3,6 +3,8 @@ Fichiers et manifeste de mises à jour du jeu Godot Ovni
 
 ## Mise facile
 
+**[153 · Bataille d’Iska, plage de Nacre](docs/JK-Iska-153.md)** · Vérifie les mises à jour, attends la fin de l’installation et rouvre Godot. Le relais Alina reste en 152b. [Passation](docs/Passation153.md) · [Contrôles](tests/153/README.md)
+
 **[141 · Cartes 3D de zéro](docs/JT-correctifs.md#141--cartes-3d-de-zéro)** · Depuis la 140d, installe la mise à jour et rouvre Godot. Dans **test map à Lina → Copier 32B**, copie la commande du nouveau relais. Après le calcul en cours, fais **Ctrl+C** dans Termux puis colle la commande. Garde la galerie ouverte hors combat. **Test libre 3D** ouvre la nouvelle carte. [Vérifications](tests/141/README.md).
 
 ### Versions précédentes

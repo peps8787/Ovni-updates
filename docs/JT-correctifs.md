@@ -1,3 +1,9 @@
+# 153 · Bataille d’Iska • Plage de Nacre
+
+Dans **Mise facile → Vérifier maintenant**, laisse terminer l’installation puis ferme et rouvre le projet Godot. Ouvre la bataille d’Iska. La plage classique s’ouvre sur le rivage avec la forêt derrière les troupes. Le bouton de vue générale conserve le plan large. Le relais reste en 152b. Aucune commande Termux supplémentaire.
+
+[Journal JK](JK-Iska-153.md) · [Passation](Passation153.md) · [Contrôles](../tests/153/README.md)
+
 # 152b · Iska et les réponses 429 de Cloudflare
 
 Après Mise facile et relance, touche **Copier 120B**, arrête le relais précédent dans Termux avec Ctrl+C puis colle la commande. Vérifie **Alina 152b**. Laisse **Auto** et lance **Création 120B**.
