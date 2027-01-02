@@ -1,5 +1,9 @@
 # JT des correctifs · 150
 
+### Si la 150 a été refusée sur `play/Controls.gd` (empreinte `2de2a46c…`)
+
+Touche **Mise facile → vérifier maintenant** une fois. Le lanceur reconnaît la variante 52e et installe la même 150. Attends **1 correctif installé** puis ferme et rouvre le projet sans enregistrer les anciens scripts. Garde le dossier du jeu, le cache et l’association Termux. Si la 150 est déjà installée, **Jeu à jour** est normal.
+
 ## 150 · Alina sur Iska, navette et duel au Temple
 
 1. Dans **Mise facile → Vérifier maintenant**, laisse les correctifs se terminer puis ferme et rouvre le projet. Si tu pars de la 145, le lanceur doit d’abord installer les versions intermédiaires.

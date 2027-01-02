@@ -23,10 +23,22 @@ jeu() {
  if grep -qE 'ERROR:|Leaked instance|Orphan StringName' "$log" || ! grep -Fq "$marque" "$log";then tail -30 "$log";return 1;fi
  grep -E '^INSTALLATION|^RELANCE|^[A-Z_É0-9]+_OK' "$log"
 }
-jeu Refus 150/Refus REFUS_OK "$zips"
-jeu Installation 137b/banc/Installation 'JOURNAL_OK 16 fichiers, 13 sauvegardes' "$zips" 150-Iska-Navette.zip
+paquets=(150-Iska-Navette.zip)
+installation=137b/banc/Installation
+if [[ $(sha256sum < play/Controls.gd) == 2de2a46c6f9fd2aae84633c3cab876d65b550048fa4336c6f6c8a28da477c66b* ]]; then
+ paquets+=(150-Compat-52e.zip)
+ installation=150/Reprise
+fi
+jeu Refus 150/Refus REFUS_OK "$zips" "${paquets[@]}"
+jeu Installation "$installation" 'JOURNAL_OK 16 fichiers, 13 sauvegardes' "$zips" "${paquets[@]}"
+if (( ${#paquets[@]} == 2 )); then
+ grep -Fq 'Version incompatible pour play/Controls.gd' "$sortie/Installation.log"
+ grep -Fq 'CACHE_OK' "$sortie/Installation.log"
+ grep -Fq 'REPRISE_52E_OK' "$sortie/Refus.log"
+fi
 grep -Fq 'INSTALLATION 1' "$sortie/Installation.log"
 grep -Fq 'RELANCE 0 • Jeu à jour' "$sortie/Installation.log"
+jeu Commandes 150/Controles COMMANDES_OK
 jeu Iska 150/Iska LOCAL_OK
 for m in Test188Bis Test188;do
  jeu "Pilote$m" 150/Temple DUEL_OK "$m"

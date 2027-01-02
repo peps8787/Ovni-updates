@@ -11,6 +11,8 @@ def ajouter(apres,texte):
     global pilote
     assert pilote.count(apres)==1
     pilote=pilote.replace(apres,apres+"\n"+texte)
+# Comme dans Liaison.gd, isoler le compteur Iska des requêtes automatiques de l'école.
+ajouter('var s=root.get_node("ExamenLibre127")', '\troot.get_node("BibliothequeAlina128/Ecole134").prochaine_idee=3600.')
 ajouter("if p.simulation:","\t\t\tassert(p.export_json.disabled and p.rapport148a().is_empty())")
 ajouter("var premier_plan=p.plan147.duplicate(true)", """	assert(not p.export_json.disabled)
 	var retenu=p.rapport148a().banc_3d

@@ -2,6 +2,12 @@
 
 [Procédure sur téléphone](JT-correctifs.md) · [Banc de test](../tests/150/README.md) · [Diff des scripts existants](../outils/150/mission.diff)
 
+## Reprise automatique de la 150 sur les commandes 52e
+
+Le refus de `play/Controls.gd` correspond à la variante 52e (empreinte `2de2a46c…`). La 150 initiale exigeait `cc78a395…`. Le [constructeur](../outils/150/compat52e.py) rejoue le parcours historique et applique les cinq insertions de pilotage sur les passages communs. Le panneau FPS et la gestion de la visibilité de 52e sont conservés. Le résultat commence par `6e2cb4a8…`. Utiliser cette seconde base pour tester les prochains correctifs qui touchent les commandes.
+
+[150-Compat-52e.zip](../correctifs/150-Compat-52e.zip) garde le prérequis 149, l’identifiant `150-iska-8c3d985e50a5` et les quinze autres fichiers de la 150. Le refus du premier ZIP peut rester visible dans le journal technique. Le bilan final du lanceur fait foi. Une 150 déjà installée conserve son journal et ses sauvegardes. Aucun changement de relais pour cette reprise.
+
 ## Quelle version installer
 
 La 145 introduit la plage. La suite publique passe par 146, 147, 148, 148a et 149. La capture associe un atelier 149 à un relais 148. Le ZIP 150 exige `149-iska-dae3a58cf9d3`. Le lanceur sauvegarde 13 scripts et en ajoute trois. Il ne modifie ni les modèles 3D, ni le lanceur, ni Guardian, ni les poids neuronaux.
