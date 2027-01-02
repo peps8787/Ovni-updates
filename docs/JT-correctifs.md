@@ -1,3 +1,7 @@
+# 151b · Construction directe sur Iska
+
+Dans Mon atelier, Création construit immédiatement un terrain local et cadre le premier objet. Les dimensions choisies déterminent les caisses, les générateurs décoratifs et les barricades. Le projet distant peut remplacer cette première construction. Le jeu garde le meilleur essai validé et STOP revient au dernier plan validé. Test 3D lance le combat. Mission originale reste sans aménagement.
+
 # 151a · Création sur Iska
 
 Dans **Mon atelier**, **Création** commence un nouveau projet. Le jeu vérifie les trois vagues en arrière-plan et indique la progression. **STOP** garde le dernier projet validé. Attends **Test 3D prêt** puis touche **Test 3D** pour jouer. Le journal reste accessible séparément.

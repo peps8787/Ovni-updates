@@ -12,6 +12,8 @@ if sans_lecture:
     pilote=pilote.replace("p.apercu148 and p.unites148 and not p.armee.visible and not p.fx.visible",
                           "not p.bataille and not p.relief148 and p.essai.disabled and p.jouer.disabled")
     pilote=pilote.replace("and not p.apercu148 and not p.unites148","and not p.bataille")
+if sans_lecture and "construire151b" in (Path(sys.argv[1])/"iska/Plage.gd").read_text():
+    pilote=pilote.replace("not p.relief148 and", "p.relief148.is_inside_tree() and")
 def ajouter(apres,texte):
     global pilote
     assert pilote.count(apres)==1
