@@ -1,3 +1,7 @@
+# 150a · Bouton NAVETTE
+
+Après **Mise facile → vérifier maintenant**, ferme et rouvre le projet sans enregistrer les anciens scripts. Sur le parvis de V188 et V188 bis, touche **NAVETTE** en haut à droite de **Bonus**. Le bouton **Observer navettes** sert à regarder les appareils. La 150a exige la 150 et restaure aussi les commandes du Temple si les scripts 149 connus ont été remis en place.
+
 # JT des correctifs · 150
 
 ### Si la 150 a été refusée sur `play/Controls.gd` (empreinte `2de2a46c…`)
