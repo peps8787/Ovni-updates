@@ -1,3 +1,5 @@
+> **149** · Lire la [passation de l’escouade](docs/Passation149.md) et les [contrôles](tests/149/README.md). Conserver le tir indépendant de la caméra, le choix du départ et la séparation des carnets de la variante, du joueur et de l’équipe. Tester les deux versions de Guardian et les trois parcours de victoire.
+
 > **148a** · Lire la [passation de l’export Iska](docs/Passation148a.md) et les [contrôles](tests/148a/README.md). Conserver le format OVNI-Iska-1, l’association des résultats au projet sélectionné, le fonctionnement hors ligne et le relais 148. Préserver les archives 147 et les deux variantes Guardian.
 
 > **148** · Lire la [passation de l’atelier Iska](docs/Passation148.md) et les [contrôles](tests/148/README.md). Conserver le budget choisi par séance sans pause imposée, les retours du banc, les tickets signés, STOP, le quota commun, les plans 147, la mission originale et les deux variantes Guardian. Les abris et règles restent des données bornées. Garder les ZIP et relais publiés intacts.

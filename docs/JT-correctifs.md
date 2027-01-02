@@ -1,4 +1,12 @@
-# JT des correctifs · 148a
+# JT des correctifs · 149
+
+## 149 · Ton personnage et l’équipe d’Alina sur Iska
+
+1. **Mise facile → Vérifier maintenant**, puis rouvre le projet. Garde le relais 148 si tu l’utilises pour la création. Tu peux jouer à cette mission hors ligne.
+2. Ouvre **ISKA • Bataille de la plage → Assaut Bleu +**. Le bouton de droite affiche le mode choisi. Touche **Vol • équipe** une fois pour afficher **À pied • équipe**, puis **Jouer**.
+3. Sur la plage, glisse pour regarder autour de toi. Touche **Sabres** pour sortir les deux lames, puis **Blaster** pour reprendre le tir. **Pouvoirs** suspend le temps jusqu’à ton choix. Touche à côté pour fermer.
+4. Si tu pars en vol, tu peux toucher **Descendre** ou rester aux commandes. Décale la navette quand un char te vise. Après le combat, survole le cercle pendant qu’Alina prend le poste avec toi. En **Vol • solo**, descends pour capturer le poste.
+5. Pour reprendre le projet d’Alina, touche **Mon atelier → Test 3D**. **Export JSON** donne le plan sélectionné et ses résultats. Termine la partie avant l’export pour inclure son bilan.
 
 ## 148a · Exporter le projet d’Alina sur Iska
 

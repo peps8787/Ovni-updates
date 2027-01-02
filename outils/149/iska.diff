@@ -1,0 +1,467 @@
+--- a/atelier128/Extension.gd
++++ b/atelier128/Extension.gd
+@@ -63,2 +63,2 @@
+-			if titre is Label and titre.text.begins_with("CHRONOS") and titre.text!="CHRONOS   /   148a":
+-				titre.text="CHRONOS   /   148a"
++			if titre is Label and titre.text.begins_with("CHRONOS") and titre.text!="CHRONOS   /   149":
++				titre.text="CHRONOS   /   149"
+--- a/iska/Front146.gd
++++ b/iska/Front146.gd
+@@ -8,0 +9 @@
++	var immobilise=0
+@@ -187,0 +189 @@
++	if u.immobilise>tick:return
+@@ -229,0 +232 @@
++			if s.immobilise>tick:continue
+--- a/iska/Mission146.gd
++++ b/iska/Mission146.gd
+@@ -36,0 +37,8 @@
++var equipe=preload("res://iska/Equipe149.gd").new()
++var pouvoirs=preload("res://iska/Pouvoirs149.gd").new()
++var sauve149=true
++var verrou149=-1
++var point149:Vector3
++var esquives149=0
++var helitreuillage=false
++
+@@ -52,0 +61,10 @@
++	add_child(pouvoirs)
++	pouvoirs.installer(self)
++	add_child(equipe)
++	if p.depart149==1:
++		debut=position_pilote
++		position_pilote=Vector3(0,1.65,11)
++		mode=Mode.SOL
++		inclinaison=-.08
++		pouvoirs.avancer(.01)
++	if p.depart149!=2:equipe.installer(self)
+@@ -55 +73 @@
+-	annoncer("Pilote le TABA 01  •  Touche une cible ou maintiens Tir",5.)
++	annoncer("Déplace-toi • Glisse pour viser • Pouvoirs" if mode==Mode.SOL else "Glisse pour viser • Maintiens CANON pour tirer",5.)
+@@ -70,0 +89 @@
++	equipe.enregistrer()
+@@ -76 +95 @@
+-	return front.reserve.is_empty() and front.rouges.is_empty() and front.chars==[0,0]
++	return front.reserve.is_empty() and front.rouges.is_empty() and front.chars==[0,0] and pouvoirs.confus.is_empty()
+@@ -108 +127,2 @@
+-	decor.fusil.visible=mode==Mode.SOL
++	decor.fusil.visible=false
++	pouvoirs.cadrer()
+@@ -117,2 +137,15 @@
+-		annoncer("Sol occupé  •  Décale la canonnière")
+-		return
++		# Une corde oblique vers la première zone dégagée, sans traverser une coque.
++		var libre=false
++		if plage.depart149!=2:
++			for r in range(1,17):
++				for j in 16:
++					var v=sol+Vector3.FORWARD.rotated(Vector3.UP,lacet+j*TAU/16.)*.5*r
++					if absf(v.x)>36. or v.z< -37. or v.z>23.:continue
++					if front.libre(v,.8) and front.degage(position_pilote,v) and front.degage(position_pilote+Vector3(.6,0,0),v+Vector3(.6,0,0)):
++						libre=true
++						sol=v
++						break
++				if libre:break
++		if not libre:
++			annoncer("Passage bloqué • Décale la canonnière")
++			return
+@@ -141 +174 @@
+-			annoncer("Au sol  •  Rejoins le cercle de l’avant-poste")
++			annoncer("Au sol • Pouvoirs, sabres et blaster")
+@@ -166,2 +199,2 @@
+-		var pieds=position_pilote-Vector3.UP*1.65
+-		position_pilote=front.marcher(pieds,pas*dt*5.7)+Vector3.UP*1.65
++		var pieds=Vector3(position_pilote.x,0,position_pilote.z)
++		position_pilote=front.marcher(pieds,pas*dt*5.7)+Vector3.UP*(1.65+pouvoirs.hauteur)
+@@ -189,0 +223 @@
++		if large and (angle<.25 or Vector2(ecart.x,ecart.z).dot(Vector2(ray.x,ray.z))<=0.):continue
+@@ -213,3 +247,4 @@
+-		lacet=atan2(-d.x,-d.z)
+-		inclinaison=-.36 if mode==Mode.VOL else -.09
+-		annoncer("En direction du poste" if pret() else "Ligne bloquée  •  Change de position")
++		if pret() and Vector2(d.x,d.z).dot(Vector2(-sin(lacet),-cos(lacet)))>0.:
++			lacet=atan2(-d.x,-d.z)
++			inclinaison=-.36 if mode==Mode.VOL else -.09
++		else:annoncer("Tourne la vue en glissant pour chercher une cible")
+@@ -220,13 +255,9 @@
+-	if dehors:
+-		var orig=cam.project_ray_origin(point)
+-		var distance=clampf((1.-orig.y)/minf(-.01,rayon.y),1.,96.)
+-		rayon=(orig+rayon*distance-position_pilote).normalized()
+-	var cible=chercher(rayon)
+-	if cible!=null:cibler(cible)
+-	else:
+-		lacet=atan2(-rayon.x,-rayon.z)
+-		inclinaison=clampf(asin(rayon.y),-1.42,.9)
+-		positionner()
+-	tirer()
+-
+-func tirer():
++	if (dehors and mode==Mode.VOL) or mode==Mode.SOL:
++		var origine=cam.project_ray_origin(point)
++		var distance=clampf((1.-origine.y)/minf(-.01,rayon.y),cam.position.distance_to(position_pilote)+3.,96.)
++		rayon=(origine+rayon*distance-position_pilote).normalized()
++	# Un tir ne touche jamais au lacet, même en vue externe.
++	if rayon.dot(-regard().z)<.12 or Vector2(rayon.x,rayon.z).dot(Vector2(-sin(lacet),-cos(lacet)))<0.:rayon=-regard().z
++	tirer(rayon)
++
++func tirer(direction=Vector3.ZERO):
+@@ -234,0 +266,4 @@
++	var axe=-regard().z if direction==Vector3.ZERO else direction
++	if not vol and pouvoirs.sabres:
++		pouvoirs.frapper(axe)
++		return
+@@ -236 +270,0 @@
+-	var axe=-regard().z
+@@ -244,5 +278 @@
+-			front.chars[cible]=maxi(0,front.chars[cible]-(2 if vol else 1))
+-			if front.chars[cible]==0:
+-				armee.lourds[cible].rotation.z=.34
+-				armee.base_chars[cible].y=-1.
+-				annoncer("AAT %02d neutralisé"%(cible+1))
++			endommager149(cible,2 if vol else 1)
+@@ -261 +291,3 @@
+-	decor.projectile(position_pilote+regard()*Vector3((-.37 if tirs%2==0 else .37) if vol else .2,-.18,-.78),q,0,vol)
++	var origine=position_pilote+regard()*Vector3(-.37 if tirs%2==0 else .37,-.18,-.78)
++	if not vol:origine=pouvoirs.canon.global_position+pouvoirs.canon.global_basis.y*.56
++	decor.projectile(origine,q,0,vol)
+@@ -268 +300 @@
+-	vie=maxf(0.,vie-degats)
++	vie=maxf(0.,vie-pouvoirs.encaisser(degats))
+@@ -276 +308,3 @@
+-	if precedent!=front.numero or (front.plan and (front.tick==1 or avant!=front.ordres[0])):
++	pouvoirs.pas()
++	equipe.pas()
++	if precedent!=front.numero or (front.plan and avant!=front.ordres[0]):
+@@ -285 +319,2 @@
+-	if front.tick%40==0 and mode!=Mode.DESCENTE:
++	if plage.variante149:anticiper149()
++	elif front.tick%40==0 and mode!=Mode.DESCENTE:
+@@ -293 +328 @@
+-			if c.pos.distance_squared_to(position_pilote)<225. and accessible(centre(c),c):
++			if c.immobilise<=front.tick and c.pos.distance_squared_to(position_pilote)<225. and accessible(centre(c),c):
+@@ -298 +333,2 @@
+-	if pret() and mode==Mode.SOL and distance_poste()<=4.:
++	helitreuillage=pret() and mode==Mode.VOL and equipe.active and distance_poste()<=6. and equipe.au_poste()
++	if helitreuillage or (pret() and mode==Mode.SOL and distance_poste()<=4.):
+@@ -310 +346 @@
+-	if fin or plage.pause:return
++	if fin or plage.pause or hud.palette:return
+@@ -312,0 +349 @@
++	pouvoirs.avancer(dt)
+@@ -328,0 +366,28 @@
++
++
++# Double canon adverse. L'alerte conserve le point visé pendant 16 pas.
++func evite149():
++	return point149.distance_to(position_pilote)>3. or not accessible(centre(verrou149),verrou149)
++
++func anticiper149():
++	if verrou149>=0 and (front.chars[verrou149]<=0 or mode==Mode.DESCENTE):verrou149=-1
++	if front.tick%40==24 and mode!=Mode.DESCENTE:
++		for j in 2:
++			var i=(floori(front.tick/40.)+j)%2
++			if front.chars[i]>0 and accessible(centre(i),i):
++				verrou149=i
++				point149=position_pilote
++				break
++	if verrou149>=0 and front.tick%40==0:
++		if evite149():
++			esquives149+=1
++			decor.projectile(centre(verrou149),point149,1,true)
++		else:subir(centre(verrou149),7)
++		verrou149=-1
++
++func endommager149(cible,points):
++	front.chars[cible]=maxi(0,front.chars[cible]-points)
++	if front.chars[cible]==0:
++		armee.lourds[cible].rotation.z=.34
++		armee.base_chars[cible].y=-1.
++		annoncer("AAT %02d neutralisé"%(cible+1))
+--- a/iska/Observateur.gd
++++ b/iska/Observateur.gd
+@@ -60 +60 @@
+-	var largeurs=[110,108,136,135,174,104]
++	var largeurs=[89,88,121,118,156,82]
+@@ -63 +63 @@
+-	var x=round((size.x-largeur)*.5)
++	var x=round((size.x-largeur)*.5)-14
+@@ -65 +65 @@
+-		choix[i].position=Vector2(x,size.y-75.)
++		choix[i].position=Vector2(x,22.)
+@@ -151,2 +151,2 @@
+-		plaque(size.x*.5-69,22,138,39)
+-		texte(Vector2(size.x*.5-52,48),"EN PAUSE",18,OR)
++		plaque(size.x*.5-69,88,138,39)
++		texte(Vector2(size.x*.5-52,114),"EN PAUSE",18,OR)
+--- a/iska/Plage.gd
++++ b/iska/Plage.gd
+@@ -30 +30 @@
+-	if bataille or not interface.visible:return
++	if bataille or not interface.visible or (variante149 and not test147):return
+@@ -66,0 +67 @@
++	installer149()
+@@ -122,0 +124,5 @@
++		# Laisser Menu IA et STOP accessibles pendant la mission.
++		if service.diag.occupe69(e):
++			if e is InputEventScreenTouch or e is InputEventMouseButton:
++				bataille.hud.lever(e.index if e is InputEventScreenTouch else 100,e.position,true)
++			return
+@@ -190,0 +197 @@
++var copier
+@@ -228 +235 @@
+-	var copier=interface.commande("Copier 120B",copier147,18)
++	copier=interface.commande("Copier 120B",copier147,18)
+@@ -257,0 +265 @@
++	info.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+@@ -285 +293 @@
+-	entete148.text="ALINA    /    ATELIER  148a"
++	entete148.text="ALINA    /    ATELIER  149"
+@@ -324 +332,4 @@
+-	record.visible=not ticket and valide147(meilleur) and meilleur!=plan147
++	if bouton149:
++		bouton149.disabled=not ticket.is_empty()
++		choix149.disabled=bouton149.disabled
++	record.visible=not variante149 and not ticket and valide147(meilleur) and meilleur!=plan147
+@@ -327,0 +339 @@
++	if variante149:return
+@@ -400,0 +413 @@
++	if variante149:return
+@@ -456 +469 @@
+-	entete148.text="ALINA    /    ATELIER  148a"
++	entete148.text="ALINA    /    ATELIER  149"
+@@ -597,0 +611 @@
++	carnet.set_value("iska","details149",bilan149(m))
+@@ -609 +623,2 @@
+-	carnet.save(FICHIER)
++		carnet.set_value("iska","record149",bilan149(m))
++	if carnet.save(VARIANTE149 if variante149 else FICHIER)!=OK:m.sauve149=false
+@@ -779 +794 @@
+-		"format":"OVNI-Iska-1","version_jeu":"148a","utc":Time.get_datetime_string_from_system(true)+"Z",
++		"format":"OVNI-Iska-1","version_jeu":"149","utc":Time.get_datetime_string_from_system(true)+"Z",
+@@ -811,0 +827,5 @@
++		var details=details149(carnet.get_value("iska","details149" if dernier else "record149",[]))
++		if details:doc.test_3d.details=details
++	if variante149:
++		doc.auteur="Alina et Codex"
++		doc.base="Assaut Bleu"
+@@ -863,0 +884,96 @@
++
++# Atelier et variante ont des carnets distincts, même après un record.
++const VARIANTE149="user://percee149.cfg"
++const DEPARTS149=["Vol • équipe","À pied • équipe","Vol • solo"]
++var depart149=0
++var variante149=false
++var retour149=[]
++var bouton149
++var choix149
++
++func percee149():
++	return {"nom":"Percée bleue","intention":"Franchir les trois lignes et tenir le cercle avec Alina.",
++		"renfort":30,"groupes":[120,115],
++		"vagues":[[[2,80,5,9,2,1],[-3,95,2,7,3,2]],
++			[[1,70,3,8,3,2],[0,100,4,8,4,3]],
++			[[3,85,6,10,1,0],[-2,110,5,9,5,4]]],
++		"abris":[[-8,7,5,2,2,1],[8,7,5,2,2,1],[-6,-3,4,2,1,1],[10,-4,4,2,1,1],
++			[-17,-12,3,3,2,0],[23,-11,4,2,2,0],[-5,-19,4,1,1,2],[6,-25,5,2,1,2]],
++		"regles":[[0,1,0,9,3,4],[1,1,0,16,0,1],[0,2,1,18,2,10],[0,2,0,10,0,-2],
++			[1,2,2,170,3,2],[0,3,0,6,3,3],[1,3,2,160,1,2],[0,3,2,35,0,0]]}
++
++func installer149():
++	bouton149=interface.commande("Assaut Bleu +",basculer149,17)
++	bouton149.name="AssautBleu"
++	choix149=interface.commande(DEPARTS149[0],choisir149,16)
++	choix149.name="DepartIska"
++	for b in [bouton149,choix149]:
++		b.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
++		b.offset_left=-534 if b==bouton149 else 367
++		b.offset_right=b.offset_left+160
++		b.offset_top=-204
++		b.offset_bottom=-156
++		b.add_theme_stylebox_override("normal",interface.style(Color("176090" if b==bouton149 else "124055"),8))
++		b.add_theme_color_override("font_color",Color.WHITE if b==bouton149 else interface.OR)
++	var arbre=get_tree()
++	if arbre.has_meta("retour149"):
++		var etat=arbre.get_meta("retour149")
++		arbre.remove_meta("retour149")
++		depart149=etat[0]
++		choix149.text=DEPARTS149[depart149]
++		if etat[1]:basculer149()
++
++func choisir149():
++	if ticket or bataille:return
++	depart149=(depart149+1)%3
++	choix149.text=DEPARTS149[depart149]
++	info.text=["Canonnière • Descendre pour rejoindre Alina","Sur le sable • Sabres et pouvoirs disponibles","Canonnière • Sans les quatre compagnons"][depart149]
++
++func basculer149():
++	if ticket or bataille:return
++	variante149=not variante149
++	if variante149:
++		retour149=[plan147,carnet,info.text,note148.text,journal148.text]
++		plan147=percee149()
++		carnet=ConfigFile.new()
++		carnet.load(VARIANTE149)
++		entete148.text="ASSAUT BLEU    /    149"
++		note148.text="Ordres d’Alina • 3 vagues\n8 abris et 8 règles de combat"
++		journal148.text="Départ à droite • Touche Vol pour jouer à pied. Évite les tirs des chars dès l’alerte."
++		info.text="Percée bleue • Joue hors ligne avec ton équipe"
++		var bilan=rapport148a().test_3d
++		if bilan:info.text="Dernier essai • %d KO • %d pertes • %d s"%[bilan.adversaires_elimines,bilan.pertes_alliees,bilan.duree_s]
++	else:
++		plan147=retour149[0]
++		carnet=retour149[1]
++		info.text=retour149[2]
++		note148.text=retour149[3]
++		journal148.text=retour149[4]
++		entete148.text="ALINA    /    ATELIER  149"
++		retour149=[]
++	bouton149.text="Mon atelier" if variante149 else "Assaut Bleu +"
++	creation.visible=not variante149
++	budget148.visible=not variante149
++	jouer.visible=not variante149
++	copier.visible=not variante149
++	essai.text="Jouer" if variante149 else "Test 3D"
++	essai.disabled=plan147.is_empty()
++	essai.offset_left=-167 if variante149 else 19
++	essai.offset_right=essai.offset_left+162
++	export_json.offset_left=5 if variante149 else 367
++	export_json.offset_right=export_json.offset_left+162
++	actualiser147()
++	afficher148(plan147)
++
++func bilan149(m):
++	return [maxi(0,["Victoire","TABA abattu","Soldat à terre","Temps écoulé"].find(m.issue)+1),
++		m.front.numero,m.front.chars.count(0),m.esquives149,depart149,m.pouvoirs.utilisations,
++		m.equipe.impacts.duplicate(),m.equipe.soins,m.equipe.essais,m.equipe.style,m.equipe.sessions]
++
++func details149(v):
++	if not v is Array or v.size()!=11 or not ligne148(v.slice(0,6),[0,1,0,0,0,0],[4,3,2,76,2,10000]):return null
++	if not ligne148(v[6],[0,0,0,0],[5000,5000,5000,5000]) or not ligne148(v.slice(7),[0,0,0,0],[1000,5000,1,1000000]):return null
++	return {"issue":["Autre","Victoire","TABA abattu","Soldat à terre","Temps écoulé"][v[0]],
++		"vague":v[1],"chars_detruits":v[2],"esquives":v[3],"depart":DEPARTS149[v[4]],"pouvoirs":v[5],
++		"impacts":{"Alina":v[6][0],"Ahsoka":v[6][1],"B2":v[6][2],"212":v[6][3]},
++		"soins":v[7],"tentatives_sabre":v[8],"formation":["serrée","large"][v[9]],"sessions_equipe":v[10]}
+--- a/iska/Scene146.gd
++++ b/iska/Scene146.gd
+@@ -152,0 +153,7 @@
++			# Retirer du rendu les figurants placés entre l’épaule et la caméra.
++			# Leur collision, leurs tirs et les effectifs restent dans le front.
++			if u.allie and jeu.bataille and jeu.bataille.mode==2:
++				var oeil=jeu.bataille.position_pilote
++				var torse=u.pos+Vector3.UP*1.35
++				var proche=Geometry3D.get_closest_point_to_segment(torse,jeu.cam.position,oeil)
++				if proche.distance_squared_to(torse)<.97:continue
+--- a/iska/Viseur146.gd
++++ b/iska/Viseur146.gd
+@@ -11,0 +12 @@
++var palette=false
+@@ -38,0 +40,2 @@
++		"pouvoirs":return Rect2(size.x-214,size.y-309,182,68)
++		"arme":return Rect2(size.x-214,size.y-230,182,66)
+@@ -58 +61,3 @@
+-		if boite("rejouer").has_point(p):get_tree().reload_current_scene.call_deferred()
++		if boite("rejouer").has_point(p):
++			get_tree().set_meta("retour149",[m.plage.depart149,m.plage.variante149])
++			get_tree().reload_current_scene.call_deferred()
+@@ -59,0 +65,8 @@
++		return
++	if palette:
++		palette=false
++		relacher()
++		if not m.plage.pause:
++			for j in 15:
++				if case149(j).has_point(p):m.pouvoirs.utiliser(j)
++		queue_redraw()
+@@ -68,0 +82,7 @@
++		elif m.mode==m.Mode.SOL and boite("pouvoirs").has_point(p):
++			relacher()
++			palette=true
++			queue_redraw()
++		elif m.mode==m.Mode.SOL and boite("arme").has_point(p):
++			m.pouvoirs.sabres=not m.pouvoirs.sabres
++			m.annoncer("Deux sabres" if m.pouvoirs.sabres else "Blaster",1.3)
+@@ -114,0 +135,4 @@
++		if palette:
++			palette=false
++			queue_redraw()
++			return
+@@ -115,0 +140,4 @@
++			KEY_TAB:
++				if m.mode==m.Mode.SOL:pression(100,boite("pouvoirs").get_center())
++			KEY_F:
++				if m.mode==m.Mode.SOL and not m.plage.pause:m.pouvoirs.sabres=not m.pouvoirs.sabres
+@@ -120,0 +149 @@
++				if m.mode!=m.Mode.VOL or m.plage.pause:return
+@@ -128,0 +158 @@
++		palette=false
+@@ -146 +176,3 @@
+-	if not m.pret():return "Protège le débarquement   •   %d / 350"%m.front.morts
++	if not m.pret():return "Plage   •   %d KO   •   %d ralliés"%[m.front.morts,m.pouvoirs.allies.size()]
++	if m.mode==m.Mode.VOL and m.equipe.active:
++		return "Couvre Alina   •   %.1f s"%(4.-m.capture) if m.helitreuillage else "Survole le cercle avec Alina   •   %d m"%ceili(m.distance_poste())
+@@ -159,0 +192,4 @@
++	if not m.sauve149:txt(c+Vector2(-330,71),"Sauvegarde incomplète",16,ROUGE,660)
++	elif m.equipe.active:
++		var e=m.equipe
++		txt(c+Vector2(-330,71),"Impacts   •   Alina %d    Ahsoka %d    B2 %d    212 %d    /    Soins %d"%(e.impacts+[e.soins]),16,MENTHE,660)
+@@ -183,0 +220,3 @@
++	if m.equipe.active:
++		for n in m.equipe.membres:
++			if n.visible:point_radar(n.position,3.8,Color("79dcff"))
+@@ -206 +245,7 @@
+-	if f.plan:
++	if m.equipe.active:
++		var e=m.equipe
++		fond(Rect2(22,333,255,86),MER)
++		txt(Vector2(36,357),"ALINA   /   "+("SERRÉE" if e.style==0 else "LARGE")+"   •   %d"%(e.sessions+1),16,MENTHE)
++		txt(Vector2(36,383),"Alina %d   •   Ahsoka %d"%[e.impacts[0],e.impacts[1]],16)
++		txt(Vector2(36,407),"B2  %d    212  %d    Soins  %d"%[e.impacts[2],e.impacts[3],e.soins],16,GRIS)
++	elif f.plan:
+@@ -221,3 +266,11 @@
+-		txt(c+Vector2(-300,66),"Au sol, rejoins le cercle après la dernière vague.",20,CLAIR,600)
+-		return
+-	if m.duree_message>0.:
++		var aide="À pied, rejoins le cercle après la dernière vague."
++		if m.equipe.active and m.mode==m.Mode.VOL:aide="Survole le cercle pour laisser Alina prendre le poste."
++		txt(c+Vector2(-300,66),aide,20,CLAIR,600)
++		return
++	if m.verrou149>=0:
++		var ok=m.evite149()
++		var t=(40-f.tick%40)*.1
++		fond(Rect2(c.x-236,120,472,54),Color("0a453eeb" if ok else "852f23ed"))
++		txt(Vector2(c.x-236,151),"AAT 0%d   •   %s   •   %.1f s"%[m.verrou149+1,"Hors de visée" if ok else "Décale-toi de 3 m",t],20,CLAIR,472)
++		draw_rect(Rect2(c.x-227,163,454*t/1.6,4),MENTHE if ok else OR)
++	elif m.duree_message>0.:
+@@ -250 +303,2 @@
+-	bouton("tir","TIR" if m.mode==m.Mode.SOL else "CANON",Color("ac523a") if feu else Color("096653"))
++	var attaque="SABRES" if m.pouvoirs.sabres else "TIR"
++	bouton("tir",attaque if m.mode==m.Mode.SOL else "CANON",Color("ac523a") if feu else Color("096653"))
+@@ -253 +307 @@
+-		bouton("rappel","Rappel",Color("8a5227"))
++		bouton("rappel","Descendre",Color("8a5227"))
+@@ -255,0 +310,24 @@
++	else:
++		bouton("arme","Blaster" if m.pouvoirs.sabres else "Sabres",Color("184661"))
++		bouton("pouvoirs","Pouvoirs  %d"%int(m.pouvoirs.energie),Color("265180"))
++		if palette:grimoire149()
++
++func case149(i):
++	return Rect2(size*.5+Vector2(-395+(i%5)*160,-122+floori(i/5.)*86),Vector2(150,76))
++
++func grimoire149():
++	draw_rect(Rect2(Vector2.ZERO,size),Color("03101bb3"))
++	var c=size*.5
++	fond(Rect2(c-Vector2(420,211),Vector2(840,422)),MER)
++	var p=m.pouvoirs
++	txt(c+Vector2(-394,-163),"POUVOIRS    /    %d DE FORCE"%int(p.energie),22,MENTHE)
++	txt(c+Vector2(137,-163),"Touche à côté pour fermer",17,GRIS)
++	for i in 15:
++		var b=case149(i)
++		var disponible=p.energie>=p.COUTS[i] and p.recharge<=0.
++		var nom="Ralliement" if i==10 else p.NOMS[i]
++		var couleur=[Color("155777"),Color("216252"),Color("504786")][floori(i/5.)]
++		fond(b,couleur if disponible else Color("27323d"))
++		txt(b.position+Vector2(0,33),nom,19,CLAIR if disponible else GRIS,150)
++		txt(b.position+Vector2(0,60),"7 / s" if i==6 else str(p.COUTS[i]),16,OR,150)
++	txt(c+Vector2(-395,179),"Temps suspendu   •   Choisis un pouvoir pour reprendre",18,GRIS,790)
