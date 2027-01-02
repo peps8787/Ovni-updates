@@ -1,0 +1,31 @@
+name: Publier la variante 121y avant la 150a
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/reprise150.yml', 'compatibilite/150-Compat-121y.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reprise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Ajouter la variante à la publication 52e sans remplacer les fichiers existants
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive=compatibilite/150-Compat-121y.zip
+          somme=b90097d89f7b9de44951e230a558ffc1a1a5ea5b4e0f908658e4e118386ad601
+          echo "$somme  $archive" | sha256sum -c -
+          tag=maj-38d1f0e7b282b487
+          gh release view "$tag" --json assets --jq '.assets[].name' > noms
+          grep -Fxq 150-Compat-52e.zip noms
+          if ! grep -Fxq 150-Compat-121y.zip noms; then
+            gh release upload "$tag" "$archive"
+          fi
+          gh release download "$tag" --pattern 150-Compat-121y.zip --dir "$RUNNER_TEMP"
+          cmp "$archive" "$RUNNER_TEMP/150-Compat-121y.zip"
