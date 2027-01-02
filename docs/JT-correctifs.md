@@ -1,3 +1,5 @@
+**[JT officiel de la bataille d’Iska](JT-Iska.md)** — Campagne, fronts indépendants et ordre de développement des trois batailles.
+
 # 156 · Iska · Plage de Nacre
 
 Dans **Mise facile → Vérifier maintenant**, laisse terminer la file puis ferme et rouvre le projet Godot. La plage passe de 96 à 300 m de long. Le chemin entre la lisière et la porte passe de 62 à 124 m. Dans **Plan**, dézoome et fais glisser la carte pour suivre la côte. Le relais reste celui de la 155.

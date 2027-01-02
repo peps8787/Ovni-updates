@@ -1,3 +1,5 @@
+Pour toute intervention sur Iska, lire en premier le [JT officiel de la bataille d’Iska](docs/JT-Iska.md). Il fixe la vision de la campagne et les priorités pour les prochaines IA.
+
 ## 153 · Iska, plage de Nacre
 
 Lire le [journal JK](docs/JK-Iska-153.md), la [passation 153](docs/Passation153.md) et les [contrôles](tests/153/README.md). Travailler en priorité depuis la plage jouable et les rangs des soldats. Vérifier la mission classique, le plan local et une opération générée. Préserver les anciennes archives, les variantes de commandes, les protections et les sauvegardes.
