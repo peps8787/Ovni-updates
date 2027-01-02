@@ -1,0 +1,37 @@
+
+# Les deux plages gardent leurs propres limites et ressources. Une seule est chargée.
+const VERSION_PLAGE = @VERSION@
+var changement157=false
+
+func installer157():
+	for numero in [1,2]:
+		var b=interface.commande("Version %d"%numero,choisir157.bind(numero),18)
+		b.name="VersionIska%d"%numero
+		b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		b.offset_left=-296+(numero-1)*141
+		b.offset_right=b.offset_left+133
+		b.offset_top=85
+		b.offset_bottom=136
+		if numero==VERSION_PLAGE:
+			for etat in ["normal","hover","pressed"]:
+				b.add_theme_stylebox_override(etat,interface.style(interface.OR,7))
+				b.add_theme_color_override("font_"+etat+"_color",interface.couronne)
+			b.add_theme_color_override("font_color",interface.couronne)
+	if plan147.has("operation") and not variante149:
+		afficher148({})
+		info.text="Version %d • Mission originale pour jouer sur cette plage"%VERSION_PLAGE
+
+func choisir157(numero):
+	if bataille or changement157:return
+	if ticket:
+		info.text="Arrête la création en cours avant de changer de plage."
+		return
+	if numero==VERSION_PLAGE:
+		if not variante149:afficher148({} if plan147.has("operation") else plan147)
+		cadrer(0)
+		return
+	attente150=-1.
+	changement157=true
+	get_tree().set_meta("retour149",[depart149,variante149])
+	var scene="res://iska/PlageV1.tscn" if numero==1 else "res://iska/Plage.tscn"
+	get_tree().change_scene_to_file.call_deferred(scene)
