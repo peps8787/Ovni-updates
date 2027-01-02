@@ -19,3 +19,9 @@ Chaque réponse propose des ordres par camp et par vague, un horaire de renfort,
 - La sauvegarde `user://iska147.cfg` reste compatible avec les plans à trois champs. Chaque meilleur candidat de la séance est enregistré immédiatement. Test 3D arrête une éventuelle recherche et lance le projet validé. Meilleur plan retrouve la meilleure partie terminée, classée d’abord par victoire. Les futures consignes utilisent les mesures sans réentraîner le modèle.
 
 Lire les [contrôles et limites](../tests/148/README.md) et la [procédure téléphone](JT-correctifs.md).
+
+## Publication
+
+Le [workflow 53220491831](https://github.com/peps8787/Ovni-updates/actions/runs/53220491831) a publié le [correctif 148](https://github.com/peps8787/Ovni-updates/releases/tag/maj-74c68e8f28b28c85) du commit 984b793 sur Mise facile. ZIP de 27 849 octets, SHA-256 `74c68e8f28b28c85271e00ff05423fadf80604e39631a1be928129d017383179`. L’installation depuis la 147 sur les deux variantes et l’enchaînement depuis la 142 standard ont abouti. Voir les [résultats du banc](../tests/148/resultats/).
+
+Les anciens écrans du téléphone confirment l’accès au 120B pour les gestes. Ils ne constituent pas une mesure de la 148. Les réponses aux essais de création d’Iska sur Linux ont été simulées. Vérifier la première séance réelle sur Android avec le nouveau relais. Ne demander aucun jeton ni code d’association.
