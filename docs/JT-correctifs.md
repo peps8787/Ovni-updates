@@ -1,4 +1,12 @@
-# JT des correctifs · 148
+# JT des correctifs · 148a
+
+## 148a · Exporter le projet d’Alina sur Iska
+
+1. Dans **Mise facile → Vérifier maintenant**, installe la mise à jour et rouvre le projet. Si tu as déjà le relais 148, garde-le.
+2. Ouvre **ISKA • Bataille de la plage**. Termine la création ou touche **STOP** pour conserver le dernier projet validé. Pour inclure ton résultat, termine une partie avec **Test 3D** puis reviens à la plage.
+3. Touche **Export JSON** à droite de **Copier 120B**. Le jeu enregistre le plan sélectionné dans **Téléchargements**, sous le nom `Iska_Alina_…json`. Si Android refuse ce dossier, le jeu indique le résultat et propose la copie du texte lorsque le presse-papiers est disponible.
+
+Le fichier décrit les abris, les ordres et les vagues, avec les mesures disponibles pour ce plan. Les anciennes sauvegardes peuvent ne pas avoir de mesures de simulation. L’export fonctionne hors ligne, sans consommer de neurones.
 
 ## 148 · Alina aménage la plage et teste ses changements
 

@@ -1,0 +1,106 @@
+
+# Export manuel uniquement. Le plan affiché est celui de Test 3D.
+# Les trois champs des archives 147 restent valides, sans abris ni règles.
+var export_json
+
+func mesures_banc148a():
+	var banc=carnet.get_value("iska","banc148a",[])
+	if banc is Array and banc.size()==2 and banc[0]==plan147:return banc[1]
+	if carnet.get_value("iska","meilleur",{})==plan147:
+		return carnet.get_value("iska","banc_record148a",[])
+	return []
+
+func rapport148a():
+	if ticket or bataille or not valide147(plan147):return {}
+	# Liste fermée de champs. Aucun export global de ConfigFile ou de l'association.
+	var p={"nom":plan147.nom,"renfort":int(plan147.renfort),"vagues":entiers148(plan147.vagues)}
+	if plan147.has("abris"):
+		p.intention=plan147.intention
+		for k in ["abris","groupes","regles"]:p[k]=entiers148(plan147[k])
+	var g=p.get("groupes",[120,115])
+	var doc={
+		"format":"OVNI-Iska-1","version_jeu":"148a","utc":Time.get_datetime_string_from_system(true)+"Z",
+		"carte":"Iska • Plage de Nacre","auteur":"Alina","moteur":"GPT-OSS 120B",
+		"plan":p,"effectifs_adverses":[g[0],g[1],350-g[0]-g[1]],
+		"meilleur_plan":carnet.get_value("iska","meilleur",{})==plan147,
+		"banc_3d":null,"test_3d":null,
+		"legende":{
+			"unites":"Mètres et secondes. Le nord correspond aux z décroissants.",
+			"objectif_xz":[0,-29],
+			"renfort":"Arrivée prévue de la navette, anticipée à 24 pertes alliées",
+			"vagues":"Ordres des alliés puis des adversaires pour chaque vague",
+			"ordre":["axe_x","largeur_pourcent","avance","cadence_sur_10","ecartement","repli"],
+			"groupes":"Effectifs adverses des deux premières vagues sur 350",
+			"abris":["centre_x","centre_z","largeur","profondeur","hauteur","couleur"],
+			"couleurs":["orange","turquoise","jaune"],
+			"regles":["camp","vague","condition","seuil","action","valeur"],
+			"camps":["alliés","adversaires"],"vague_0":"Toutes les vagues",
+			"conditions":["secondes de vague >= seuil","pertes du camp >= seuil","ennemis présents <= seuil"],
+			"actions":["axe_x","avance","cadence_sur_10","ecartement"]
+		}
+	}
+	# N'associer ni le dernier brouillon ni la partie d'un autre projet au plan choisi.
+	var s=mesures_banc148a()
+	if ligne148(s,[1,0,0,0,0,0,0],[3,350,203,5000,5000,10,12]):
+		doc.banc_3d={"duree_s":90,"essai_retenu":s[0],"adversaires_elimines":s[1],"pertes_alliees":s[2],
+			"tirs_allies":s[3],"tirs_adverses":s[4],"regles_declenchees":s[5],"abris_deplaces":s[6]}
+	var b=[]
+	var dernier=carnet.get_value("iska","teste",{})==plan147
+	if dernier:b=carnet.get_value("iska","bilan",[])
+	elif doc.meilleur_plan:b=carnet.get_value("iska","bilan_record148a",[])
+	if ligne148(b,[0,0,0,0,0,0],[350,203,301,100000,100000,1]):
+		doc.test_3d={"source":"derniere_partie" if dernier else "meilleure_partie",
+			"adversaires_elimines":b[0],"pertes_alliees":b[1],"duree_s":b[2],
+			"tirs_joueur":b[3],"touches_joueur":b[4],"victoire":b[5]==1}
+	return doc
+
+func enregistrer148a(dossier,nom,contenu):
+	if not dossier.is_absolute_path() or not DirAccess.dir_exists_absolute(dossier):return ""
+	var chemin=dossier.path_join(nom+".json")
+	var numero=1
+	while FileAccess.file_exists(chemin) or DirAccess.dir_exists_absolute(chemin):
+		numero+=1
+		chemin=dossier.path_join(nom+"_"+str(numero)+".json")
+	var fichier=FileAccess.open(chemin,FileAccess.WRITE)
+	if not fichier:return ""
+	fichier.store_string(contenu)
+	fichier.flush()
+	var ok=fichier.get_error()==OK
+	fichier.close()
+	if ok and FileAccess.get_file_as_string(chemin)==contenu:return chemin
+	# Le fichier vient d'être créé par cette opération.
+	DirAccess.remove_absolute(chemin)
+	return ""
+
+func exporter148a():
+	var doc=rapport148a()
+	if doc.is_empty():return
+	var contenu=JSON.stringify(doc,"\t",false,true)+"\n"
+	var nom="Iska_Alina_"+doc.utc.replace(":","-")
+	var tel=OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+	if OS.has_feature("android") and not tel.is_absolute_path():tel="/storage/emulated/0/Download"
+	if OS.has_feature("linux") and not tel.is_absolute_path():tel=OS.get_environment("HOME").path_join("Downloads")
+	var chemin=enregistrer148a(tel,nom,contenu)
+	if chemin:
+		info.text="Téléchargements • "+chemin.get_file()
+		return
+	# Si Android refuse le répertoire partagé, proposer aussi une copie explicite.
+	chemin=enregistrer148a(ProjectSettings.globalize_path("res://"),nom,contenu)
+	if not chemin:chemin=enregistrer148a(ProjectSettings.globalize_path("user://"),nom,contenu)
+	info.text="Exporté • "+chemin.get_file() if chemin else "Impossible d’enregistrer le fichier"
+	var boite=AcceptDialog.new()
+	boite.title="Export JSON • Iska"
+	boite.dialog_autowrap=true
+	boite.dialog_text="Téléchargements inaccessible.\n"+("Fichier enregistré dans\n"+chemin if chemin else "Aucun fichier enregistré.")
+	boite.ok_button_text="Fermer"
+	if DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD):
+		boite.add_button("Copier le JSON",true,"copier")
+		boite.custom_action.connect(func(action):
+			if action=="copier":
+				DisplayServer.clipboard_set(contenu)
+				info.text="JSON copié • "+doc.plan.nom
+				boite.hide()
+		)
+	interface.add_child(boite)
+	boite.popup_centered(Vector2i(610,280))
+	boite.visibility_changed.connect(boite.queue_free,CONNECT_ONE_SHOT)
