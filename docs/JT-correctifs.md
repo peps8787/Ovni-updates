@@ -1,3 +1,7 @@
+# 154 · Traversée d’Iska et Groq
+
+[Relais, parcours et préparation des textures](Passation154.md)
+
 # 153 · Bataille d’Iska • Plage de Nacre
 
 Dans **Mise facile → Vérifier maintenant**, laisse terminer l’installation puis ferme et rouvre le projet Godot. Ouvre la bataille d’Iska. La plage classique s’ouvre sur le rivage avec la forêt derrière les troupes. Le bouton de vue générale conserve le plan large. Le relais reste en 152b. Aucune commande Termux supplémentaire.

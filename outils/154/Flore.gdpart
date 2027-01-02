@@ -1,0 +1,56 @@
+
+# Feuilles plissées à nervure centrale. Un lot par espèce, sans transparence.
+func sous_bois154():
+	var rng=RandomNumberGenerator.new()
+	rng.seed=154
+	for espece in 3:
+		var t=SurfaceTool.new()
+		t.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var base=[Color("256753"),Color("558333"),Color("246754")][espece]
+		for j in 13:
+			var a=j*2.39996
+			var axe=Vector3(cos(a),0,sin(a))
+			var flanc=axe.cross(Vector3.UP)
+			var rayon=1.1-.065*j
+			var h=.62+.066*j
+			var ancien=[Vector3.ZERO,Vector3.ZERO,Vector3.ZERO]
+			var teinte=base.lightened(rng.randf_range(.0,.18))
+			if espece==2 and j>=10:teinte=Color("f68b43")
+			for k in range(1,7):
+				var u=k/6.
+				var milieu=axe*(rayon*u)+Vector3.UP*(h*u+.32*sin(PI*u)-rayon*.43*u*u)
+				var largeur=[.16,.063,.113][espece]*pow(sin(PI*u),.8) if k<6 else 0.
+				var bord=milieu-Vector3.UP*largeur*.4
+				var suivant=[bord-flanc*largeur,milieu,bord+flanc*largeur]
+				for face in 2:
+					for idx in [0,1,3,1,4,3]:
+						var col=face+idx%3
+						t.set_color(teinte.lightened(.13 if col==1 else 0.).darkened(.38*(1.-u)))
+						t.add_vertex(ancien[col] if idx<3 else suivant[col])
+				ancien=suivant
+		t.generate_normals()
+		var lot=MultiMesh.new()
+		lot.transform_format=MultiMesh.TRANSFORM_3D
+		lot.mesh=t.commit()
+		var matiere=StandardMaterial3D.new()
+		matiere.vertex_color_use_as_albedo=true
+		matiere.vertex_color_is_srgb=true
+		matiere.cull_mode=BaseMaterial3D.CULL_DISABLED
+		matiere.roughness=.84
+		lot.mesh.surface_set_material(0,matiere)
+		var poses=[]
+		for i in 64:
+			var p=Vector3(rng.randf_range(47.,53.),0,rng.randf_range(-95.,26.))
+			if i<18:p=Vector3((1. if i%3 else -1.)*rng.randf_range(7.,32.),0,(-46. if i%2 else -73.)+rng.randf_range(-3.,3.))
+			if i>=56:p=[Vector3(-18,0,-24),Vector3(16,0,-17),Vector3(19.1,0,4),Vector3(14.9,0,-3.7)][i%4]
+			for q in 3:
+				var s=rng.randf_range(.46,1.52) if i<56 else rng.randf_range(.21,.52)
+				var pos=p+Vector3(rng.randf_range(-1.6,1.6),-.035,rng.randf_range(-1.6,1.6))
+				poses.append(Transform3D(Basis(Vector3.UP,rng.randf_range(0,TAU)).scaled(Vector3.ONE*s),pos))
+		lot.instance_count=poses.size()
+		for i in poses.size():lot.set_instance_transform(i,poses[i])
+		var plante=MultiMeshInstance3D.new()
+		plante.name=["Calatheas","Herbes","Bromelias"][espece]
+		plante.multimesh=lot
+		plante.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		plage.get_node("Littoral").add_child(plante)
