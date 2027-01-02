@@ -1,0 +1,418 @@
+const FICHIER="user://iska147.cfg"
+var carnet=ConfigFile.new()
+var plan147={}
+var test147=false
+var record
+var simulation
+var incidents147=0
+var creation
+var essai
+var info
+var ticket=""
+var sceau=""
+var service
+var client
+var requete
+var debut147=0
+
+var budget148
+var limite148=2
+var tour148=0
+var edition148=[]
+var mesures148=[]
+var terrain148=[]
+var fixes148=[]
+var rang148=-100000
+var retenu148=0
+var sauve148=true
+var chiffres_retenus148=""
+var entete148
+var note148
+var journal148
+var lignes148=[]
+
+func installer147():
+	add_to_group("iska147")
+	service=get_node("/root/ExamenLibre127")
+	carnet.load(FICHIER)
+	var plan=carnet.get_value("iska","plan",{})
+	if valide147(plan):plan147=plan
+	jouer.text="Mission originale"
+	jouer.add_theme_font_size_override("font_size",18)
+	jouer.offset_left=-362
+	jouer.offset_right=-167
+	creation=interface.commande("Création",creer147,19)
+	essai=interface.commande("Test 3D",tester147,19)
+	var copier=interface.commande("Copier 120B",copier147,18)
+	var i=0
+	for b in [creation,essai,copier]:
+		b.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		b.offset_left=-155+174*i
+		b.offset_right=b.offset_left+162
+		b.offset_top=-150
+		b.offset_bottom=-92
+		i+=1
+	essai.disabled=plan147.is_empty()
+	essai.add_theme_stylebox_override("normal",interface.style(Color("08645b"),9))
+	creation.add_theme_stylebox_override("normal",interface.style(Color("154e6b"),9))
+	record=interface.commande("Meilleur plan",reprendre147,17)
+	record.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	record.offset_left=203
+	record.offset_right=355
+	record.offset_top=-196
+	record.offset_bottom=-154
+	info=Label.new()
+	interface.add_child(info)
+	info.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	info.offset_left=-365
+	info.offset_right=365
+	info.offset_top=-200
+	info.offset_bottom=-154
+	info.add_theme_stylebox_override("normal",interface.style(interface.MARINE,8))
+	info.add_theme_font_size_override("font_size",17)
+	info.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	info.clip_text=true
+	budget148=interface.commande("120B × 2",changer148,18)
+	budget148.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	budget148.offset_left=-534
+	budget148.offset_right=-374
+	budget148.offset_top=-150
+	budget148.offset_bottom=-92
+	budget148.add_theme_color_override("font_color",interface.OR)
+	var bloc=PanelContainer.new()
+	interface.add_child(bloc)
+	bloc.position=Vector2(22,246)
+	bloc.size=Vector2(304,0)
+	bloc.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	var fond=interface.style(interface.MARINE,10)
+	fond.content_margin_left=15
+	fond.content_margin_right=15
+	fond.content_margin_top=12
+	fond.content_margin_bottom=14
+	bloc.add_theme_stylebox_override("panel",fond)
+	var texte=VBoxContainer.new()
+	texte.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	bloc.add_child(texte)
+	texte.add_theme_constant_override("separation",7)
+	entete148=legende148(texte,interface.OR,16)
+	note148=legende148(texte,interface.BLANC,17)
+	journal148=legende148(texte,Color("79ddcf"),16)
+	entete148.text="ALINA    /    ATELIER  148"
+	actualiser147()
+	afficher148(plan147)
+	resumer148()
+	info.text="Ajuste les appels avec 120B × 2 puis lance Création" if essai.disabled else "GPT-OSS 120B • "+plan147.nom+" • Test 3D prêt"
+
+func legende148(parent,c,taille):
+	var l=Label.new()
+	parent.add_child(l)
+	l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size",taille)
+	l.add_theme_color_override("font_color",c)
+	l.max_lines_visible=5
+	return l
+
+func resumer148():
+	if plan147.has("abris"):
+		note148.text=plan147.nom+"   •   %d abris, %d règles"%[plan147.abris.size(),plan147.regles.size()]
+		if plan147.intention:note148.text+="\n"+plan147.intention
+	else:
+		note148.text="Alina aménage la plage, écrit les ordres et teste trois vagues dans le jeu."
+	if not lignes148:
+		journal148.text="Plafond de la séance • %d × 120B.\nSTOP garde le dernier projet validé."%limite148
+
+func tracer148(texte):
+	lignes148.append(texte)
+	if lignes148.size()>4:lignes148.pop_front()
+	journal148.text="\n".join(lignes148)
+
+func changer148():
+	if ticket:return
+	limite148=limite148%3+1
+	budget148.text="120B × %d"%limite148
+	info.text="Création • plafond de la séance • %d × 120B"%limite148
+	resumer148()
+
+func actualiser147():
+	var meilleur=carnet.get_value("iska","meilleur",{})
+	record.visible=not ticket and valide147(meilleur) and meilleur!=plan147
+	info.offset_right=195 if record.visible else 365
+
+func reprendre147():
+	var meilleur=carnet.get_value("iska","meilleur",{})
+	if ticket or not valide147(meilleur):return
+	plan147=meilleur
+	carnet.set_value("iska","plan",plan147)
+	var ok=carnet.save(FICHIER)==OK
+	actualiser147()
+	afficher148(plan147)
+	lignes148.clear()
+	resumer148()
+	info.text="Meilleur plan • "+plan147.nom+(" • Test 3D prêt" if ok else " • en mémoire seulement")
+
+func copier147():
+	DisplayServer.clipboard_set(preload("res://auto134/Modeles.gd").COMMANDE_32B)
+	info.text="Commande 148 copiée • Ctrl+C dans Termux puis colle une fois"
+
+func valide147(p):
+	if not p is Dictionary or p.size() not in [3,7] or not p.get("nom") is String:return false
+	if p.nom.length()>28 or p.nom.strip_edges().length()<3:return false
+	var nom=RegEx.new()
+	if nom.compile("^[a-zA-ZÀ-ÖØ-öø-ÿ ]+$")!=OK or not nom.search(p.nom):return false
+	if not nombre147(p.get("renfort"),12,45) or not p.get("vagues") is Array or p.vagues.size()!=3:return false
+	for v in p.vagues:
+		if not v is Array or v.size()!=2:return false
+		for c in v:
+			if not c is Array or c.size()!=6:return false
+			for i in 6:
+				if not nombre147(c[i],[-9,35,-6,6,0,0][i],[9,110,9,10,7,6][i]):return false
+	if p.size()==3:return true
+	if not p.get("intention") is String or p.intention.length()>95:return false
+	if not ligne148(p.get("groupes"),[60,60],[170,170]):return false
+	if not nombre147(350-p.groupes[0]-p.groupes[1],60,190):return false
+	if not p.get("abris") is Array or p.abris.size()<2 or p.abris.size()>12:return false
+	for b in p.abris:
+		if not ligne148(b,[-28,-25,1,1,1,0],[28,12,6,4,4,2]):return false
+	if not p.get("regles") is Array or p.regles.size()<1 or p.regles.size()>10:return false
+	for r in p.regles:
+		if not ligne148(r,[0,0,0,0,0,-9],[1,3,2,350,3,10]):return false
+		if r[2]==0 and r[3]>40:return false
+		if not nombre147(r[5],[-9,-6,2,0][int(r[4])],[9,9,10,7][int(r[4])]):return false
+	return true
+
+func ligne148(l,a,b):
+	if not l is Array or l.size()!=a.size():return false
+	for i in a.size():
+		if not nombre147(l[i],a[i],b[i]):return false
+	return true
+
+func entiers148(v):
+	if v is Array:
+		var resultat=[]
+		for n in v:resultat.append(entiers148(n))
+		return resultat
+	return int(v)
+
+func chiffres148(p):
+	if not valide147(p):return []
+	var a=[p.renfort,p.vagues]
+	if p.has("abris"):a.append_array([p.abris,p.groupes,p.regles])
+	return entiers148(a)
+
+func nombre147(n,a,b):
+	return (n is float or n is int) and n>=a and n<=b and n==int(n)
+
+func tester147():
+	if not valide147(plan147):return
+	if ticket:stop147("Test du projet validé")
+	test147=true
+	demarrer146()
+
+func disponible147():
+	return service.autorise() and service.a==client and is_instance_valid(client) and client==service.diag.atelier109 and not service.attente(true) and service.diag.verifier68()
+
+func creer147():
+	if ticket:
+		stop147("Création arrêtée")
+		return
+	client=service.a
+	if not disponible147():
+		info.text=service.motif_acces() if not service.autorise() else service.attente(true)
+		if not info.text:info.text="Active Alina et vérifie Termux"
+		return
+	var base=preload("res://iska/Front146.gd").new()
+	base.reunir(armee)
+	fixes148=base.obstacles.duplicate()
+	terrain148=[]
+	for b in fixes148:
+		terrain148.append([roundi(b.get_center().x),roundi(b.get_center().z),ceili(b.size.x),ceili(b.size.z)])
+	tour148=0
+	retenu148=0
+	sauve148=true
+	rang148=-100000
+	edition148=chiffres148(plan147)
+	mesures148=[]
+	lignes148.clear()
+	tracer148("Plage lue • %d obstacles"%fixes148.size())
+	budget148.disabled=true
+	if pause:interface.suspendre()
+	suivant148()
+
+func suivant148():
+	tour148+=1
+	entete148.text="ALINA    /    ESSAI  %d SUR %d"%[tour148,limite148]
+	note148.text="Création du terrain et des ordres…" if tour148==1 else "Révision du projet avec les résultats du dernier essai…"
+	ticket=Crypto.new().generate_random_bytes(16).hex_encode()
+	sceau=client.signature_i(ticket,client.cle_i)
+	debut147=Time.get_ticks_msec()
+	incidents147=0
+	actualiser147()
+	creation.text="STOP"
+	info.text="Alina • demande au 120B"
+	envoyer147(false)
+
+func stop147(texte,restaurer=true):
+	if ticket and is_inside_tree() and not simulation:
+		preload("res://auto134/ProgrammeTermux.gd").annulation(client,get_tree().root,ticket,sceau,true)
+	fin147(texte,restaurer)
+
+func fin147(texte,restaurer=true):
+	ticket=""
+	simulation=null
+	if is_instance_valid(requete):requete.queue_free()
+	requete=null
+	if not restaurer:return
+	budget148.disabled=false
+	creation.text="Création"
+	essai.disabled=plan147.is_empty()
+	actualiser147()
+	afficher148(plan147)
+	entete148.text="ALINA    /    ATELIER  148"
+	resumer148()
+	info.text=texte if sauve148 else "Sauvegarde impossible • Test disponible en mémoire"
+
+func envoyer147(lecture):
+	if not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau or Time.get_ticks_msec()-debut147>125000:
+		stop147("Création interrompue • vérifie Alina et Termux")
+		return
+	var demande={"action":"lire" if lecture else "atelier148","id":ticket,"nonce":Crypto.new().generate_random_bytes(16).hex_encode()}
+	if not lecture:
+		demande.terrain=terrain148
+		demande.edition=edition148
+		demande.mesures=mesures148
+		demande.bilan=[]
+		demande.teste=[]
+		var precedent=carnet.get_value("iska","teste",{})
+		var bilan=carnet.get_value("iska","bilan",[])
+		if valide147(precedent) and ligne148(bilan,[0,0,0,0,0,0],[350,203,301,100000,100000,1]):
+			demande.bilan=entiers148(bilan)
+			demande.teste=chiffres148(precedent)
+	var corps=JSON.stringify(demande,"",false)
+	requete=client.requete_i(self)
+	requete.timeout=15
+	requete.request_completed.connect(reponse147.bind(corps,ticket,lecture),CONNECT_ONE_SHOT)
+	if client.envoyer_i(requete,corps,client.cle_i)!=OK:stop147("Relais indisponible • Copier 120B")
+
+func reponse147(code,http,h,b,corps,id,lecture):
+	if ticket!=id:return
+	requete.queue_free()
+	requete=null
+	if not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau:
+		stop147("Alina en pause")
+		return
+	var r=client.verifier_i(h,b,corps,client.cle_i) if code==OK and http==200 else {}
+	if r.get("id")!=id:
+		if incidents147<2 and client.transitoire137a(code,http):
+			incidents147+=1
+			info.text="Reconnexion • même demande Iska"
+			await get_tree().create_timer(2.).timeout
+			if ticket==id:envoyer147(lecture)
+			return
+		stop147("Vérifie le relais 148 • Copier 120B")
+		return
+	incidents147=0
+	match r.get("etat"):
+		"analyse":
+			info.text="Alina • 120B en cours • %d s"%int((Time.get_ticks_msec()-debut147)/1000.)
+			await get_tree().create_timer(1.).timeout
+			if ticket==id:envoyer147(true)
+		"termine":
+			if r.get("atelier148")!=true or r.get("origine")!="GPT-OSS 120B":
+				fin147("Origine refusée • vérifie le relais 148")
+				return
+			if not valide147(r.get("plan")) or not r.plan.has("abris"):
+				conclure148(3,"Format refusé")
+				return
+			essayer148(r.plan)
+		"quota":fin147("Quota partagé épuisé • reprise à minuit UTC")
+		"occupe":
+			info.text="Alina termine sa série • Iska en attente"
+			await get_tree().create_timer(3.).timeout
+			if ticket==id:envoyer147(false)
+		"local":fin147("120B requis • lance Copier 120B dans Termux")
+		"chaleur":fin147("Pause thermique • dernier essai conservé")
+		"invalide":conclure148(3,"Format refusé")
+		"reseau":fin147("120B indisponible • dernier essai conservé")
+		_:fin147("Aucun nouveau plan • vérifie le relais et le 120B")
+
+func essayer148(p):
+	var precedent=edition148
+	for k in ["renfort","vagues","abris","groupes","regles"]:p[k]=entiers148(p[k])
+	edition148=chiffres148(p)
+	if not placer148(p.abris,fixes148):
+		conclure148(1,"Abris bloqués")
+		return
+	edition148=chiffres148(p)
+	if edition148==precedent or edition148==chiffres148(plan147):
+		conclure148(4,"Projet identique")
+		return
+	simulation=preload("res://iska/Front146.gd").new()
+	simulation.plan=p
+	simulation.reunir(armee)
+	for z in range(-29,15):
+		if not simulation.libre(Vector3(0,0,z),.38):
+			conclure148(1,"Accès au poste bloqué")
+			return
+	for s in simulation.tous:
+		if not simulation.libre(s.pos,.36):
+			conclure148(1,"Départ bloqué")
+			return
+	note148.text=p.nom+"   •   "+p.intention
+	tracer148("%d abris • %d règles • banc 3D"%[p.abris.size(),p.regles.size()])
+	afficher148(p)
+	ouvrir148()
+
+func simuler147():
+	# Répartir 90 s de jeu sur les images, sans refaire un appel au 120B.
+	var limite=Time.get_ticks_usec()+3500
+	for i in 12:
+		simulation.avancer(armee)
+		if simulation.tick>=900 or Time.get_ticks_usec()>=limite:break
+	animer148()
+	info.text="Banc 3D • %d s / 90 • vague %d • %d pertes • %d règles déclenchées"%[int(simulation.horloge),simulation.numero,simulation.pertes,simulation.declenchees.size()]
+	if simulation.tick<900:return
+	if not disponible147() or client.signature_i(ticket,client.cle_i)!=sceau:
+		fin147("Alina en pause • dernier essai conservé")
+		return
+	if simulation.numero!=3 or simulation.poses!=46 or simulation.morts==0 or simulation.bleus.is_empty() or simulation.tirs148.min()==0:
+		conclure148(2,"Bataille refusée")
+		return
+	# Privilégier un combat disputé et limiter les pertes alliées.
+	var rang=350-absi(140-simulation.morts)-simulation.pertes+simulation.declenchees.size()*3-deplaces148
+	if rang>rang148:
+		rang148=rang
+		retenu148=tour148
+		chiffres_retenus148="Tirs • %d alliés / %d adverses"%[simulation.tirs148[0],simulation.tirs148[1]]
+		plan147=simulation.plan
+		carnet.set_value("iska","plan",plan147)
+		sauve148=carnet.save(FICHIER)==OK
+		essai.disabled=false
+	conclure148(0,"%d pertes • %d KO"%[simulation.pertes,simulation.morts])
+
+func conclure148(code,texte):
+	mesures148=[code,0,0,0,0,0,0]
+	if simulation:
+		mesures148=[code,simulation.morts,simulation.pertes,simulation.tirs148[0],simulation.tirs148[1],simulation.declenchees.size(),deplaces148]
+	tracer148("%d   /   "%tour148+texte)
+	simulation=null
+	afficher148(plan147)
+	if tour148<limite148:
+		suivant148()
+	elif retenu148:
+		tracer148(chiffres_retenus148)
+		tracer148("Essai %d retenu • Test 3D prêt"%retenu148)
+		fin147("GPT-OSS 120B • "+plan147.nom+" • Test 3D prêt")
+	else:
+		fin147("Aucun nouveau projet validé • "+texte)
+
+func bilan147(m):
+	if not test147:return
+	var victoire=int(m.issue=="Victoire")
+	carnet.set_value("iska","bilan",[m.front.morts,m.front.pertes,int(m.front.horloge),m.tirs,m.touches,victoire])
+	carnet.set_value("iska","teste",plan147)
+	# Victoire, puis nombre de droïdes, puis pertes alliées.
+	var score=victoire*100000+m.front.morts*250-m.front.pertes
+	if score>carnet.get_value("iska","score",-1000) or not valide147(carnet.get_value("iska","meilleur",{})):
+		carnet.set_value("iska","meilleur",plan147)
+		carnet.set_value("iska","score",score)
+	carnet.save(FICHIER)

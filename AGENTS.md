@@ -1,3 +1,5 @@
+> **148** · Lire la [passation de l’atelier Iska](docs/Passation148.md) et les [contrôles](tests/148/README.md). Conserver le budget choisi par séance sans pause imposée, les retours du banc, les tickets signés, STOP, le quota commun, les plans 147, la mission originale et les deux variantes Guardian. Les abris et règles restent des données bornées. Garder les ZIP et relais publiés intacts.
+
 > **147** · Lire la [passation Iska](docs/Passation147.md) et les [contrôles](tests/147/README.md). Conserver le budget Iska, les tickets signés, STOP, le dernier plan jouable hors ligne, les deux variantes Guardian et la mission originale. Ne pas modifier le relais ou les ZIP publiés.
 
 > **144** · [Duel au Temple](tests/144/README.md) et [procédure téléphone](docs/JT-correctifs.md). Conserver le carnet 143 et ses durées. Distinguer une liaison non offensive, un contact de lame et une perte réelle de PV. Vérifier les deux variantes du Temple, les protections et la cible indépendante d’Alina.

@@ -1,0 +1,20 @@
+
+# Les deux camps réévaluent les règles du projet à chaque pas de la mission.
+# Les ordres de départ sont immuables, y compris si une condition cesse d'être vraie.
+var ordres=[]
+var declenchees={}
+var tirs148=[0,0]
+
+func calcul148():
+	ordres=plan.vagues[numero-1].duplicate(true)
+	for i in plan.regles.size():
+		var r=plan.regles[i]
+		if r[1]!=0 and r[1]!=numero:continue
+		var ok=false
+		match r[2]:
+			0:ok=horloge-dernier+.00001>=r[3]
+			1:ok=(pertes if r[0]==0 else morts)>=r[3]
+			2:ok=(rouges.size() if r[0]==0 else bleus.size())<=r[3]
+		if ok:
+			ordres[r[0]][[0,2,3,4][r[4]]]=r[5]
+			declenchees[i]=true

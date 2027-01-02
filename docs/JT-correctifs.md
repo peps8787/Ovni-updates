@@ -1,4 +1,14 @@
-# JT des correctifs · 147
+# JT des correctifs · 148
+
+## 148 · Alina aménage la plage et teste ses changements
+
+1. Dans **Mise facile → Vérifier maintenant**, installe les mises à jour proposées puis ferme et rouvre le projet.
+2. Ouvre **ISKA • Bataille de la plage → Copier 120B**. Termine le travail en cours dans Termux, fais **Ctrl+C** dans l’ancien relais puis colle la commande une seule fois. Vérifie **Alina 148** et laisse la session ouverte. Pour les prochains démarrages, utilise `bash ~/alina148.sh`. L’association et l’accès Cloudflare existants sont conservés.
+3. Avec CHRONOS actif, choisis ton budget en touchant **120B × 2**. Une demande suffit pour essayer un projet. Deux ou trois permettent de corriger les essais en fonction des résultats. Appuie sur **Création** et garde la plage ouverte. La pause de dix minutes a été supprimée pour cet atelier.
+4. Suis le travail dans le panneau d’Alina et la vue **Plan**. Les abris modifient les trajets et bloquent les tirs. Le jeu simule 90 secondes de bataille par proposition recevable. Alina peut changer les effectifs des vagues, les renforts et les ordres des deux camps. **STOP** garde le dernier projet validé.
+5. Pour vérifier le moteur, regarde dans Termux la ligne **Iska • atelier 148 • 120B • termine**, puis attends **Test 3D prêt** dans le jeu. **Test 3D** lance directement la bataille retenue. Termine la partie pour que son bilan soit disponible à la prochaine création. **Mission originale** conserve la plage de référence.
+
+La simulation et le rejeu sont locaux. Le 120B utilise le quota partagé à chaque demande. Si le quota est épuisé, le dernier projet validé reste jouable. Tu peux reprendre la création après le renouvellement du quota.
 
 ## 147 · Les stratégies d’Alina sur la plage d’Iska
 

@@ -1,0 +1,148 @@
+
+# La plage originale reste intacte. Le projet est un calque de géométrie
+# dont les mêmes cotes servent à la simulation, au pilotage et aux tirs.
+var relief148
+var deplaces148=0
+
+func placer148(objets,fixes):
+	var occupes=fixes.duplicate()
+	deplaces148=0
+	for b in objets:
+		var meilleur=26
+		var point=Vector2i.ZERO
+		for dx in range(-5,6):
+			for dz in range(-5,6):
+				var d=dx*dx+dz*dz
+				if d>=meilleur:continue
+				var x=b[0]+dx
+				var z=b[1]+dz
+				if absi(x)>28 or z< -25 or z>12 or absi(x)-b[2]*.5<2.:continue
+				# Dégager l'arrivée des derniers renforts au sud.
+				if z+b[3]*.5>13. and absi(x)-b[2]*.5<6.:continue
+				var box=AABB(Vector3(x-b[2]*.5,-.3,z-b[3]*.5),Vector3(b[2],b[4]+.3,b[3]))
+				var libre=true
+				for o in occupes:
+					if box.grow(.9).intersects(o):
+						libre=false
+						break
+				if libre:
+					meilleur=d
+					point=Vector2i(x,z)
+		if meilleur>25:return false
+		if meilleur>0:deplaces148+=1
+		b[0]=point.x
+		b[1]=point.y
+		occupes.append(AABB(Vector3(point.x-b[2]*.5,-.3,point.y-b[3]*.5),Vector3(b[2],b[4]+.3,b[3])))
+	return true
+
+func afficher148(projet):
+	fermer148()
+	if is_instance_valid(relief148):relief148.free()
+	relief148=null
+	if not projet.has("abris"):return
+	# Un lot de rendu commun, même pour les panneaux et les montants.
+	var pieces=[]
+	for b in projet.abris:
+		var p=Vector3(b[0],0,b[1])
+		var w=float(b[2])
+		var d=float(b[3])
+		var h=float(b[4])
+		var teinte=[Color("db7543"),Color("35c3bf"),Color("f6c95d")][b[5]]
+		pieces.append([p+Vector3.UP*h*.48,Vector3(w-.08,h*.92,d-.1),Color("304659")])
+		pieces.append([p+Vector3.UP*.1,Vector3(w,.2,d),Color("202e40")])
+		pieces.append([p+Vector3.UP*(h-.06),Vector3(w,.12,d),Color("9fb3bb")])
+		for cote in [-1,1]:
+			var face=p+Vector3(0,0,cote*(d*.5-.035))
+			for j in b[2]:
+				var dalle=face+Vector3(j+.5-w*.5,0,0)
+				pieces.append([dalle+Vector3.UP*h*.52,Vector3(.88,h*.55,.05),Color("546d7c")])
+				pieces.append([dalle+Vector3.UP*h*.73,Vector3(.88,.09,.07),teinte])
+			pieces.append([p+Vector3(cote*(w*.5-.09),h*.5,0),Vector3(.18,h,d-.025),Color("192936")])
+			pieces.append([p+Vector3(cote*(w*.5-.19),h,0),Vector3(.16,.018,d*.8),teinte])
+	var mat=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.roughness=.66
+	mat.metallic=.23
+	var lot=MultiMesh.new()
+	lot.transform_format=MultiMesh.TRANSFORM_3D
+	lot.use_colors=true
+	lot.mesh=BoxMesh.new()
+	lot.mesh.material=mat
+	lot.instance_count=pieces.size()
+	for i in pieces.size():
+		var a=pieces[i]
+		lot.set_instance_transform(i,Transform3D(Basis.from_scale(a[1]),a[0]))
+		lot.set_instance_color(i,a[2])
+	relief148=MultiMeshInstance3D.new()
+	relief148.name="AbrisAlina"
+	relief148.multimesh=lot
+	add_child(relief148)
+
+# Pendant le banc, projeter les positions calculées au lieu des formations
+# de démonstration. Un lot par modèle et un lot de tirs, tous temporaires.
+var apercu148
+var unites148=[]
+var faisceaux148
+
+func ouvrir148():
+	apercu148=Node3D.new()
+	add_child(apercu148)
+	armee.hide()
+	fx.hide()
+	var index_lot={}
+	for u in simulation.tous:
+		var n=u.corps
+		var cle=[n.mesh,n.material_override]
+		if not index_lot.has(cle):index_lot[cle]=[]
+		index_lot[cle].append(u)
+	for cle in index_lot:
+		var groupe=index_lot[cle]
+		var loin=groupe[0].camp=="Droideka"
+		var modele=preload("res://iska/modeles/BouclierLoin.res") if loin else cle[0]
+		var lot=armee.regiment(modele,cle[1],groupe.size())
+		armee.get_child(-1).reparent(apercu148)
+		unites148.append([groupe,lot,.717 if loin else 1.])
+	var mat=StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo=true
+	mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	faisceaux148=MultiMesh.new()
+	faisceaux148.transform_format=MultiMesh.TRANSFORM_3D
+	faisceaux148.use_colors=true
+	faisceaux148.mesh=BoxMesh.new()
+	faisceaux148.mesh.material=mat
+	faisceaux148.instance_count=36
+	var vue=MultiMeshInstance3D.new()
+	vue.multimesh=faisceaux148
+	apercu148.add_child(vue)
+	animer148()
+
+func animer148():
+	for lot in unites148:
+		var j=0
+		for u in lot[0]:
+			if u.vie<=0 or u.vague>simulation.numero or (u.vague<0 and u.descente==0.):continue
+			lot[1].set_instance_transform(j,Transform3D(u.base*lot[2],u.pos))
+			j+=1
+		lot[1].visible_instance_count=j
+	var nombre=0
+	for tir in simulation.salves:
+		var axe=tir[1]-tir[0]
+		if axe.length_squared()<.04 or nombre>=faisceaux148.instance_count:continue
+		var base=Basis(Quaternion(Vector3.BACK,axe.normalized()))
+		var longueur=minf(axe.length(),3. if tir[3] else 1.6)
+		var t=Transform3D(base*Basis.from_scale(Vector3(.065,.065,longueur)),(tir[0]+tir[1])*.5)
+		faisceaux148.set_instance_transform(nombre,t)
+		faisceaux148.set_instance_color(nombre,Color("65deff") if tir[2]==0 else Color("ff6443"))
+		nombre+=1
+	faisceaux148.visible_instance_count=nombre
+	simulation.salves.clear()
+
+func fermer148():
+	if not is_instance_valid(apercu148):return
+	apercu148.free()
+	apercu148=null
+	unites148.clear()
+	faisceaux148=null
+	armee.show()
+	fx.show()
+	interface.queue_redraw()
