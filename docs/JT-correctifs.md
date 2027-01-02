@@ -1,3 +1,15 @@
+# 152b · Iska et les réponses 429 de Cloudflare
+
+Après Mise facile et relance, touche **Copier 120B**, arrête le relais précédent dans Termux avec Ctrl+C puis colle la commande. Vérifie **Alina 152b**. Laisse **Auto** et lance **Création 120B**.
+
+Le relais utilise le point d’accès REST natif du GPT-OSS 120B. Il demande à attendre si la capacité est occupée. Pour un refus temporaire, il respecte Retry-After lorsqu’il est présent. La reprise reste annulable avec STOP. Aucun texte brut du fournisseur ni secret ne figure dans les diagnostics.
+
+- **3040** indique une capacité temporairement indisponible. Le jeu réessaie.
+- **3036** indique que Cloudflare signale le quota quotidien épuisé. La séance s’arrête.
+- **429 • cause inconnue** indique que le fournisseur n’a pas précisé la cause. Le jeu réessaie.
+
+Références — [erreurs Workers AI](https://developers.cloudflare.com/workers-ai/platform/errors/) et [attente de capacité](https://developers.cloudflare.com/workers-ai/features/reject-if-busy/).
+
 # 152a · Création 120B sans plafond de trois essais
 
 Après Mise facile et relance du jeu, touche **Copier 120B**, arrête le précédent relais dans Termux avec Ctrl+C puis colle la commande. Vérifie la mention **Alina 152a**.
