@@ -1,3 +1,7 @@
+# 151c · Création 120B sur Iska
+
+Après Mise facile et relance, touche **Copier 120B**. Arrête le relais précédent avec Ctrl+C dans Termux et colle la commande une fois. Le relais 151c réutilise la configuration enregistrée. Dans Mon atelier, **Création 120B** demande au modèle de choisir les objets, leurs dimensions, leurs positions et les ordres. Le jeu vérifie les collisions et les vagues. En cas d’échec, il conserve la dernière création validée. **Alina locale** fonctionne séparément.
+
 # 151b · Construction directe sur Iska
 
 Dans Mon atelier, Création construit immédiatement un terrain local et cadre le premier objet. Les dimensions choisies déterminent les caisses, les générateurs décoratifs et les barricades. Le projet distant peut remplacer cette première construction. Le jeu garde le meilleur essai validé et STOP revient au dernier plan validé. Test 3D lance le combat. Mission originale reste sans aménagement.

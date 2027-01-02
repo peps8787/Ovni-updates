@@ -43,10 +43,11 @@ ajouter("var m=p.bataille", """	assert(not m.equipe.active)
 ajouter("if p.simulation:","\t\t\tassert(p.bouton149.disabled and p.choix149.disabled)")
 
 with tempfile.TemporaryDirectory() as h,patch.dict(os.environ,HOME=h,ALINA_LOCAL_140=""):
-    e=charger("150")
+    strict=sans_lecture and "Création 120B" in (Path(sys.argv[1])/"iska/Plage.gd").read_text()
+    e=charger("151c" if strict else "150")
     appels=[]
     def distant(job,p):
-        assert p["_120"] and p["max_tokens"]==2048 and e["key"].decode() not in str(p)
+        assert p["_120"] and p["max_tokens"]==(3072 if strict else 2048) and e["key"].decode() not in str(p)
         texte=p["messages"][0]["content"]
         assert "Écume" not in texte and "Marée" not in texte and "Ouvrir" not in texte
         appels.append(texte)
